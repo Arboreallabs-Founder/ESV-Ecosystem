@@ -121,7 +121,9 @@ export default function DealBookImPanel({ dealId, orgId, im, inBook, isActive, c
       {slot('noname', 'No-name IM', im?.noname_path)}
       {canManage && (
         <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)', marginTop: '0.5rem' }}>
-          The no-name IM goes in the no-name book, listed as &ldquo;Opportunity 1&rdquo;, &ldquo;Opportunity 2&rdquo; and so on.
+          IMs are made from the{' '}
+          <a href="/templates/esv-one-pager-template.html" download style={{ color: 'var(--color-primary)', fontWeight: 600 }}>one-pager template</a>
+          : fill it in, save it as PDF, upload it here. The no-name IM goes in the no-name book, listed as &ldquo;Opportunity 1&rdquo;, &ldquo;Opportunity 2&rdquo; and so on.
         </div>
       )}
       {error && <div style={{ fontSize: '0.75rem', color: 'var(--color-destructive)', marginTop: '0.4rem' }}>{error}</div>}

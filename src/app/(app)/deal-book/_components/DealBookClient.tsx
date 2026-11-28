@@ -175,7 +175,8 @@ export default function DealBookClient({ rows, settings, canManage, orgId }: {
         <div className={styles.panelHead}>
           <div className={styles.panelTitle}>4. Deals in the book <span className={styles.count}>{inBook.length}</span></div>
           <div className={styles.panelHint}>
-            Drag deals into the order you want, or pick a position number. Only deals marked Active appear here. Upload each deal’s IM on its Active Deal page. The no-name download uses each deal’s no-name IM, listed as “Opportunity 1”, “Opportunity 2” and so on.
+            Drag deals into the order you want, or pick a position number. Only deals marked Active appear here. Upload each deal’s IM on its Active Deal page. The no-name download uses each deal’s no-name IM, listed as “Opportunity 1”, “Opportunity 2” and so on.{' '}
+            <a href="/templates/esv-one-pager-template.html" download className={styles.inlineLink}>Download the one-pager template</a>
           </div>
         </div>
         {inBook.length === 0 ? (

@@ -1197,7 +1197,9 @@ in that file. The template (`src/lib/deal-book-assets/pages.pdf`) was replaced o
 the "Active Deal Book" design, whose cover carries its own title; the date is set in Sorts Mill
 Goudy, as on the design. No-name IMs are made outside the app; the no-name book lists them as
 "Opportunity 1", "Opportunity 2" and so on (the codename field and the blank no-name IM template
-were removed on 2026-11-29).
+were removed on 2026-11-29). IMs are made from the one-pager template,
+`public/templates/esv-one-pager-template.html` (fill every `{{field}}`, print to PDF), linked from the
+Deal Book page and each deal's Deal Book panel.
 
 ### 20261126000000_website_forms.sql
 **Website forms** for the ESV website's invest page: `/apply/syndicate` → "Syndicate investors" and
