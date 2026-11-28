@@ -175,8 +175,7 @@ export default function DealBookClient({ rows, settings, canManage, orgId }: {
         <div className={styles.panelHead}>
           <div className={styles.panelTitle}>4. Deals in the book <span className={styles.count}>{inBook.length}</span></div>
           <div className={styles.panelHint}>
-            Drag deals into the order you want, or pick a position number. Only deals marked Active appear here. Upload each deal’s IM on its Active Deal page. The no-name download uses each deal’s no-name IM and codename.{' '}
-            <a href="/templates/no-name-im-template.html" download className={styles.inlineLink}>Download the blank no-name IM template</a>
+            Drag deals into the order you want, or pick a position number. Only deals marked Active appear here. Upload each deal’s IM on its Active Deal page. The no-name download uses each deal’s no-name IM, listed as “Opportunity 1”, “Opportunity 2” and so on.
           </div>
         </div>
         {inBook.length === 0 ? (
@@ -223,7 +222,6 @@ export default function DealBookClient({ rows, settings, canManage, orgId }: {
                   <div className={styles.rowMeta}>
                     <span className={r.im?.named_path ? styles.ok : styles.missing}>{r.im?.named_path ? 'IM' : 'No IM'}</span>
                     <span className={r.im?.noname_path ? styles.ok : styles.missing}>{r.im?.noname_path ? 'No-name IM' : 'No no-name IM'}</span>
-                    {r.im?.codename && <span className={styles.codename}>{r.im.codename}</span>}
                   </div>
                 </div>
                 {canManage && (

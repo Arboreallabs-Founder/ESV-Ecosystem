@@ -10,9 +10,9 @@ import { uploadDealBookPdf, viewDealBookPdf } from '@/app/(app)/deal-book/_compo
 import styles from '../active-deals.module.css'
 
 /**
- * This deal in the Deal Book (20261124000000): whether it shows in the book, the IM, the
- * no-name IM made from the blank template, and the codename the no-name book uses. Founders and
- * admins change these; everyone else sees what's there.
+ * This deal in the Deal Book (20261124000000): whether it shows in the book, its IM and its no-name
+ * IM (an anonymised version, made outside the app). Founders and admins change these; everyone else
+ * sees what's there.
  */
 export default function DealBookImPanel({ dealId, orgId, im, inBook, isActive, canManage }: {
   dealId: string
@@ -26,7 +26,6 @@ export default function DealBookImPanel({ dealId, orgId, im, inBook, isActive, c
   const router = useRouter()
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [codename, setCodename] = useState(im?.codename ?? '')
   // Optimistic: the switch moves at once and snaps back if the save fails.
   const [shown, setShown] = useState(inBook)
 
@@ -121,19 +120,8 @@ export default function DealBookImPanel({ dealId, orgId, im, inBook, isActive, c
       {slot('named', 'IM', im?.named_path)}
       {slot('noname', 'No-name IM', im?.noname_path)}
       {canManage && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', paddingTop: '0.4rem' }}>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 600, minWidth: '7.5rem' }}>Codename</span>
-          <input className={styles.formInput} style={{ width: 'auto', flex: 1, minWidth: '10rem' }} value={codename}
-                 placeholder="e.g. Project Falcon" onChange={(e) => setCodename(e.target.value)} />
-          <button className={styles.ghostBtn} style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem' }}
-                  disabled={!!busy || codename === (im?.codename ?? '')} onClick={() => save({ codename })}>Save</button>
-        </div>
-      )}
-      {canManage && (
         <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)', marginTop: '0.5rem' }}>
-          No-name IMs are made from the{' '}
-          <a href="/templates/no-name-im-template.html" download style={{ color: 'var(--color-primary)', fontWeight: 600 }}>blank template</a>
-          : fill it in, save it as PDF, upload it here.
+          The no-name IM goes in the no-name book, listed as &ldquo;Opportunity 1&rdquo;, &ldquo;Opportunity 2&rdquo; and so on.
         </div>
       )}
       {error && <div style={{ fontSize: '0.75rem', color: 'var(--color-destructive)', marginTop: '0.4rem' }}>{error}</div>}

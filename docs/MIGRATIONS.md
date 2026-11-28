@@ -1187,7 +1187,7 @@ only warns, never blocks the write. Shown in Admin → Activity Log.
 ### 20261124000000_deal_book.sql
 **Deal Book**: one downloadable PDF of our deal IMs (Cover → About Us → Contents → IMs → Back page).
 Private `deal-book` storage bucket (`{org_id}/...`; internal read, founder/admin write);
-`deal_book_ims` (per Active Deal: named IM, no-name IM, codename), `deal_book_items` (which deals
+`deal_book_ims` (per Active Deal: named IM, no-name IM; its `codename` column has been unused since 2026-11-29), `deal_book_items` (which deals
 are in the book and in what order), `deal_book_settings` (the four designed pages). Assembled on
 request by `/api/deal-book?version=named|noname` (`src/lib/deal-book-pdf.ts`, pdf-lib): today's
 date stamped on the cover, the deal list with start pages stamped on the contents design, and a
@@ -1195,7 +1195,9 @@ page mark ("Confidential · 7", or "7" on the no-name version) on every page bet
 back page: at the head of IM pages, whose own footers fill the bottom. Stamp positions are `STAMP`
 in that file. The template (`src/lib/deal-book-assets/pages.pdf`) was replaced on 2026-11-29 with
 the "Active Deal Book" design, whose cover carries its own title; the date is set in Sorts Mill
-Goudy, as on the design. The blank no-name IM template is `public/templates/no-name-im-template.html`.
+Goudy, as on the design. No-name IMs are made outside the app; the no-name book lists them as
+"Opportunity 1", "Opportunity 2" and so on (the codename field and the blank no-name IM template
+were removed on 2026-11-29).
 
 ### 20261126000000_website_forms.sql
 **Website forms** for the ESV website's invest page: `/apply/syndicate` → "Syndicate investors" and

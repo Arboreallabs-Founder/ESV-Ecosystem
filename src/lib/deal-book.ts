@@ -11,7 +11,6 @@ export type DealBookIm = {
   active_deal_id: string
   named_path: string | null
   noname_path: string | null
-  codename: string | null
   updated_at: string
 }
 
@@ -38,7 +37,7 @@ export const fetchDealBook = cache(async (): Promise<{ rows: DealBookRow[]; sett
     supabase.from('active_deals')
       .select('id, deal_state, entry:pipeline_entries!pipeline_entry_id(title, company:companies!company_id(name))')
       .eq('deal_state', 'active'),
-    supabase.from('deal_book_ims').select('active_deal_id, named_path, noname_path, codename, updated_at'),
+    supabase.from('deal_book_ims').select('active_deal_id, named_path, noname_path, updated_at'),
     supabase.from('deal_book_items').select('active_deal_id, position'),
     supabase.from('deal_book_settings').select('cover_path, about_path, contents_path, back_path, updated_at').maybeSingle(),
   ])
@@ -78,7 +77,7 @@ export const fetchDealBook = cache(async (): Promise<{ rows: DealBookRow[]; sett
 export const fetchDealIm = cache(async (activeDealId: string): Promise<DealBookIm | null> => {
   const supabase = await createClient()
   const { data, error } = await supabase.from('deal_book_ims')
-    .select('active_deal_id, named_path, noname_path, codename, updated_at')
+    .select('active_deal_id, named_path, noname_path, updated_at')
     .eq('active_deal_id', activeDealId).maybeSingle()
   if (error) {
     console.error('[deal-book] IM read failed:', error.message)

@@ -24,15 +24,14 @@ function refresh(dealId?: string) {
   if (dealId) revalidatePath(`/active-deals/${dealId}`)
 }
 
-/** Set (or clear, with null) a deal's named IM, no-name IM, or codename. */
-export async function saveDealIm(activeDealId: string, patch: { named_path?: string | null; noname_path?: string | null; codename?: string | null }) {
+/** Set (or clear, with null) a deal's named IM or no-name IM. */
+export async function saveDealIm(activeDealId: string, patch: { named_path?: string | null; noname_path?: string | null }) {
   const { supabase, orgId, userId } = await lead()
   checkPath(patch.named_path ?? null, orgId)
   checkPath(patch.noname_path ?? null, orgId)
   const row: Record<string, unknown> = { active_deal_id: activeDealId, org_id: orgId, updated_by: userId, updated_at: new Date().toISOString() }
   if (patch.named_path !== undefined) row.named_path = patch.named_path
   if (patch.noname_path !== undefined) row.noname_path = patch.noname_path
-  if (patch.codename !== undefined) row.codename = patch.codename?.trim() || null
   const { error } = await supabase.from('deal_book_ims').upsert(row, { onConflict: 'active_deal_id' })
   if (error) throw dbFailure('save the IM', error)
   refresh(activeDealId)

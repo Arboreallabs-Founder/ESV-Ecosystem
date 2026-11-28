@@ -66,10 +66,9 @@
 .rowTitle { font-size: 0.875rem; font-weight: 600; color: var(--color-text); text-decoration: none; }
 .rowTitle:hover { color: var(--color-primary); }
 .rowMeta { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.2rem; }
-.ok, .missing, .codename { font-size: 0.6875rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; }
+.ok, .missing { font-size: 0.6875rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; }
 .ok { background: rgba(46, 125, 50, 0.12); color: var(--color-success); }
 .missing { background: rgba(var(--color-hover-rgb), 0.06); color: var(--color-muted); }
-.codename { background: rgba(var(--color-primary-rgb), 0.1); color: var(--color-primary); }
 .rowActions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
 .empty { font-size: 0.8125rem; color: var(--color-muted); padding: 0.75rem 0; }
 

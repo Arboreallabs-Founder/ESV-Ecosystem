@@ -55,7 +55,8 @@ export async function GET(req: NextRequest) {
       back: await download(settings.back_path),
     }
     const deals = await Promise.all(usable.map(async (r, i) => ({
-      title: noname ? (r.im?.codename?.trim() || `Opportunity ${i + 1}`) : r.title,
+      // The no-name book never names a company, not even in its contents.
+      title: noname ? `Opportunity ${i + 1}` : r.title,
       pdf: (await download(noname ? r.im!.noname_path : r.im!.named_path))!,
     })))
 
