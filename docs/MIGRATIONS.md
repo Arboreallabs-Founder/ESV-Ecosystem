@@ -1190,9 +1190,12 @@ Private `deal-book` storage bucket (`{org_id}/...`; internal read, founder/admin
 `deal_book_ims` (per Active Deal: named IM, no-name IM, codename), `deal_book_items` (which deals
 are in the book and in what order), `deal_book_settings` (the four designed pages). Assembled on
 request by `/api/deal-book?version=named|noname` (`src/lib/deal-book-pdf.ts`, pdf-lib): today's
-date stamped on the cover, the deal list with start pages stamped on the contents design, page
-numbers on every page but the cover and back page. Stamp positions are `STAMP` in that file. The
-blank no-name IM template is `public/templates/no-name-im-template.html`.
+date stamped on the cover, the deal list with start pages stamped on the contents design, and a
+page mark ("Confidential · 7", or "7" on the no-name version) on every page between the cover and the
+back page: at the head of IM pages, whose own footers fill the bottom. Stamp positions are `STAMP`
+in that file. The template (`src/lib/deal-book-assets/pages.pdf`) was replaced on 2026-11-29 with
+the "Active Deal Book" design, whose cover carries its own title; the date is set in Sorts Mill
+Goudy, as on the design. The blank no-name IM template is `public/templates/no-name-im-template.html`.
 
 ### 20261126000000_website_forms.sql
 **Website forms** for the ESV website's invest page: `/apply/syndicate` → "Syndicate investors" and

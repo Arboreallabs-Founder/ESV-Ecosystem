@@ -7,30 +7,38 @@ import fontkit from '@pdf-lib/fontkit'
  *   Cover → About Us → Contents → each deal's IM → Back page
  *
  * The four fixed pages come from the ESV IM Book template (src/lib/deal-book-assets/pages.pdf,
- * one page each, with the sample date and "Topic" lines removed), unless a replacement design has
- * been uploaded on /deal-book. The cover gets its title ("Active Deal Book") and today's date
- * stamped where the template's own title and sample date were; the contents page gets the deal list stamped on the template's centred lines (as many
- * contents pages as the list needs); every page but the cover and back page gets its page number.
+ * one page each, with the sample date and "Topic" lines removed; updated 29 November 2026), unless
+ * a replacement design has been uploaded on /deal-book. The cover gets today's date where the
+ * template's sample date was (its title is part of the design); the contents page gets the deal
+ * list stamped on the template's centred lines (as many contents pages as the list needs).
+ *
+ * Every page between the cover and the back page is marked "Confidential · 7" (named version) or
+ * "7": at the foot of the contents, and at the head of each IM page, because IMs are designed to the
+ * edge and their own footers fill the bottom. About Us prints its own "02", so it only gets
+ * "Confidential", at its foot.
  *
  * Positions in STAMP were measured from the template, in points from the bottom-left of an A4 page
  * (595 × 842). A replacement design should keep the same layout, or these need adjusting.
  */
 
 export const STAMP = {
-  /** Title on the cover, in Inter SemiBold: centred, where the template's own title sat. */
-  coverTitle: { text: 'Active Deal Book', yFromBottom: 133.9, size: 20 },
-  /** Date on the cover, in Arapey: centred, baseline this far up from the bottom edge. */
-  coverDate: { yFromBottom: 83.3, size: 20 },
+  /** The book's name, for the PDF's metadata (the cover design carries it). */
+  title: 'Active Deal Book',
+  /** Date on the cover, in Sorts Mill Goudy, under the template's "DATE" label. */
+  coverDate: { x: 62.4, yFromBottom: 68.7, size: 13 },
   /** Contents entries, in Inter: centred; first baseline this far down from the top, then one every `lineGap`. */
   contents: { firstBaselineFromTop: 169.1, lineGap: 35.76, size: 12, perPage: 17, maxWidth: 394 },
-  /** Page number, in Inter: centred, this far up from the bottom edge. */
-  pageNumber: { yFromBottom: 24, size: 9 },
-  /** Named version only: "CONFIDENTIAL" on the cover (centred, letter-spaced) and in each numbered page's footer. */
-  confidential: { coverYFromBottom: 46, coverSize: 9, coverTracking: 2.2, footerX: 100.6, footerSize: 8 },
+  /** Page mark ("Confidential · 7"), in Inter, centred: at the foot of our own pages, at the head of IM pages. */
+  pageMark: { footYFromBottom: 24, headYFromTop: 20, size: 8 },
+  /** Named version only: "CONFIDENTIAL" on the cover, letter-spaced like its "DATE" and "CONTACT" labels, and in each numbered page's footer. */
+  confidential: { coverX: 62.4, coverYFromBottom: 40, coverSize: 7, coverTracking: 2.1 },
 }
 
 const INK = rgb(0, 0, 0)
 const MUTED = rgb(0.45, 0.42, 0.40)
+/** The cover's own colours: its date (#111111) and its small labels (#6E4A3F). */
+const COVER_INK = rgb(0x11 / 255, 0x11 / 255, 0x11 / 255)
+const COVER_LABEL = rgb(0x6e / 255, 0x4a / 255, 0x3f / 255)
 
 /** Template page order in pages.pdf. */
 const TEMPLATE = { cover: 0, about: 1, contents: 2, back: 3 } as const
@@ -43,16 +51,11 @@ export type BookDesigns = {
   back: Uint8Array | null
 }
 /** The bundled template and its fonts; see deal-book-assets.ts. */
-export type BookAssets = { pages: Uint8Array; inter: Uint8Array; interSemiBold: Uint8Array; arapey: Uint8Array }
+export type BookAssets = { pages: Uint8Array; inter: Uint8Array; serif: Uint8Array }
 
-/** "24 November 2026", in IST. Used in the file name. */
+/** "24 November 2026", in IST: on the cover and in the file name. */
 export function bookDate(d = new Date()): string {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
-}
-
-/** "24/11/2026", in IST, the template's cover format. */
-export function coverDate(d = new Date()): string {
-  return d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Kolkata' })
 }
 
 async function load(bytes: Uint8Array, what: string): Promise<PDFDocument> {
@@ -83,12 +86,9 @@ function drawable(text: string, font: PDFFont): string {
   return Array.from(text).filter((ch) => ok.has(ch.codePointAt(0)!)).join('').replace(/\s+/g, ' ').trim() || '?'
 }
 
-/** Letter-spaced text centred on the page; pdf-lib has no tracking option, so it goes a glyph at a time. */
-function centredSpaced(page: PDFPage, text: string, y: number, font: PDFFont, size: number, tracking: number, color = INK) {
-  const chars = Array.from(text)
-  const total = chars.reduce((w, ch) => w + font.widthOfTextAtSize(ch, size), 0) + tracking * (chars.length - 1)
-  let x = (page.getSize().width - total) / 2
-  for (const ch of chars) {
+/** Letter-spaced text from x; pdf-lib has no tracking option, so it goes a glyph at a time. */
+function spaced(page: PDFPage, text: string, x: number, y: number, font: PDFFont, size: number, tracking: number, color = INK) {
+  for (const ch of Array.from(text)) {
     page.drawText(ch, { x, y, size, font, color })
     x += font.widthOfTextAtSize(ch, size) + tracking
   }
@@ -111,13 +111,12 @@ export async function buildDealBook(opts: {
 }): Promise<Uint8Array> {
   const out = await PDFDocument.create()
   out.registerFontkit(fontkit)
-  out.setTitle(`ESV ${STAMP.coverTitle.text} (${opts.versionLabel}${opts.confidential ? ', Confidential' : ''})`)
+  out.setTitle(`ESV ${STAMP.title} (${opts.versionLabel}${opts.confidential ? ', Confidential' : ''})`)
   out.setAuthor('Earlyseed Ventures')
   out.setCreator('ESV Ecosystem')
   // Inter is a CFF font; pdf-lib's subsetter mangles those, so it goes in whole.
   const inter = await out.embedFont(opts.assets.inter, { subset: false })
-  const interSemiBold = await out.embedFont(opts.assets.interSemiBold, { subset: false })
-  const arapey = await out.embedFont(opts.assets.arapey, { subset: true })
+  const serif = await out.embedFont(opts.assets.serif, { subset: true })
   const template = await PDFDocument.load(opts.assets.pages)
 
   // Load the IMs first: their page counts decide every page number after the contents.
@@ -131,16 +130,15 @@ export async function buildDealBook(opts: {
     return append(out, src, firstOnly ? [0] : src.getPageIndices())
   }
 
-  // ── 1. Cover, with its title and today's date ─────────────────────────────
+  // ── 1. Cover, with today's date ───────────────────────────────────────────
   const [cover] = await fixed('cover', 'The cover design', true)
-  const t = STAMP.coverTitle
-  centred(cover, t.text, t.yFromBottom, interSemiBold, t.size)
-  centred(cover, coverDate(opts.date), STAMP.coverDate.yFromBottom, arapey, STAMP.coverDate.size)
+  const cd = STAMP.coverDate
+  cover.drawText(bookDate(opts.date), { x: cd.x, y: cd.yFromBottom, size: cd.size, font: serif, color: COVER_INK })
   const conf = STAMP.confidential
-  if (opts.confidential) centredSpaced(cover, 'CONFIDENTIAL', conf.coverYFromBottom, inter, conf.coverSize, conf.coverTracking)
+  if (opts.confidential) spaced(cover, 'CONFIDENTIAL', conf.coverX, conf.coverYFromBottom, inter, conf.coverSize, conf.coverTracking, COVER_LABEL)
 
-  // ── 2. About Us ───────────────────────────────────────────────────────────
-  await fixed('about', 'The About Us design', false)
+  // ── 2. About Us (numbered in its own design) ──────────────────────────────
+  const aboutPages = new Set(await fixed('about', 'The About Us design', false))
 
   // ── 3. Contents (as many pages as the list needs) ─────────────────────────
   const c = STAMP.contents
@@ -151,9 +149,10 @@ export async function buildDealBook(opts: {
 
   // ── 4. The IMs ────────────────────────────────────────────────────────────
   const starts: number[] = []
+  const imPages = new Set<PDFPage>()
   for (const d of deals) {
     starts.push(out.getPageCount() + 1)  // 1-based page number of the IM's first page
-    await append(out, d.doc)
+    for (const p of await append(out, d.doc)) imPages.add(p)
   }
 
   // ── 5. Back page ──────────────────────────────────────────────────────────
@@ -176,13 +175,14 @@ export async function buildDealBook(opts: {
     })
   })
 
-  // Page numbers on everything but the cover and the back page.
+  // Page marks on everything between the cover and the back page.
+  const pm = STAMP.pageMark
   out.getPages().forEach((page, i) => {
     if (i === 0 || i >= backFrom) return
-    centred(page, String(i + 1), STAMP.pageNumber.yFromBottom, inter, STAMP.pageNumber.size, MUTED)
-    if (opts.confidential) {
-      page.drawText('Confidential', { x: conf.footerX, y: STAMP.pageNumber.yFromBottom, size: conf.footerSize, font: inter, color: MUTED })
-    }
+    const mark = [opts.confidential ? 'Confidential' : '', aboutPages.has(page) ? '' : String(i + 1)].filter(Boolean).join(' · ')
+    if (!mark) return
+    const y = imPages.has(page) ? page.getSize().height - pm.headYFromTop : pm.footYFromBottom
+    centred(page, mark, y, inter, pm.size, MUTED)
   })
 
   return out.save()

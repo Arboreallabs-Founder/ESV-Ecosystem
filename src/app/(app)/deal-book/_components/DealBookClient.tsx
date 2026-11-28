@@ -115,8 +115,8 @@ export default function DealBookClient({ rows, settings, canManage, orgId }: {
         <div>
           <div className={styles.pageTitle}>Deal Book</div>
           <div className={styles.pageSub}>
-            All our deal IMs in one PDF: cover, About Us, contents, each IM, back page, with page numbers
-            stamped on. Built fresh on every download.
+            All our deal IMs in one PDF: cover, About Us, contents, each IM, back page, with today’s date
+            and page numbers stamped on. Built fresh on every download.
           </div>
         </div>
         <div className={styles.downloads}>
