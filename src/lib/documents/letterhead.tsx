@@ -26,6 +26,10 @@ Font.register({
   ],
 })
 
+// No hyphenation. react-pdf splits words to fill justified lines ("De-cember"), which reads as a
+// typo on a legal letter and isn't in any approved copy. Whole words only.
+Font.registerHyphenationCallback((word) => [word])
+
 export { ORG }
 
 // Brand tokens, from ESV Color Palette.jpeg. Printed documents stay near-monochrome — colour is

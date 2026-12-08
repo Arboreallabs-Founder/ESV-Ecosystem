@@ -35,7 +35,15 @@ const t = StyleSheet.create({
   bold: { fontWeight: 'bold' },
   words: { fontSize: 9, fontStyle: 'italic', marginTop: 4, color: '#A39B95' },
   salutation: { marginBottom: 10 },
+  /** Long letters that must stay on one page (appointment letter). */
+  compact: { fontSize: 9.8, lineHeight: 1.38 },
+  compactParagraph: { marginBottom: 6, textAlign: 'justify' },
 })
+
+/** A paragraph in a compact letter: the same as P, with less space after it. */
+function CP({ children }: { children: React.ReactNode }) {
+  return <Text style={t.compactParagraph}>{children}</Text>
+}
 
 /** What an issuer has to type in, per document. */
 export type DocFieldSpec = {
@@ -441,38 +449,82 @@ export const TEMPLATES: Record<string, DocTemplate> = {
   },
 
   // ── Onboarding ──
+  // Wording approved 2026-12-08 (the "Appointment Letter" template PDF). Every clause states a fact
+  // from the profile or compensation record, so all of them are required: a letter that says "your
+  // place of work is" and then nothing is worse than no letter.
   appointment_letter: {
     title: 'Appointment Letter',
-    requiresProfile: ['date_of_joining'],
-    fields: [{ name: 'reporting_to', label: 'Reporting to', type: 'text' }],
-    body: (ctx) => (
-      <>
-        <P>Dear {ctx.legalName},</P>
-        <P>
-          Further to our discussions, we are pleased to confirm your appointment with{' '}
-          {ORG.legalName} in the capacity of {ctx.designation}, with effect from{' '}
-          {ctx.profile?.date_of_joining ? formatLetterDate(ctx.profile.date_of_joining) : ''}.
-        </P>
-        {ctx.extras.reporting_to && <P>You will report to {ctx.extras.reporting_to}.</P>}
-        {ctx.profile?.probation_end_date && (
-          <P>
-            Your appointment is subject to a probationary period concluding on{' '}
-            {formatLetterDate(ctx.profile.probation_end_date)}, during which your performance will
-            be reviewed.
-          </P>
-        )}
-        {ctx.profile?.notice_period_days != null && (
-          <P>
-            The notice period applicable to your employment is {ctx.profile.notice_period_days} days
-            by either party.
-          </P>
-        )}
-        <P>
-          Your employment is governed by the organisation&apos;s policies as amended from time to
-          time. We look forward to your association with us.
-        </P>
-      </>
-    ),
+    requiresProfile: ['date_of_joining', 'work_location', 'probation_end_date', 'notice_period_days'],
+    requiresCompensation: true,
+    fields: [{
+      name: 'reporting_to', label: 'Reporting to', type: 'text', required: true,
+      hint: 'Name and designation, e.g. Priya Shah, Vice President',
+    }],
+    body: (ctx) => {
+      const p = ctx.profile
+      const c = ctx.compensation
+      // Set a touch tighter than other letters so the eight clauses and the signatory fit on one
+      // page, as in the approved copy. Text inherits size and leading from this View.
+      return (
+        <View style={t.compact}>
+          <CP>Dear {ctx.legalName},</CP>
+          <CP>
+            Further to our discussions, {ORG.legalName} is pleased to appoint you as{' '}
+            {ctx.designation} with effect from{' '}
+            {p?.date_of_joining ? formatLetterDate(p.date_of_joining) : ''}, on the terms below.
+          </CP>
+          <CP>
+            1. Place of work and reporting. Your place of work is {p?.work_location ?? ''}. You will
+            report to {ctx.extras.reporting_to}. The organisation may ask you to travel or to work
+            from another location to meet business needs.
+          </CP>
+          <CP>
+            2. Probation. Your appointment is subject to your successful completion of probation,
+            which ends on {p?.probation_end_date ? formatLetterDate(p.probation_end_date) : ''}. The
+            organisation may extend probation once, by written notice before that date. Your
+            employment will be confirmed only by a written Probation Confirmation Letter.
+          </CP>
+          <CP>
+            3. Compensation. Your annual cost to company is{' '}
+            {c ? formatINR(Number(c.annual_ctc)) : ''} ({c ? amountInWords(Number(c.annual_ctc)) : ''})
+            with effect from {c ? formatLetterDate(c.effective_from) : ''}, as set out in your CTC
+            Breakdown Statement. Salary is paid monthly by bank transfer, after deductions required
+            or permitted by law. Ten per cent of your gross monthly fixed salary is set aside each
+            month as a Short Term Incentive and paid quarterly. Any amount set aside and unpaid on
+            your last working day is paid with your full and final settlement.
+          </CP>
+          <CP>
+            4. Policies. Your working hours, leave, holidays, attendance and conduct are governed by
+            the organisation&apos;s policies, including its Code of Conduct, as amended from time to
+            time.
+          </CP>
+          <CP>
+            5. Exclusive service and confidentiality. Your employment is full-time and exclusive. You
+            will not take up other paid work or business activity, or invest in any company in the
+            organisation&apos;s pipeline, portfolio or client base, without written approval. You will
+            keep confidential all non-public information about the organisation, its clients and the
+            companies and investors it deals with, during and after your employment. Work you create
+            in the course of your employment belongs to the organisation.
+          </CP>
+          <CP>
+            6. Notice. After confirmation, either party may end the employment by giving{' '}
+            {p?.notice_period_days ?? ''} days&apos; written notice, or salary in lieu of notice. The
+            organisation may end the employment without notice for proven misconduct.
+          </CP>
+          <CP>
+            7. Terms of employment. The detailed terms of your employment, including confidentiality,
+            intellectual property, recovery of dues and conduct, are set out in the Terms of
+            Employment and the Confidentiality Undertaking you sign on joining. They form part of
+            this appointment.
+          </CP>
+          <CP>
+            8. Governing law. This letter is governed by the laws of India, and the courts at Mumbai
+            have jurisdiction.
+          </CP>
+          <CP>We welcome you to the organisation.</CP>
+        </View>
+      )
+    },
   },
 
   probation_confirmation: {
