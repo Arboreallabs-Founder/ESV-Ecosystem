@@ -1,4 +1,4 @@
-import { Document, Page, Text, View, Image, StyleSheet, Font } from '@react-pdf/renderer'
+import { Document, Page, Text, View, Image, Link, StyleSheet, Font } from '@react-pdf/renderer'
 import type { SignatureMode } from '@/lib/types'
 import { ESV_WORDMARK_DATA_URI } from './wordmark'
 import { ORG } from './org'
@@ -32,27 +32,36 @@ Font.registerHyphenationCallback((word) => [word])
 
 export { ORG }
 
-// Brand tokens, from ESV Color Palette.jpeg. Printed documents stay near-monochrome — colour is
-// used for the rule under the wordmark and nothing else.
+// Layout follows ESV Letterhead-Updated.docx (as Word renders it, 2026-12-08): a full-width crema
+// band across the top with the wordmark centred in it, and a centred four-line footer in black
+// with the email and website as blue links. Measurements are the .docx's, in points.
 const COLOR = {
   ink: '#2C2C3A',
   muted: '#A39B95',
-  sand: '#D3C1A9',
-  bronze: '#D5AE8F',
+  /** The header band, sampled from the .docx as Word renders it. */
+  band: '#FAECE1',
+  footer: '#000000',
+  link: '#0563C1',
 }
+const BAND_HEIGHT = 98   // 1247775 EMU
+const LOGO_WIDTH = 136   // 1730375 EMU; the image's own aspect gives ~71pt tall
+const LOGO_TOP = 14
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 42,
-    paddingBottom: 92, // room for the fixed footer
+    paddingTop: BAND_HEIGHT + 22,
+    paddingBottom: 100, // room for the fixed footer
     paddingHorizontal: 56,
     fontFamily: LETTER_FONT,
     fontSize: 10.5,
     lineHeight: 1.55,
     color: COLOR.ink,
   },
-  wordmark: { width: 132, marginBottom: 6 },
-  headRule: { borderBottomWidth: 1, borderBottomColor: COLOR.sand, marginBottom: 22 },
+  band: {
+    position: 'absolute', top: 0, left: 0, right: 0, height: BAND_HEIGHT,
+    backgroundColor: COLOR.band, alignItems: 'center',
+  },
+  wordmark: { width: LOGO_WIDTH, marginTop: LOGO_TOP },
 
   meta: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 20 },
   metaText: { fontSize: 9, color: COLOR.muted },
@@ -78,16 +87,18 @@ const styles = StyleSheet.create({
 
   footer: {
     position: 'absolute',
-    bottom: 28,
-    left: 56,
-    right: 56,
+    bottom: 20,
+    left: 40,
+    right: 40,
     textAlign: 'center',
-    fontSize: 7.5,
-    color: COLOR.muted,
-    lineHeight: 1.45,
+    fontSize: 9,
+    color: COLOR.footer,
+    lineHeight: 1.25,
   },
-  footerRule: { borderTopWidth: 1, borderTopColor: COLOR.sand, marginBottom: 6 },
-  verify: { fontSize: 7.5, color: COLOR.ink, marginTop: 3 },
+  footerLink: { color: COLOR.link, textDecoration: 'underline' },
+  // Not on the .docx: every issued letter carries its verification link, so it sits under the
+  // letterhead's own footer, small and grey.
+  verify: { fontSize: 7, color: COLOR.muted, marginTop: 4 },
 })
 
 export type LetterheadProps = {
@@ -118,9 +129,10 @@ export function Letterhead({
   return (
     <Document title={`${title} — ${humanId}`} author={ORG.legalName}>
       <Page size="A4" style={styles.page}>
-        {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image takes no alt */}
-        <Image style={styles.wordmark} src={ESV_WORDMARK_DATA_URI} />
-        <View style={styles.headRule} />
+        <View style={styles.band} fixed>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image takes no alt */}
+          <Image style={styles.wordmark} src={ESV_WORDMARK_DATA_URI} />
+        </View>
 
         <View style={styles.meta}>
           <Text style={styles.metaText}>Ref: {humanId}</Text>
@@ -157,11 +169,14 @@ export function Letterhead({
         </View>
 
         <View style={styles.footer} fixed>
-          <View style={styles.footerRule} />
-          <Text>{ORG.legalName}</Text>
+          <Text>{ORG.legalName}.</Text>
           <Text>{ORG.address}</Text>
-          <Text>{ORG.email} | {ORG.website}</Text>
-          <Text>T: {ORG.phone} | CIN No.: {ORG.cin}</Text>
+          <Text>
+            <Link src={`mailto:${ORG.email}`} style={styles.footerLink}>{ORG.email}</Link>
+            {'  |  '}
+            <Link src={`https://${ORG.website.replace(/^https?:\/\//, '')}`} style={styles.footerLink}>{ORG.website}</Link>
+          </Text>
+          <Text>T: {ORG.phone}  |  CIN No.: {ORG.cin}</Text>
           <Text style={styles.verify}>Verify this document at {verifyUrl}</Text>
         </View>
       </Page>
