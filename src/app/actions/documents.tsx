@@ -120,41 +120,36 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
  * letterhead. The original is then withdrawn with a reason naming its replacement, so anyone who
  * verifies the old copy is told what superseded it.
  */
-export async function regenerateDocument(documentId: string): Promise<IssuedDocumentResult & { replacedHumanId: string }> {
+export async function regenerateDocument(
+  documentId: string,
+  /** Values for fields the current template needs that the original didn't record — see regenerationNeeds. */
+  addedExtras: Record<string, string> = {},
+): Promise<IssuedDocumentResult & { replacedHumanId: string }> {
   const { supabase, userId, orgId, role } = await requireRole([...ISSUER_ROLES])
   if (!orgId) throw new UserFacingError('No organization found for this account.')
 
-  const { data: original } = await supabase
-    .from('issued_documents')
-    .select('id, human_id, document_code, subject_user_id, payload, revoked_at')
-    .eq('id', documentId)
-    .maybeSingle()
-  if (!original) throw new UserFacingError('That document could not be found.')
-  if (original.revoked_at) {
-    throw new UserFacingError(`${original.human_id} has been withdrawn, so it cannot be regenerated. Generate a new document instead.`)
-  }
-
+  const { original, template, payload } = await loadForRegeneration(supabase, documentId)
   const code = original.document_code as string
-  const template = TEMPLATES[code]
-  if (!template) throw new UserFacingError('That document type cannot be generated any more.')
 
   const signatureMode = await assertCanIssue({ supabase, orgId, role }, code)
 
-  const payload = (original.payload ?? {}) as StoredPayload
   const profile = payload.profile ?? null
   const compensation = payload.compensation ?? null
-  const extras = payload.extras ?? {}
+  // Only fields the original lacked may be supplied: what the original letter stated is not
+  // up for editing here.
+  const extras = { ...payload.extras }
+  for (const field of template.fields ?? []) {
+    const added = addedExtras[field.name]?.trim()
+    if (added && !extras[field.name]?.trim()) extras[field.name] = added
+  }
 
-  // The current template may need facts the original never recorded (a field added since). Those
-  // can't be invented from a snapshot, so say which and send the issuer to the normal flow.
   const missing = [
     ...missingRequirements(code, profile, compensation),
     ...(template.fields ?? []).filter((f) => f.required && !extras[f.name]?.trim()).map((f) => f.label),
   ]
   if (missing.length > 0) {
     throw new UserFacingError(
-      `${original.human_id} can't be regenerated: the current ${template.title} also needs ${missing.join(', ')}, `
-      + 'which the original didn\'t record. Generate a new document instead.',
+      `${original.human_id} can't be regenerated without: ${missing.join(', ')}.`,
     )
   }
 
@@ -190,9 +185,82 @@ export async function regenerateDocument(documentId: string): Promise<IssuedDocu
   return { ...result, replacedHumanId: original.human_id as string }
 }
 
+export type RegenerationNeeds = {
+  humanId: string
+  /** Template fields the original didn't record, each with a suggested value where one can be derived. */
+  fields: { name: string; label: string; hint?: string; suggested: string }[]
+  /** Profile facts the original lacks. These can't be supplied here; regeneration will refuse. */
+  blocking: string[]
+}
+
+/**
+ * What a regeneration would need beyond the original's snapshot, so the UI can ask for it
+ * (prefilled) before calling regenerateDocument rather than failing.
+ */
+export async function regenerationNeeds(documentId: string): Promise<RegenerationNeeds> {
+  const { supabase } = await requireRole([...ISSUER_ROLES])
+  const { original, template, payload } = await loadForRegeneration(supabase, documentId)
+  const extras = payload.extras ?? {}
+  const lacking = (template.fields ?? []).filter((f) => f.required && !extras[f.name]?.trim())
+
+  const fields = await Promise.all(lacking.map(async (f) => ({
+    name: f.name,
+    label: f.label,
+    hint: f.hint,
+    suggested: f.name === 'reporting_to'
+      ? await reportingToFor(supabase, original.subject_user_id as string, payload.profile ?? null)
+      : '',
+  })))
+
+  return {
+    humanId: original.human_id as string,
+    fields,
+    blocking: missingRequirements(original.document_code as string, payload.profile ?? null, payload.compensation ?? null),
+  }
+}
+
+/** "Name, Designation" of the person's reporting manager — the snapshot's, else the current one. */
+export async function suggestedReportingTo(subjectUserId: string): Promise<string> {
+  const { supabase } = await requireRole([...ISSUER_ROLES])
+  return reportingToFor(supabase, subjectUserId, null)
+}
+
 // ── Shared by issue and regenerate ──────────────────────────────────────────
 
 type Issuer = Awaited<ReturnType<typeof requireRole>>
+
+async function loadForRegeneration(supabase: Issuer['supabase'], documentId: string) {
+  const { data: original } = await supabase
+    .from('issued_documents')
+    .select('id, human_id, document_code, subject_user_id, payload, revoked_at')
+    .eq('id', documentId)
+    .maybeSingle()
+  if (!original) throw new UserFacingError('That document could not be found.')
+  if (original.revoked_at) {
+    throw new UserFacingError(`${original.human_id} has been withdrawn, so it cannot be regenerated. Generate a new document instead.`)
+  }
+  const template = TEMPLATES[original.document_code as string]
+  if (!template) throw new UserFacingError('That document type cannot be generated any more.')
+  return { original, template, payload: (original.payload ?? {}) as StoredPayload }
+}
+
+async function reportingToFor(
+  supabase: Issuer['supabase'],
+  subjectUserId: string,
+  snapshot: EmployeeProfile | null,
+): Promise<string> {
+  let managerId = snapshot?.reporting_manager_id ?? null
+  if (!managerId) {
+    const { data } = await supabase
+      .from('employee_profiles').select('reporting_manager_id').eq('user_id', subjectUserId).maybeSingle()
+    managerId = (data?.reporting_manager_id as string | null) ?? null
+  }
+  if (!managerId) return ''
+  const { data: manager } = await supabase
+    .from('users').select('name, designation').eq('id', managerId).maybeSingle()
+  if (!manager?.name) return ''
+  return manager.designation ? `${manager.name}, ${manager.designation}` : manager.name
+}
 
 /** What issue time freezes into `issued_documents.payload`. */
 type StoredPayload = {

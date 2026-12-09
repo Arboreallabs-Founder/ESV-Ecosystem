@@ -138,8 +138,11 @@ verification would fail.
 issues a new document from the original's frozen `payload` in the current template and letterhead,
 with a new reference number, verification link and today's issue date, then withdraws the original
 with the reason "Superseded by ESV/…". The facts stay as at the original issue. If the current
-template needs a field the original never recorded, it refuses and names the field; issue a fresh
-letter instead. If the new PDF fails to render, the original is left active.
+template needs a field the original never recorded (e.g. the appointment letter's "Reporting to"),
+it asks for it first, prefilled from the profile where possible (reporting manager → "Name,
+Designation"); only missing fields can be supplied, never changes to what the original stated. A
+missing *profile* fact still refuses. If the new PDF fails to render, the original is left active.
+The issue form prefills "Reporting to" the same way.
 
 **Resolved:** the verification page shows the employee's name, document type and issue date, so a
 bank can confirm the letter in front of them matches. A revoked document says so rather than

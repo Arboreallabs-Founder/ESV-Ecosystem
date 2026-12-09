@@ -1,9 +1,11 @@
 'use client'
 
 import { describeError } from '@/lib/client-errors'
-import { useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { issueDocument, getDocumentUrl, revokeDocument, regenerateDocument } from '@/app/actions/documents'
+import {
+  issueDocument, getDocumentUrl, revokeDocument, regenerateDocument, regenerationNeeds, suggestedReportingTo,
+} from '@/app/actions/documents'
 import { DOCUMENT_CATEGORY_LABELS, SIGNATURE_MODE_LABELS } from '@/lib/types'
 import type { DocumentType, IssuedDocument, EmployeeRow, DocumentCategory } from '@/lib/types'
 import Avatar from '@/app/_components/Avatar'
@@ -55,6 +57,27 @@ export default function DocumentsTab({
 
   const selectedType = available.find((t) => t.code === code) ?? null
   const fields = code ? (templateFields[code] ?? []) : []
+  const needsReportingTo = fields.some((f) => f.name === 'reporting_to')
+
+  // Prefill "Reporting to" from the person's reporting manager. Replaces only an empty field or
+  // the previous suggestion (when the person is changed), so anything the issuer typed is kept.
+  const lastSuggestion = useRef('')
+  useEffect(() => {
+    if (!subjectId || !needsReportingTo) return
+    let cancelled = false
+    suggestedReportingTo(subjectId)
+      .then((value) => {
+        if (cancelled) return
+        const previous = lastSuggestion.current
+        lastSuggestion.current = value
+        setExtras((s) => {
+          const current = s.reporting_to?.trim() ?? ''
+          return current && current !== previous ? s : { ...s, reporting_to: value }
+        })
+      })
+      .catch(() => { /* a suggestion only; the field stays editable */ })
+    return () => { cancelled = true }
+  }, [subjectId, needsReportingTo])
 
   function handleIssue(e: React.FormEvent) {
     e.preventDefault()
@@ -97,17 +120,35 @@ export default function DocumentsTab({
   }
 
   function handleRegenerate(id: string, humanId: string) {
-    const ok = confirm(
-      `Regenerate ${humanId} in the current letter format?\n\n`
-      + 'This issues a new letter with the same details, a new reference number and today\'s date, '
-      + `and withdraws ${humanId} as superseded. Copies of ${humanId} already sent will show as withdrawn when verified.`,
-    )
-    if (!ok) return
     setError(null); setResult(null)
     setRegenerating(id)
     startTransition(async () => {
       try {
-        const doc = await regenerateDocument(id)
+        // Fields the current template needs that the original never recorded: ask for them,
+        // prefilled where the profile can supply a value (e.g. reporting manager).
+        const needs = await regenerationNeeds(id)
+        if (needs.blocking.length > 0) {
+          setError(`${humanId} can't be regenerated: the profile snapshot is missing ${needs.blocking.join(', ')}. Generate a new document instead.`)
+          return
+        }
+        const added: Record<string, string> = {}
+        for (const f of needs.fields) {
+          const value = prompt(
+            `${humanId} needs "${f.label}", which the original letter didn't record.${f.hint ? `\n${f.hint}` : ''}`,
+            f.suggested,
+          )
+          if (!value?.trim()) return
+          added[f.name] = value.trim()
+        }
+
+        const ok = confirm(
+          `Regenerate ${humanId} in the current letter format?\n\n`
+          + 'This issues a new letter with the same details, a new reference number and today\'s date, '
+          + `and withdraws ${humanId} as superseded. Copies of ${humanId} already sent will show as withdrawn when verified.`,
+        )
+        if (!ok) return
+
+        const doc = await regenerateDocument(id, added)
         setResult({ humanId: doc.humanId, verifyUrl: doc.verifyUrl, replaced: doc.replacedHumanId })
         router.refresh()
       } catch (err) {
