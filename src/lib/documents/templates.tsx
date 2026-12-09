@@ -2,7 +2,6 @@ import { Text, View, StyleSheet } from '@react-pdf/renderer'
 import { P, ORG } from './letterhead'
 import { formatINR, amountInWords, formatLetterDate } from './engine'
 import type { EmployeeProfile, EmployeeCompensation, EmploymentType } from '@/lib/types'
-import { EMPLOYMENT_TYPE_LABELS } from '@/lib/types'
 
 /* Letter templates.
 
@@ -77,15 +76,22 @@ export type DocTemplate = {
 
 // ── Shared fragments ────────────────────────────────────────────────────────
 
+/** Employment type as it reads after "employed … as", article included. The UI labels are
+    adjectives ("Full-time", "Contract"), which don't stand alone in a sentence. */
+const EMPLOYMENT_TYPE_PHRASE: Record<EmploymentType, string> = {
+  full_time: 'a full-time employee',
+  intern: 'an intern',
+  contract: 'a contract employee',
+  consultant: 'a consultant',
+}
+
 /** "Mr/Ms X, bearing employee code Y, has been employed with us since Z" — the spine of most letters. */
 function employmentClause(ctx: DocContext): string {
   const p = ctx.profile
-  const type = p?.employment_type
-    ? EMPLOYMENT_TYPE_LABELS[p.employment_type as EmploymentType].toLowerCase()
-    : 'employee'
+  const type = EMPLOYMENT_TYPE_PHRASE[p?.employment_type as EmploymentType] ?? 'an employee'
   const since = p?.date_of_joining ? formatLetterDate(p.date_of_joining) : null
   const code = p?.employee_code ? ` (Employee Code: ${p.employee_code})` : ''
-  return `${ctx.legalName}${code} is employed with ${ORG.legalName} as a ${type} in the capacity of ${ctx.designation}`
+  return `${ctx.legalName}${code} is employed with ${ORG.legalName} as ${type} in the capacity of ${ctx.designation}`
     + (since ? `, and has been with the organisation since ${since}.` : '.')
 }
 
@@ -480,8 +486,7 @@ export const TEMPLATES: Record<string, DocTemplate> = {
           </CP>
           <CP>
             2. Probation. Your appointment is subject to your successful completion of probation,
-            which ends on {p?.probation_end_date ? formatLetterDate(p.probation_end_date) : ''}. The
-            organisation may extend probation once, by written notice before that date. Your
+            which ends on {p?.probation_end_date ? formatLetterDate(p.probation_end_date) : ''}. Your
             employment will be confirmed only by a written Probation Confirmation Letter.
           </CP>
           <CP>
