@@ -3,7 +3,7 @@
 import { describeError } from '@/lib/client-errors'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { issueDocument, getDocumentUrl, revokeDocument } from '@/app/actions/documents'
+import { issueDocument, getDocumentUrl, revokeDocument, regenerateDocument } from '@/app/actions/documents'
 import { DOCUMENT_CATEGORY_LABELS, SIGNATURE_MODE_LABELS } from '@/lib/types'
 import type { DocumentType, IssuedDocument, EmployeeRow, DocumentCategory } from '@/lib/types'
 import Avatar from '@/app/_components/Avatar'
@@ -30,9 +30,10 @@ export default function DocumentsTab({
   const [code, setCode] = useState('')
   const [extras, setExtras] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<{ humanId: string; verifyUrl: string } | null>(null)
+  const [result, setResult] = useState<{ humanId: string; verifyUrl: string; replaced?: string } | null>(null)
   const [isPending, startTransition] = useTransition()
   const [revoking, setRevoking] = useState<string | null>(null)
+  const [regenerating, setRegenerating] = useState<string | null>(null)
 
   const issuableSet = useMemo(() => new Set(issuable), [issuable])
 
@@ -92,6 +93,28 @@ export default function DocumentsTab({
       try { await revokeDocument(id, reason); router.refresh() }
       catch (err) { setError(describeError(err).message) }
       finally { setRevoking(null) }
+    })
+  }
+
+  function handleRegenerate(id: string, humanId: string) {
+    const ok = confirm(
+      `Regenerate ${humanId} in the current letter format?\n\n`
+      + 'This issues a new letter with the same details, a new reference number and today\'s date, '
+      + `and withdraws ${humanId} as superseded. Copies of ${humanId} already sent will show as withdrawn when verified.`,
+    )
+    if (!ok) return
+    setError(null); setResult(null)
+    setRegenerating(id)
+    startTransition(async () => {
+      try {
+        const doc = await regenerateDocument(id)
+        setResult({ humanId: doc.humanId, verifyUrl: doc.verifyUrl, replaced: doc.replacedHumanId })
+        router.refresh()
+      } catch (err) {
+        setError(describeError(err).message)
+      } finally {
+        setRegenerating(null)
+      }
     })
   }
 
@@ -169,7 +192,7 @@ export default function DocumentsTab({
 
         {result && (
           <div className={styles.docSuccess}>
-            <strong>{result.humanId}</strong> issued.
+            <strong>{result.humanId}</strong> issued{result.replaced ? `, replacing ${result.replaced}` : ''}.
             <div className={styles.hint} style={{ marginTop: '0.25rem' }}>
               Verifiable at <span className={styles.mono}>{result.verifyUrl}</span> — printed in the
               document footer.
@@ -216,6 +239,17 @@ export default function DocumentsTab({
                   {d.storage_path && (
                     <button type="button" className={styles.ghostBtn} onClick={() => handleDownload(d.id)} disabled={isPending}>
                       Open
+                    </button>
+                  )}
+                  {!d.revoked_at && (
+                    <button
+                      type="button"
+                      className={styles.ghostBtn}
+                      onClick={() => handleRegenerate(d.id, d.human_id)}
+                      disabled={isPending || regenerating === d.id}
+                      title="Reissue in the current letter format, replacing this one"
+                    >
+                      {regenerating === d.id ? 'Regenerating…' : 'Regenerate'}
                     </button>
                   )}
                   {!d.revoked_at && (

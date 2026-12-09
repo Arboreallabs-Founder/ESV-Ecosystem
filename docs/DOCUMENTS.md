@@ -134,6 +134,13 @@ The PDF is generated once, stored, and hashed. It is **never regenerated** — f
 embedded timestamps make regeneration non-byte-stable, so the hash would stop matching and every
 verification would fail.
 
+**Regenerate** (HR → Documents, on any active letter) is therefore a reissue, not a re-render: it
+issues a new document from the original's frozen `payload` in the current template and letterhead,
+with a new reference number, verification link and today's issue date, then withdraws the original
+with the reason "Superseded by ESV/…". The facts stay as at the original issue. If the current
+template needs a field the original never recorded, it refuses and names the field; issue a fresh
+letter instead. If the new PDF fails to render, the original is left active.
+
 **Resolved:** the verification page shows the employee's name, document type and issue date, so a
 bank can confirm the letter in front of them matches. A revoked document says so rather than
 404ing — a dead link reads as a forgery.

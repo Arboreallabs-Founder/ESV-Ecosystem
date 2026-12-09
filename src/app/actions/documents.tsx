@@ -54,25 +54,7 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
   const template = TEMPLATES[input.documentCode]
   if (!template) throw new UserFacingError('That document type cannot be generated yet.')
 
-  // Permission comes from the matrix, not a hardcoded list — that is the point of the table.
-  // RLS enforces it again on insert; this exists so a refusal is a readable message.
-  const { data: permission } = await supabase
-    .from('document_permissions')
-    .select('can_issue')
-    .eq('org_id', orgId)
-    .eq('document_code', input.documentCode)
-    .eq('role', role)
-    .maybeSingle()
-  if (!permission?.can_issue) {
-    throw new UserFacingError(`Your role is not permitted to issue a ${template.title}.`)
-  }
-
-  const { data: docType } = await supabase
-    .from('document_types')
-    .select('name, signature_mode')
-    .eq('code', input.documentCode)
-    .single()
-  if (!docType) throw new UserFacingError('Unknown document type.')
+  const signatureMode = await assertCanIssue({ supabase, orgId, role }, input.documentCode)
 
   // ── Gather the data the letter will assert ──
   const [{ data: subject }, { data: profile }] = await Promise.all([
@@ -110,24 +92,168 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
     }
   }
 
-  const issuedAt = new Date()
-  const ctx: DocContext = {
-    name: subject.name ?? subject.email,
-    legalName: typedProfile?.legal_name || subject.name || subject.email,
-    designation: subject.designation || 'Team Member',
-    profile: typedProfile,
-    compensation,
-    extras,
-    issueDate: formatLetterDate(issuedAt),
+  const result = await recordAndRender({ supabase, userId, orgId }, {
+    documentCode: input.documentCode,
+    subjectUserId: input.subjectUserId,
+    signatureMode,
+    facts: {
+      name: subject.name ?? subject.email,
+      legalName: typedProfile?.legal_name || subject.name || subject.email,
+      designation: subject.designation || 'Team Member',
+      profile: typedProfile,
+      compensation,
+      extras,
+    },
+  })
+
+  revalidatePath('/hr')
+  return result
+}
+
+/**
+ * Reissue a document in the current letter format, superseding the original.
+ *
+ * Not a re-render in place: a stored PDF is never regenerated (docs/DOCUMENTS.md), because its
+ * hash and verification link must keep matching what the recipient holds. Instead this issues a
+ * new document — new reference number, new verification link, today's issue date — from the
+ * original's frozen payload, so the letter states the same facts in the current template and
+ * letterhead. The original is then withdrawn with a reason naming its replacement, so anyone who
+ * verifies the old copy is told what superseded it.
+ */
+export async function regenerateDocument(documentId: string): Promise<IssuedDocumentResult & { replacedHumanId: string }> {
+  const { supabase, userId, orgId, role } = await requireRole([...ISSUER_ROLES])
+  if (!orgId) throw new UserFacingError('No organization found for this account.')
+
+  const { data: original } = await supabase
+    .from('issued_documents')
+    .select('id, human_id, document_code, subject_user_id, payload, revoked_at')
+    .eq('id', documentId)
+    .maybeSingle()
+  if (!original) throw new UserFacingError('That document could not be found.')
+  if (original.revoked_at) {
+    throw new UserFacingError(`${original.human_id} has been withdrawn, so it cannot be regenerated. Generate a new document instead.`)
   }
 
-  // ── Allocate the reference number, then create the row ──
+  const code = original.document_code as string
+  const template = TEMPLATES[code]
+  if (!template) throw new UserFacingError('That document type cannot be generated any more.')
+
+  const signatureMode = await assertCanIssue({ supabase, orgId, role }, code)
+
+  const payload = (original.payload ?? {}) as StoredPayload
+  const profile = payload.profile ?? null
+  const compensation = payload.compensation ?? null
+  const extras = payload.extras ?? {}
+
+  // The current template may need facts the original never recorded (a field added since). Those
+  // can't be invented from a snapshot, so say which and send the issuer to the normal flow.
+  const missing = [
+    ...missingRequirements(code, profile, compensation),
+    ...(template.fields ?? []).filter((f) => f.required && !extras[f.name]?.trim()).map((f) => f.label),
+  ]
+  if (missing.length > 0) {
+    throw new UserFacingError(
+      `${original.human_id} can't be regenerated: the current ${template.title} also needs ${missing.join(', ')}, `
+      + 'which the original didn\'t record. Generate a new document instead.',
+    )
+  }
+
+  const result = await recordAndRender({ supabase, userId, orgId }, {
+    documentCode: code,
+    subjectUserId: original.subject_user_id as string,
+    signatureMode,
+    facts: {
+      name: payload.name ?? '',
+      legalName: payload.legal_name ?? payload.name ?? '',
+      designation: payload.designation ?? 'Team Member',
+      profile,
+      compensation,
+      extras,
+    },
+  })
+
+  const { error: revokeError } = await supabase
+    .from('issued_documents')
+    .update({
+      revoked_at: new Date().toISOString(),
+      revoked_by: userId,
+      revoked_reason: `Superseded by ${result.humanId} (regenerated in the current format).`,
+    })
+    .eq('id', original.id)
+  revalidatePath('/hr')
+  if (revokeError) {
+    throw new UserFacingError(
+      `${result.humanId} was issued, but ${original.human_id} could not be withdrawn: ${revokeError.message}. Withdraw it manually.`,
+    )
+  }
+
+  return { ...result, replacedHumanId: original.human_id as string }
+}
+
+// ── Shared by issue and regenerate ──────────────────────────────────────────
+
+type Issuer = Awaited<ReturnType<typeof requireRole>>
+
+/** What issue time freezes into `issued_documents.payload`. */
+type StoredPayload = {
+  name?: string
+  legal_name?: string
+  designation?: string
+  profile?: EmployeeProfile | null
+  compensation?: EmployeeCompensation | null
+  extras?: Record<string, string>
+}
+
+/** Checks the permission matrix and returns the document type's current signature mode. */
+async function assertCanIssue(
+  { supabase, orgId, role }: Pick<Issuer, 'supabase' | 'role'> & { orgId: string },
+  documentCode: string,
+): Promise<SignatureMode> {
+  const template = TEMPLATES[documentCode]
+  // Permission comes from the matrix, not a hardcoded list — that is the point of the table.
+  // RLS enforces it again on insert; this exists so a refusal is a readable message.
+  const { data: permission } = await supabase
+    .from('document_permissions')
+    .select('can_issue')
+    .eq('org_id', orgId)
+    .eq('document_code', documentCode)
+    .eq('role', role)
+    .maybeSingle()
+  if (!permission?.can_issue) {
+    throw new UserFacingError(`Your role is not permitted to issue a ${template?.title ?? 'document of this type'}.`)
+  }
+
+  const { data: docType } = await supabase
+    .from('document_types')
+    .select('name, signature_mode')
+    .eq('code', documentCode)
+    .single()
+  if (!docType) throw new UserFacingError('Unknown document type.')
+  return docType.signature_mode as SignatureMode
+}
+
+/**
+ * Allocate the reference number → insert the row → render with that id inside → store and hash.
+ * See the note at the top of this file for why that order.
+ */
+async function recordAndRender(
+  { supabase, userId, orgId }: Pick<Issuer, 'supabase' | 'userId'> & { orgId: string },
+  args: {
+    documentCode: string
+    subjectUserId: string
+    signatureMode: SignatureMode
+    facts: Omit<DocContext, 'issueDate'>
+  },
+): Promise<IssuedDocumentResult> {
+  const template = TEMPLATES[args.documentCode]
+  const issuedAt = new Date()
+  const ctx: DocContext = { ...args.facts, issueDate: formatLetterDate(issuedAt) }
+
   const { data: humanId, error: idError } = await supabase
-    .rpc('next_document_human_id', { p_org_id: orgId, p_code: input.documentCode })
+    .rpc('next_document_human_id', { p_org_id: orgId, p_code: args.documentCode })
   if (idError || !humanId) throw new UserFacingError(`Could not allocate a document number: ${idError?.message ?? 'unknown error'}`)
 
   const verifyToken = generateVerifyToken()
-  const signatureMode = docType.signature_mode as SignatureMode
 
   // The payload is a snapshot: the letter asserts facts as at today, and must not change when the
   // underlying records do.
@@ -135,9 +261,9 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
     name: ctx.name,
     legal_name: ctx.legalName,
     designation: ctx.designation,
-    profile: typedProfile,
-    compensation,
-    extras,
+    profile: ctx.profile,
+    compensation: ctx.compensation,
+    extras: ctx.extras,
     signatory: SIGNATORY,
   }
 
@@ -145,12 +271,12 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
     .from('issued_documents')
     .insert({
       org_id: orgId,
-      document_code: input.documentCode,
-      subject_user_id: input.subjectUserId,
+      document_code: args.documentCode,
+      subject_user_id: args.subjectUserId,
       human_id: humanId as string,
       verify_token: verifyToken,
       payload,
-      signature_mode: signatureMode,
+      signature_mode: args.signatureMode,
       issued_by: userId,
       issued_at: issuedAt.toISOString(),
     })
@@ -158,14 +284,13 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
     .single()
   if (insertError) throw insertError
 
-  // ── Render with the id printed inside, then store and hash ──
   const verifyUrl = verifyUrlFor(verifyToken)
   const element = (
     <Letterhead
       humanId={humanId as string}
       issueDate={ctx.issueDate}
       title={template.title}
-      signatureMode={signatureMode}
+      signatureMode={args.signatureMode}
       signatoryName={SIGNATORY.name}
       signatoryDesignation={SIGNATORY.designation}
       verifyUrl={verifyUrl}
@@ -186,7 +311,6 @@ export async function issueDocument(input: IssueDocumentInput): Promise<IssuedDo
     )
   }
 
-  revalidatePath('/hr')
   return { id: row.id as string, humanId: humanId as string, verifyUrl }
 }
 
