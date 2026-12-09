@@ -768,6 +768,8 @@ export type PartnerLedgerEntry = {
   /** Tax on top of `amount`, as the invoice states it. Never part of a balance — it moves cash,
    *  not what is owed. Null where the line carries no tax. */
   gst_amount: number | null
+  /** TDS withheld from the cash. Like GST, never part of a balance: cash = amount + GST − TDS. */
+  tds_amount: number | null
   /** Receipt or UTR. The reason a payout line is reconcilable against a bank statement. */
   reference: string | null
   active_deal_id: string | null
@@ -792,6 +794,9 @@ export type PartnerLedgerSummary = {
   payout_gst_total: number
   /** Payouts plus their GST — what actually left the bank. */
   payout_with_gst: number
+  /** TDS withheld on payouts, and the cash that actually left the bank (base + GST − TDS). */
+  payout_tds_total: number
+  payout_cash: number
 }
 
 export type PartnerShareBase = 'total' | 'referred'
@@ -818,6 +823,10 @@ export type PartnerDealEarning = {
   split_carry_pct: number
   /** Taken off this partner's earnings: zero share, and never shown on their own page. */
   is_excluded: boolean
+  /** A fixed fee agreed for this deal. When set it is the share and the splits are ignored. */
+  agreed_amount: number | null
+  /** How the agreed amount was worked out, so it can be checked. */
+  agreed_basis: string | null
 }
 
 // Privacy-scoped subset shown to a partner on their own earnings page.

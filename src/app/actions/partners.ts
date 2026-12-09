@@ -109,7 +109,44 @@ export async function getPartnerEarnings(partnerId: string): Promise<PartnerDeal
     split_success_pct: num(r.split_success_pct),
     split_carry_pct: num(r.split_carry_pct),
     is_excluded: !!r.is_excluded,
+    agreed_amount: r.agreed_amount == null ? null : num(r.agreed_amount),
+    agreed_basis: r.agreed_basis ?? null,
   }))
+}
+
+/**
+ * Set or clear a fixed fee for one partner on one deal.
+ *
+ * For terms that are not a share of ESV's fee rows (Robin's FWDA fee is 3% of one base plus 1% of
+ * another; Kyoora has no formula, only an invoiced amount). Null clears it and the deal goes back to
+ * the splits.
+ */
+export async function setPartnerDealAgreedAmount(
+  activeDealId: string,
+  partnerId: string,
+  amount: number | null,
+  basis: string | null,
+) {
+  const { supabase, orgId } = await requireRole(['founder', 'admin'])
+  if (amount != null && (!Number.isFinite(amount) || amount < 0)) {
+    throw new UserFacingError('The agreed fee has to be a number, and cannot be negative.')
+  }
+  const { error } = await supabase
+    .from('active_deal_partner_shares')
+    .upsert(
+      {
+        active_deal_id: activeDealId,
+        partner_id: partnerId,
+        org_id: orgId,
+        agreed_amount: amount,
+        agreed_basis: amount == null ? null : basis?.trim() || null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'active_deal_id,partner_id' },
+    )
+  if (error) throw dbFailure('save that', error)
+  revalidatePath(`/admin/partners/${partnerId}`)
+  revalidatePath('/earnings')
 }
 
 // Admin/founder: set a deal's share base + split override for a partner.
@@ -281,12 +318,13 @@ export async function setPartnerTier(partnerId: string, tier: PartnerTier) {
 // ── The partner ledger ──────────────────────────────────────────────────────────
 
 const LEDGER_SELECT =
-  'id, partner_id, entry_type, amount, gst_amount, entry_date, reference, active_deal_id, note, created_by, created_at, ' +
+  'id, partner_id, entry_type, amount, gst_amount, tds_amount, entry_date, reference, active_deal_id, note, created_by, created_at, ' +
   'deal:active_deals!active_deal_id(entry:pipeline_entries!pipeline_entry_id(title))'
 
-type LedgerRow = Omit<PartnerLedgerEntry, 'amount' | 'gst_amount' | 'deal'> & {
+type LedgerRow = Omit<PartnerLedgerEntry, 'amount' | 'gst_amount' | 'tds_amount' | 'deal'> & {
   amount: number | string
   gst_amount: number | string | null
+  tds_amount?: number | string | null
   deal?: { entry?: { title: string | null } | { title: string | null }[] | null }
        | Array<{ entry?: { title: string | null } | { title: string | null }[] | null }>
        | null
@@ -303,6 +341,7 @@ function shapeLedger(rows: LedgerRow[]): PartnerLedgerEntry[] {
       ...r,
       amount: num(r.amount),
       gst_amount: r.gst_amount == null ? null : num(r.gst_amount),
+      tds_amount: r.tds_amount == null ? null : num(r.tds_amount),
       deal: entry ? { title: entry.title } : null,
     }
   })
@@ -320,13 +359,21 @@ export async function getPartnerLedger(partnerId: string): Promise<{
   summary: PartnerLedgerSummary
 }> {
   const { supabase } = await requireRole(['founder', 'admin', 'associate', 'hr', 'franchise_partner'])
-  const [entriesRes, summaryRes] = await Promise.all([
-    supabase.from('partner_ledger_entries').select(LEDGER_SELECT)
-      .eq('partner_id', partnerId)
-      .order('entry_date', { ascending: false })
-      .order('created_at', { ascending: false }),
+  const lines = (select: string) => supabase.from('partner_ledger_entries').select(select)
+    .eq('partner_id', partnerId)
+    .order('entry_date', { ascending: false })
+    .order('created_at', { ascending: false })
+  const [firstEntries, summaryRes] = await Promise.all([
+    lines(LEDGER_SELECT),
     supabase.rpc('get_partner_ledger_summary', { p_partner_id: partnerId }),
   ])
+  let entriesRes = firstEntries
+  // 42703: tds_amount does not exist yet (20261209000000 not run). Read without it rather than
+  // render an empty ledger.
+  if (entriesRes.error?.code === '42703') {
+    entriesRes = await lines(LEDGER_SELECT.replace(' tds_amount,', ''))
+  }
+  if (entriesRes.error) throw dbFailure('load the ledger', entriesRes.error)
   if (summaryRes.error) throw dbFailure('load the ledger', summaryRes.error)
 
   const s = (summaryRes.data ?? [])[0] ?? {}
@@ -342,6 +389,9 @@ export async function getPartnerLedger(partnerId: string): Promise<{
       gst_total: num(s.gst_total),
       payout_gst_total: num(s.payout_gst_total),
       payout_with_gst: num(s.payout_with_gst),
+      payout_tds_total: num(s.payout_tds_total),
+      // Before the TDS migration the function has no payout_cash; fall back to base + GST.
+      payout_cash: s.payout_cash == null ? num(s.payout_with_gst) : num(s.payout_cash),
     },
   }
 }
@@ -379,6 +429,7 @@ export async function addPartnerLedgerEntry(input: {
   entryType: PartnerLedgerEntryType
   amount: number
   gstAmount?: number | null
+  tdsAmount?: number | null
   entryDate: string
   reference?: string | null
   activeDealId?: string | null
@@ -395,6 +446,9 @@ export async function addPartnerLedgerEntry(input: {
   if (input.gstAmount != null && (!Number.isFinite(input.gstAmount) || input.gstAmount < 0)) {
     throw new UserFacingError('GST has to be a number, and cannot be negative.')
   }
+  if (input.tdsAmount != null && (!Number.isFinite(input.tdsAmount) || input.tdsAmount < 0)) {
+    throw new UserFacingError('TDS has to be a number, and cannot be negative.')
+  }
   if (input.entryType === 'payout' && !input.reference?.trim()) {
     throw new UserFacingError('A payout needs a receipt or UTR number — without one it cannot be reconciled against the bank.')
   }
@@ -406,6 +460,8 @@ export async function addPartnerLedgerEntry(input: {
     amount: input.amount,
     // Stored beside the base, never folded into it: amount is what settles, GST is only cash.
     gst_amount: input.gstAmount ?? null,
+    // Only sent when given, so the form keeps working before the TDS migration has run.
+    ...(input.tdsAmount != null ? { tds_amount: input.tdsAmount } : {}),
     entry_date: input.entryDate,
     reference: input.reference?.trim() || null,
     active_deal_id: input.activeDealId || null,

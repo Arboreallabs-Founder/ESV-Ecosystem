@@ -48,6 +48,7 @@ export default function PartnerLedger({
   const [entryType, setEntryType] = useState<PartnerLedgerEntryType>('payment')
   const [amount, setAmount] = useState('')
   const [gst, setGst] = useState('')
+  const [tds, setTds] = useState('')
   const [entryDate, setEntryDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [reference, setReference] = useState('')
   const [note, setNote] = useState('')
@@ -61,16 +62,18 @@ export default function PartnerLedger({
     start(async () => {
       try {
         const gstParsed = gst.trim() === '' ? null : Number(gst.replace(/[,\s₹]/g, ''))
+        const tdsParsed = tds.trim() === '' ? null : Number(tds.replace(/[,\s₹]/g, ''))
         await addPartnerLedgerEntry({
           partnerId,
           entryType,
           amount: parsed,
           gstAmount: gstParsed,
+          tdsAmount: tdsParsed,
           entryDate,
           reference: reference || null,
           note: note || null,
         })
-        setAdding(false); setAmount(''); setGst(''); setReference(''); setNote('')
+        setAdding(false); setAmount(''); setGst(''); setTds(''); setReference(''); setNote('')
         router.refresh()
       } catch (err) { alertError(err) }
     })
@@ -109,11 +112,13 @@ export default function PartnerLedger({
           value={owedToPartner}
           hint={`${inr(earned)} earned, ${inr(summary.earnings_settled)} settled`}
         />
-        {summary.payout_gst_total > 0 && (
+        {(summary.payout_gst_total > 0 || summary.payout_tds_total > 0) && (
           <Balance
-            label="Paid out incl GST"
-            value={summary.payout_with_gst}
-            hint={`${inr(summary.payout_total)} + ${inr(summary.payout_gst_total)} GST — cash, not a balance`}
+            label="Cash paid out"
+            value={summary.payout_cash}
+            hint={`${inr(summary.payout_total)} + ${inr(summary.payout_gst_total)} GST`
+              + (summary.payout_tds_total > 0 ? ` − ${inr(summary.payout_tds_total)} TDS` : '')
+              + ' — cash, not a balance'}
           />
         )}
       </div>
@@ -152,6 +157,23 @@ export default function PartnerLedger({
             </label>
             <input id="le-gst" className={styles.ledgerInput} inputMode="numeric"
                    value={gst} onChange={(e) => setGst(e.target.value)} placeholder="e.g. 48240" />
+          </div>
+          <div className={styles.ledgerField}>
+            <label className={styles.ledgerLabel} htmlFor="le-tds">
+              TDS (optional)
+              <button
+                type="button"
+                className={styles.ledgerGstFill}
+                onClick={() => {
+                  const base = Number(amount.replace(/[,\s₹]/g, ''))
+                  if (Number.isFinite(base) && base > 0) setTds((Math.round(base * 10) / 100).toString())
+                }}
+              >
+                10%
+              </button>
+            </label>
+            <input id="le-tds" className={styles.ledgerInput} inputMode="numeric"
+                   value={tds} onChange={(e) => setTds(e.target.value)} placeholder="e.g. 22500" />
           </div>
           <div className={styles.ledgerField}>
             <label className={styles.ledgerLabel} htmlFor="le-date">Date</label>
@@ -213,9 +235,11 @@ export default function PartnerLedger({
                     <span className={LEDGER_ENTRY_DIRECTION[e.entry_type] === 'owes' ? styles.ledgerOwes : styles.ledgerSettles}>
                       {LEDGER_ENTRY_DIRECTION[e.entry_type] === 'owes' ? '+' : '−'}{inr(e.amount)}
                     </span>
-                    {e.gst_amount != null && e.gst_amount > 0 && (
+                    {((e.gst_amount ?? 0) > 0 || (e.tds_amount ?? 0) > 0) && (
                       <div className={styles.ledgerGstLine}>
-                        + {inr(e.gst_amount)} GST · {inr(e.amount + e.gst_amount)} moved
+                        {(e.gst_amount ?? 0) > 0 && <>+ {inr(e.gst_amount!)} GST </>}
+                        {(e.tds_amount ?? 0) > 0 && <>− {inr(e.tds_amount!)} TDS </>}
+                        · {inr(e.amount + (e.gst_amount ?? 0) - (e.tds_amount ?? 0))} moved
                       </div>
                     )}
                   </td>
@@ -235,9 +259,9 @@ export default function PartnerLedger({
       <p className={styles.ledgerFoot}>
         {voice === 'first' ? 'Adjusted from earnings' : `Adjusted from ${partnerName}'s earnings`} means
         earnings held back and put towards the buy-in rather than paid out — it reduces the buy-in and
-        settles the same amount of what is owed. GST sits on top of a line and moves cash only — it
-        never changes what is owed or what has been settled, because the tax is remitted rather than
-        earned.
+        settles the same amount of what is owed. GST sits on top of a line and TDS comes off it; both
+        move cash only and never change what is owed or what has been settled, because the tax is
+        remitted rather than earned.
       </p>
     </section>
   )

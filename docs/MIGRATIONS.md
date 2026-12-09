@@ -1247,3 +1247,13 @@ refuses a Not Eligible ending. "No" to 18 on the internship form now ends it, st
 Founders and admins can read every personal to-do in the org, not only week- or day-plan-filed ones
 (for the connector's `team_todos`). Read only; the owner alone changes an item. The Weekly Update
 filters out sub-tasks of unfiled items, and `/my-todos` says who can see the list.
+
+### 20261209000000_partner_agreed_fee_and_tds.sql
+A partner's fee on a deal can be a fixed amount: `active_deal_partner_shares.agreed_amount` and
+`agreed_basis` (how it was worked out). When set it is the share and the splits are ignored; excluding
+the deal still zeroes it, and a deal with one appears on the partner's page even without a referred
+investor. `partner_ledger_entries.tds_amount` records TDS withheld; like GST it moves cash only, never
+a balance (cash = amount + GST − TDS). `get_partner_earnings` returns the two new fields;
+`get_partner_ledger_summary` adds `payout_tds_total` and `payout_cash`. Made for Robin's 9 Dec 2026
+reconciliation; his data is loaded by `scripts/import/robin_reconciliation_2026-12-09.sql`, run after
+this. The app tolerates this not having run.
