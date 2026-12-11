@@ -4,9 +4,9 @@ import { describeError } from '@/lib/client-errors'
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import type { Investor, InvestorContact, InvestmentStage, PortfolioEntry } from '@/lib/types'
+import type { Investor, InvestorContact, InvestmentStage, InvestorPortfolioItem, PortfolioEntry } from '@/lib/types'
 import {
-  INVESTMENT_STAGES, INVESTMENT_STAGE_LABELS, POC_COVERAGE_LABELS, POC_EMPLOYMENT_LABELS,
+  DEAL_STATE_META, INVESTMENT_STAGES, INVESTMENT_STAGE_LABELS, POC_COVERAGE_LABELS, POC_EMPLOYMENT_LABELS,
   SERVICE_TYPE_LABELS, needsPoc, pocCoverage,
 } from '@/lib/types'
 import {
@@ -24,9 +24,10 @@ import { WikiButton } from '@/app/_components/WikiPanel'
 
 
 export default function InvestorProfile({
-  investor, canManage, team, internalUsers, franchisePartners, userRole,
+  investor, esvDeals, canManage, team, internalUsers, franchisePartners, userRole,
 }: {
   investor: Investor
+  esvDeals: InvestorPortfolioItem[]
   canManage: boolean
   team: Array<{ id: string; name: string }>
   internalUsers: Array<{ id: string; name: string }>
@@ -59,7 +60,7 @@ export default function InvestorProfile({
   }
 
   const contacts = investor.contacts ?? []
-  const portfolio = investor.portfolio ?? []
+  const portfolio = useMemo(() => investor.portfolio ?? [], [investor.portfolio])
 
   const ticket = useMemo(
     () => formatTicketRange(investor.ticket_size_min, investor.ticket_size_max, investor.ticket_currency),
@@ -72,14 +73,28 @@ export default function InvestorProfile({
       : INVESTMENT_STAGE_LABELS[investor.stage_min]
     : null
 
-  // Portfolio tags rolled up — this is the insight the tagging exists for.
+  // A company they backed through ESV and also have typed into the portfolio counts once.
+  const esvCompanyIds = useMemo(
+    () => new Set(esvDeals.map((d) => d.company_id).filter(Boolean)),
+    [esvDeals],
+  )
+  const manualOnly = useMemo(
+    () => portfolio.filter((p) => !p.company_id || !esvCompanyIds.has(p.company_id)),
+    [portfolio, esvCompanyIds],
+  )
+  const companyCount = manualOnly.length + esvDeals.length
+
+  // Portfolio tags rolled up — this is the insight the tagging exists for. ESV deals contribute the
+  // tracked company's own tags.
   const tagRollup = useMemo(() => {
     const s = new Map<string, number>()
-    for (const p of portfolio) for (const t of p.sector_tags) s.set(t, (s.get(t) ?? 0) + 1)
+    const bump = (tags: string[]) => { for (const t of new Set(tags)) s.set(t, (s.get(t) ?? 0) + 1) }
+    for (const p of manualOnly) bump(p.sector_tags)
+    for (const d of esvDeals) bump([...d.company_sectors, ...d.company_meta_tags])
     return [...s.entries()].sort((a, b) => b[1] - a[1])
-  }, [portfolio])
+  }, [manualOnly, esvDeals])
 
-  const linked = portfolio.filter((p) => p.company_id).length
+  const linked = manualOnly.filter((p) => p.company_id).length + esvDeals.filter((d) => d.company_id).length
   const coverage = pocCoverage(contacts)
 
   return (
@@ -283,9 +298,9 @@ export default function InvestorProfile({
           <section className={panels.panel}>
             <div className={panels.panelHead}>
               <h2 className={panels.panelTitle}>Portfolio at a glance</h2>
-              <span className={panels.panelNote}>{portfolio.length} compan{portfolio.length === 1 ? 'y' : 'ies'}</span>
+              <span className={panels.panelNote}>{companyCount} compan{companyCount === 1 ? 'y' : 'ies'}</span>
             </div>
-            {portfolio.length === 0 ? (
+            {companyCount === 0 ? (
               <div className={panels.chartEmpty}>Nothing recorded yet.</div>
             ) : (
               <>
@@ -370,6 +385,9 @@ export default function InvestorProfile({
           onSaved={() => { setAddingContact(false); router.refresh() }}
         />
       )}
+
+      {/* ── Through ESV ── */}
+      {esvDeals.length > 0 && <EsvDealsSection deals={esvDeals} />}
 
       {/* ── Portfolio ── */}
       <PortfolioSection
@@ -549,6 +567,63 @@ function ContactRow({
         </div>
       )}
     </div>
+  )
+}
+
+const inr = (n: number) =>
+  n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+
+// Deals they joined through ESV. Read-only here: they are managed on the deal's investor list.
+function EsvDealsSection({ deals }: { deals: InvestorPortfolioItem[] }) {
+  const total = deals.reduce((sum, d) => sum + (d.investment_amount ?? 0), 0)
+  return (
+    <section className={panels.panel} style={{ marginTop: '1rem' }}>
+      <div className={panels.panelHead}>
+        <h2 className={panels.panelTitle}>Invested through ESV</h2>
+        <span className={panels.panelNote}>
+          {deals.length} deal{deals.length === 1 ? '' : 's'}{total > 0 ? ` · ${inr(total)}` : ''}
+        </span>
+      </div>
+      <div className={panels.tableScroll}>
+        <table className={panels.overviewTable}>
+          <thead>
+            <tr><th>Company</th><th>Tags</th><th>Deal</th><th className={profile.num}>Amount</th></tr>
+          </thead>
+          <tbody>
+            {deals.map((d) => {
+              const state = DEAL_STATE_META[d.deal_state]
+              const tags = [...new Set([...d.company_sectors, ...d.company_meta_tags])]
+              return (
+                <tr key={d.active_deal_id}>
+                  <td>
+                    {d.company_id
+                      ? <Link href={`/companies/${d.company_id}`} className={profile.link}>{d.company_name ?? d.deal_title ?? 'Untitled deal'}</Link>
+                      : (d.company_name ?? d.deal_title ?? 'Untitled deal')}
+                    {d.deal_title && d.company_name && d.deal_title !== d.company_name && (
+                      <div className={profile.emptyInline}>{d.deal_title}</div>
+                    )}
+                  </td>
+                  <td>
+                    <span className={profile.tags}>
+                      {tags.length
+                        ? tags.map((t) => <span key={t} className={profile.tagSm}>{t}</span>)
+                        : <span className={profile.emptyInline}>—</span>}
+                    </span>
+                  </td>
+                  <td>
+                    <Link href={`/active-deals/${d.active_deal_id}`} className={profile.tagSm}
+                      style={{ color: state.color, background: `${state.color}1a` }}>
+                      {state.label}
+                    </Link>
+                  </td>
+                  <td className={profile.num}>{d.investment_amount != null ? inr(d.investment_amount) : '—'}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }
 
