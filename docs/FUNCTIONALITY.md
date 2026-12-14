@@ -208,6 +208,13 @@ edit-audit log.
 - **Categories** (`/admin/categories`) — deal category + custom field CRUD.
 - **Activity Log** (`/admin/activity-log`) — unified edit-history feed merging investor, HR-policy,
   and event edit logs.
+- **ESV Expense** (`/admin/expense`) — the cost and pricing model: cost per active and passive hour,
+  rate card, project quotes, programme pricing (Pre-MBA) and revenue planning against break-even with
+  the pipeline. Founders and admins only, behind a module password of its own
+  (`20261214000000`). The engine is `src/lib/finance/model.ts` (pure functions, from
+  `ESV_Cost_Revenue_Model_Spec.md`); **the figures are not in the repository**, which is public:
+  they are imported once from `ESV_Expense_Model_Data.json`, kept in the internal ESV Expense folder,
+  and stored only in `finance_vault`.
 
 ### Super Admin (`(super-admin)` route group — separate shell)
 Platform-level, cross-org — a capability not mentioned anywhere in the older project docs.

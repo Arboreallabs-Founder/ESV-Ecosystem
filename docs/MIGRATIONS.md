@@ -1257,3 +1257,12 @@ a balance (cash = amount + GST − TDS). `get_partner_earnings` returns the two 
 `get_partner_ledger_summary` adds `payout_tds_total` and `payout_cash`. Made for Robin's 9 Dec 2026
 reconciliation; his data is loaded by `scripts/import/robin_reconciliation_2026-12-09.sql`, run after
 this. The app tolerates this not having run.
+
+### 20261214000000_esv_expense_vault.sql
+**ESV Expense** (Admin), the cost and pricing model. `finance_vault` (one row per organisation: the
+module password's bcrypt hash and the whole model as JSON), `finance_unlocks` (2-hour session tokens,
+stored hashed), `finance_attempts` (for the 5-in-15-minutes lock-out). RLS on, no policies, no grants:
+only the `finance_*` SECURITY DEFINER functions touch them, and each checks the caller is a founder or
+admin. `finance_save_state` refuses a save based on an older version than the one stored. Uses
+pgcrypto (`extensions` schema). Holds no data: the model is imported in the app. The app tolerates
+this not having run (the page says so).

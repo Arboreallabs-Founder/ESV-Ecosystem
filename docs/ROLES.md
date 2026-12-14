@@ -78,6 +78,15 @@ Relations, for internship applications (`/apply/intern`): a task for each, and a
 pipeline, and no deleting, assigning or editing stages. Enforced by RLS (`recruits_on()`). An HR user
 with it gets Pipelines in the menu. Set by a founder/admin in Admin → Users.
 
+### ESV Expense (`/admin/expense`) — founder/admin, plus a password
+Salaries and the P&L, so two locks (`20261214000000`): the founder or admin role, checked in every
+database function, and a module password shared by them. The first founder or admin to open it sets
+the password; changing it needs the current one and ends every open session. A correct password
+gives a 2-hour session (an httpOnly cookie scoped to `/admin/expense`); five wrong tries in 15
+minutes lock that person out for 15 minutes. The tables (`finance_vault`, `finance_unlocks`,
+`finance_attempts`) have no RLS policies at all: nothing reads them directly, only the `finance_*`
+functions. A founder or admin demoted to another role loses access at once, even mid-session.
+
 
 A boolean on `approved_emails`/`users` (added 2026-10-06), independent of `role`. It marks someone
 onboarded with a role's app access (in practice, always `general`) who is **not an ESV employee** —
