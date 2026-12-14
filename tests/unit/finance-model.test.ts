@@ -30,7 +30,7 @@ const state: ModelState = parseState({
     { name: 'X', role: '', hoursType: 'Active', engagement: 'none', annualCTC: 999, weeklyHours: null, include: true },
   ],
   pipeline: [
-    { deal: 'Big', type: 'Fundraise', raiseSize: 1000000, raisedSoFar: 400000, successFee: 0.05, transactionFee: 0.05, flatFee: null, probability: 0.5 },
+    { deal: 'Big', type: 'Fundraise', raiseSize: 1000000, raisedSoFar: 400000, successFee: 0.05, transactionFee: 0.05, flatFee: null, probability: 0.5, owner: 'A1' },
     { deal: 'Small', type: 'Engagement', raiseSize: null, raisedSoFar: null, successFee: null, transactionFee: null, flatFee: 20000, probability: 1 },
   ],
   programme: { name: 'P', weeks: 2, teachingDaysPerWeek: 5, holidays: 0, associatesTeaching: 2, studentsPerAssociate: 1, plannedPricePerStudent: 50000,
@@ -130,6 +130,12 @@ describe('revenue planning', () => {
     expect(small.feeToCome).toBe(20000)
     expect(p.pipelineToCome).toBeCloseTo(80000)
     expect(p.concentrated.map((d) => d.deal)).toEqual(['Big'])   // 75% of the pipeline
+  })
+  it('totals the pipeline per owner, with unowned deals together', () => {
+    expect(p.byOwner).toEqual([
+      { owner: 'A1', deals: 1, feeToCome: 60000, weighted: 30000 },
+      { owner: null, deals: 1, feeToCome: 20000, weighted: 20000 },
+    ])
   })
   it('compares with the prior year', () => {
     expect(change(80, 100)).toBeCloseTo(-0.2)

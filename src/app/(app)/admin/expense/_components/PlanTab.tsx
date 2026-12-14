@@ -6,7 +6,7 @@ import { NumInput, Tile, Warning, inr, inrShort, pct } from './ui'
 import type { Update } from './ExpenseApp'
 import styles from '../expense.module.css'
 
-const BLANK: Deal = { deal: 'New deal', type: 'Fundraise', raiseSize: 0, raisedSoFar: 0, successFee: 0, transactionFee: 0, flatFee: null, probability: 1 }
+const BLANK: Deal = { deal: 'New deal', type: 'Fundraise', raiseSize: 0, raisedSoFar: 0, successFee: 0, transactionFee: 0, flatFee: null, probability: 1, owner: null }
 
 export default function PlanTab({ state, current, update }: { state: ModelState; current: Analysis | null; update: Update }) {
   const [weighted, setWeighted] = useState(false)
@@ -17,6 +17,8 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
   const pipeline = weighted ? p.pipelineWeighted : p.pipelineToCome
   const gap = weighted ? p.shortfallWeighted : p.shortfall
   const scale = Math.max(p.annualBreakEven, p.earnedSoFar + pipeline, 1)
+  // Anyone on the team can own a deal; a name no longer on the team stays selectable until changed.
+  const people = state.team.map((t) => t.name)
   const setDeal = (i: number, patch: Partial<Deal>) => update((st) => ({ ...st, pipeline: st.pipeline.map((d, j) => (j === i ? { ...d, ...patch } : d)) }))
 
   return (
@@ -66,7 +68,7 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
         </div>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <thead><tr><th>Deal</th><th>Type</th><th>Raise (₹)</th><th>Raised so far (₹)</th><th>Success fee</th><th>Transaction fee</th><th>Flat fee (₹)</th><th>Probability</th><th className={styles.num}>Fee to come</th><th className={styles.num}>Weighted</th><th /></tr></thead>
+            <thead><tr><th>Deal</th><th>Owner</th><th>Type</th><th>Raise (₹)</th><th>Raised so far (₹)</th><th>Success fee</th><th>Transaction fee</th><th>Flat fee (₹)</th><th>Probability</th><th className={styles.num}>Fee to come</th><th className={styles.num}>Weighted</th><th /></tr></thead>
             <tbody>
               {state.pipeline.map((d, i) => {
                 const r = p.deals[i]
@@ -74,6 +76,13 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
                 return (
                   <tr key={i}>
                     <td><input className={styles.cellInput} value={d.deal} aria-label="Deal" onChange={(e) => setDeal(i, { deal: e.target.value })} /></td>
+                    <td>
+                      <select className={styles.select} value={d.owner ?? ''} aria-label={`Owner of ${d.deal}`} onChange={(e) => setDeal(i, { owner: e.target.value || null })}>
+                        <option value="">No owner</option>
+                        {people.map((n) => <option key={n} value={n}>{n}</option>)}
+                        {d.owner && !people.includes(d.owner) && <option value={d.owner}>{d.owner} (not on the team)</option>}
+                      </select>
+                    </td>
                     <td>
                       <select className={styles.select} value={d.type} aria-label="Type" onChange={(e) => setDeal(i, e.target.value === 'Fundraise'
                         ? { type: 'Fundraise', flatFee: null, raiseSize: d.raiseSize ?? 0, raisedSoFar: d.raisedSoFar ?? 0, successFee: d.successFee ?? 0, transactionFee: d.transactionFee ?? 0 }
@@ -94,10 +103,31 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
                 )
               })}
             </tbody>
-            <tfoot><tr><td colSpan={8}>Total</td><td className={styles.num}>{inr(p.pipelineToCome)}</td><td className={styles.num}>{inr(p.pipelineWeighted)}</td><td /></tr></tfoot>
+            <tfoot><tr><td colSpan={9}>Total</td><td className={styles.num}>{inr(p.pipelineToCome)}</td><td className={styles.num}>{inr(p.pipelineWeighted)}</td><td /></tr></tfoot>
           </table>
         </div>
         {p.deals.filter((d) => d.noFee).map((d) => <Warning key={d.deal}>{d.deal} has no fee yet.</Warning>)}
+        {state.pipeline.length > 0 && (
+          <>
+            <h3 className={styles.subTitle}>By owner</h3>
+            <div className={styles.tableWrap}>
+              <table className={styles.table}>
+                <thead><tr><th>Owner</th><th className={styles.num}>Deals</th><th className={styles.num}>Fee to come</th><th className={styles.num}>Weighted</th><th className={styles.num}>Share of pipeline</th></tr></thead>
+                <tbody>
+                  {p.byOwner.map((o) => (
+                    <tr key={o.owner ?? '-'}>
+                      <td className={o.owner ? styles.strong : styles.muted}>{o.owner ?? 'No owner'}</td>
+                      <td className={styles.num}>{o.deals}</td>
+                      <td className={styles.num}>{inr(o.feeToCome)}</td>
+                      <td className={styles.num}>{inr(o.weighted)}</td>
+                      <td className={styles.num}>{pct(o.feeToCome / (p.pipelineToCome || 1))}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
         <p className={styles.note}>
           Fees are before GST. The fee on the part of a raise already done is assumed to be in revenue earned so far, so it isn&apos;t counted twice.
         </p>

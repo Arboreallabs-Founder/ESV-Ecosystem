@@ -47,6 +47,8 @@ export type Deal = {
   transactionFee: number | null
   flatFee: number | null
   probability: number
+  /** Who brings it in: a team member's name, or none. */
+  owner?: string | null
 }
 
 export type Scenario = {
@@ -310,6 +312,8 @@ export type Plan = {
   shortfall: number; shortfallWeighted: number
   breakEvenCover: number; billedHoursToCloseGap: number
   concentrated: DealResult[]
+  /** Fee to come and weighted, per owner; deals with no owner under null. Largest first. */
+  byOwner: Array<{ owner: string | null; deals: number; feeToCome: number; weighted: number }>
 }
 
 export function feeRate(d: Deal): number {
@@ -343,6 +347,13 @@ export function plan(current: Analysis, s: Settings, pipeline: Deal[]): Plan {
     breakEvenCover: div(earnedSoFar + pipelineToCome, annualBreakEven),
     billedHoursToCloseGap: div(Math.max(0, shortfall), loadedPrice),
     concentrated: deals.filter((d) => d.concentration > 0.5),
+    byOwner: [...deals.reduce((m, d) => {
+      const key = d.owner?.trim() || null
+      const row = m.get(key) ?? { owner: key, deals: 0, feeToCome: 0, weighted: 0 }
+      row.deals += 1; row.feeToCome += d.feeToCome; row.weighted += d.weighted
+      return m.set(key, row)
+    }, new Map<string | null, { owner: string | null; deals: number; feeToCome: number; weighted: number }>()).values()]
+      .sort((x, y) => y.feeToCome - x.feeToCome),
   }
 }
 
