@@ -24,7 +24,7 @@ export type Settings = {
 export type Period = { id: string; start: string; end: string; isCurrent: boolean }
 
 export type ExpenseLine = { ledger: string; category: 'Salary' | 'Overhead'; amount: number; oneOff: boolean; include: boolean }
-export type RevenueLine = { ledger: string; type: 'Direct' | 'Indirect'; amount: number }
+export type RevenueLine = { ledger: string; type: 'Direct' | 'Indirect'; amount: number; /** Who brought it in: a team member's name, or none. */ owner?: string | null }
 
 export type Engagement = 'payroll' | 'retainer' | 'none'
 export type Person = {
@@ -312,15 +312,19 @@ export type Plan = {
   shortfall: number; shortfallWeighted: number
   breakEvenCover: number; billedHoursToCloseGap: number
   concentrated: DealResult[]
-  /** Fee to come and weighted, per owner; deals with no owner under null. Largest first. */
-  byOwner: Array<{ owner: string | null; deals: number; feeToCome: number; weighted: number }>
+  /** Per owner: revenue earned this year, and the pipeline's fee to come and weighted. Lines and
+      deals with no owner are together under null. Largest (earned plus to come) first. */
+  byOwner: OwnerTotal[]
 }
 
 export function feeRate(d: Deal): number {
   return num(d.successFee) + num(d.transactionFee)
 }
 
-export function plan(current: Analysis, s: Settings, pipeline: Deal[]): Plan {
+export type OwnerTotal = { owner: string | null; earned: number; deals: number; feeToCome: number; weighted: number }
+
+/** revenueLines: the current period's, for earned revenue by owner. */
+export function plan(current: Analysis, s: Settings, pipeline: Deal[], revenueLines: RevenueLine[] = []): Plan {
   const annualBreakEven = div(current.costBase * 365, current.days)
   const earnedSoFar = current.revenue
   const stillNeeded = Math.max(0, annualBreakEven - earnedSoFar)
@@ -347,14 +351,20 @@ export function plan(current: Analysis, s: Settings, pipeline: Deal[]): Plan {
     breakEvenCover: div(earnedSoFar + pipelineToCome, annualBreakEven),
     billedHoursToCloseGap: div(Math.max(0, shortfall), loadedPrice),
     concentrated: deals.filter((d) => d.concentration > 0.5),
-    byOwner: [...deals.reduce((m, d) => {
-      const key = d.owner?.trim() || null
-      const row = m.get(key) ?? { owner: key, deals: 0, feeToCome: 0, weighted: 0 }
-      row.deals += 1; row.feeToCome += d.feeToCome; row.weighted += d.weighted
-      return m.set(key, row)
-    }, new Map<string | null, { owner: string | null; deals: number; feeToCome: number; weighted: number }>()).values()]
-      .sort((x, y) => y.feeToCome - x.feeToCome),
+    byOwner: byOwner(deals, revenueLines),
   }
+}
+
+function byOwner(deals: DealResult[], lines: RevenueLine[]): OwnerTotal[] {
+  const m = new Map<string | null, OwnerTotal>()
+  const row = (owner: string | null | undefined) => {
+    const key = owner?.trim() || null
+    if (!m.has(key)) m.set(key, { owner: key, earned: 0, deals: 0, feeToCome: 0, weighted: 0 })
+    return m.get(key)!
+  }
+  for (const l of lines) row(l.owner).earned += num(l.amount)
+  for (const d of deals) { const r = row(d.owner); r.deals += 1; r.feeToCome += d.feeToCome; r.weighted += d.weighted }
+  return [...m.values()].sort((x, y) => (y.earned + y.feeToCome) - (x.earned + x.feeToCome))
 }
 
 // ─── The state as imported ─────────────────────────────────────────────────

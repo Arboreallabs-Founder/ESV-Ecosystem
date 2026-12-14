@@ -13,7 +13,7 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
   if (!current) {
     return <Warning>No period is marked as the current year. Mark one under Settings and data.</Warning>
   }
-  const p = plan(current, state.settings, state.pipeline)
+  const p = plan(current, state.settings, state.pipeline, state.revenue[current.period.id] ?? [])
   const pipeline = weighted ? p.pipelineWeighted : p.pipelineToCome
   const gap = weighted ? p.shortfallWeighted : p.shortfall
   const scale = Math.max(p.annualBreakEven, p.earnedSoFar + pipeline, 1)
@@ -107,25 +107,28 @@ export default function PlanTab({ state, current, update }: { state: ModelState;
           </table>
         </div>
         {p.deals.filter((d) => d.noFee).map((d) => <Warning key={d.deal}>{d.deal} has no fee yet.</Warning>)}
-        {state.pipeline.length > 0 && (
+        {p.byOwner.length > 0 && (
           <>
-            <h3 className={styles.subTitle}>By owner</h3>
+            <h3 className={styles.subTitle}>By owner, {current.period.id}</h3>
             <div className={styles.tableWrap}>
               <table className={styles.table}>
-                <thead><tr><th>Owner</th><th className={styles.num}>Deals</th><th className={styles.num}>Fee to come</th><th className={styles.num}>Weighted</th><th className={styles.num}>Share of pipeline</th></tr></thead>
+                <thead><tr><th>Owner</th><th className={styles.num}>Earned</th><th className={styles.num}>Deals</th><th className={styles.num}>Fee to come</th><th className={styles.num}>Weighted</th><th className={styles.num}>Earned plus to come</th><th className={styles.num}>Share of pipeline</th></tr></thead>
                 <tbody>
                   {p.byOwner.map((o) => (
                     <tr key={o.owner ?? '-'}>
                       <td className={o.owner ? styles.strong : styles.muted}>{o.owner ?? 'No owner'}</td>
+                      <td className={styles.num}>{inr(o.earned)}</td>
                       <td className={styles.num}>{o.deals}</td>
                       <td className={styles.num}>{inr(o.feeToCome)}</td>
                       <td className={styles.num}>{inr(o.weighted)}</td>
+                      <td className={`${styles.num} ${styles.strong}`}>{inr(o.earned + o.feeToCome)}</td>
                       <td className={styles.num}>{pct(o.feeToCome / (p.pipelineToCome || 1))}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+            <p className={styles.note}>Earned is the current year&apos;s revenue lines, by the owner set on each under Settings and data.</p>
           </>
         )}
         <p className={styles.note}>

@@ -127,13 +127,20 @@ export default function DataTab({ state, update, onReplace }: { state: ModelStat
         <h3 className={styles.subTitle}>Revenue <span className={styles.muted}>(total {inr(rev.reduce((s, l) => s + l.amount, 0), 2)})</span></h3>
         <div className={styles.tableWrap}>
           <table className={styles.table}>
-            <thead><tr><th>Ledger (as in Tally)</th><th>Type</th><th>Amount (₹)</th><th /></tr></thead>
+            <thead><tr><th>Ledger (as in Tally)</th><th>Type</th><th>Amount (₹)</th><th>Owner</th><th /></tr></thead>
             <tbody>
               {rev.map((l, i) => (
                 <tr key={i}>
                   <td><input className={styles.cellInput} value={l.ledger} aria-label="Ledger" onChange={(e) => setRev((ls) => ls.map((x, j) => (j === i ? { ...x, ledger: e.target.value } : x)))} /></td>
                   <td><select className={styles.select} value={l.type} aria-label="Type" onChange={(e) => setRev((ls) => ls.map((x, j) => (j === i ? { ...x, type: e.target.value as RevenueLine['type'] } : x)))}><option>Direct</option><option>Indirect</option></select></td>
                   <td><NumInput label="Amount" value={l.amount} onChange={(v) => setRev((ls) => ls.map((x, j) => (j === i ? { ...x, amount: v ?? 0 } : x)))} /></td>
+                  <td>
+                    <select className={styles.select} value={l.owner ?? ''} aria-label={`Owner of ${l.ledger}`} onChange={(e) => setRev((ls) => ls.map((x, j) => (j === i ? { ...x, owner: e.target.value || null } : x)))}>
+                      <option value="">No owner</option>
+                      {state.team.map((t) => <option key={t.name} value={t.name}>{t.name}</option>)}
+                      {l.owner && !state.team.some((t) => t.name === l.owner) && <option value={l.owner}>{l.owner} (not on the team)</option>}
+                    </select>
+                  </td>
                   <td><button className={styles.linkBtnDanger} onClick={() => setRev((ls) => ls.filter((_, j) => j !== i))}>Remove</button></td>
                 </tr>
               ))}

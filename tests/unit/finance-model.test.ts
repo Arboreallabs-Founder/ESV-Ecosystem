@@ -20,7 +20,7 @@ const state: ModelState = parseState({
     ],
     Before: [{ ledger: 'Salary', category: 'Salary', amount: 400000, oneOff: false, include: true }],
   },
-  revenue: { Now: [{ ledger: 'Fees', type: 'Direct', amount: 100000 }], Before: [] },
+  revenue: { Now: [{ ledger: 'Fees', type: 'Direct', amount: 100000, owner: 'A2' }, { ledger: 'Interest', type: 'Indirect', amount: 5000 }], Before: [] },
   team: [
     { name: 'A1', role: '', hoursType: 'Active', engagement: 'payroll', annualCTC: 200, weeklyHours: null, include: true },
     { name: 'A2', role: '', hoursType: 'Active', engagement: 'payroll', annualCTC: null, weeklyHours: null, include: true },   // blank: gets the average
@@ -116,10 +116,10 @@ describe('pricing', () => {
 })
 
 describe('revenue planning', () => {
-  const p = plan(a, state.settings, state.pipeline)
+  const p = plan(a, state.settings, state.pipeline, state.revenue.Now)
   it('break-even is the annual cost run-rate', () => {
     expect(p.annualBreakEven).toBeCloseTo(a.costBase * 365 / 35)
-    expect(p.stillNeeded).toBeCloseTo(p.annualBreakEven - 100000)
+    expect(p.stillNeeded).toBeCloseTo(p.annualBreakEven - 105000)
   })
   it('fees: the done part is already earned; flat fees all to come; weighted by probability', () => {
     const [big, small] = p.deals
@@ -131,11 +131,13 @@ describe('revenue planning', () => {
     expect(p.pipelineToCome).toBeCloseTo(80000)
     expect(p.concentrated.map((d) => d.deal)).toEqual(['Big'])   // 75% of the pipeline
   })
-  it('totals the pipeline per owner, with unowned deals together', () => {
+  it('totals earned revenue and the pipeline per owner, unowned together, largest first', () => {
     expect(p.byOwner).toEqual([
-      { owner: 'A1', deals: 1, feeToCome: 60000, weighted: 30000 },
-      { owner: null, deals: 1, feeToCome: 20000, weighted: 20000 },
+      { owner: 'A2', earned: 100000, deals: 0, feeToCome: 0, weighted: 0 },
+      { owner: 'A1', earned: 0, deals: 1, feeToCome: 60000, weighted: 30000 },
+      { owner: null, earned: 5000, deals: 1, feeToCome: 20000, weighted: 20000 },
     ])
+    expect(plan(a, state.settings, state.pipeline).byOwner.every((o) => o.earned === 0)).toBe(true)
   })
   it('compares with the prior year', () => {
     expect(change(80, 100)).toBeCloseTo(-0.2)
