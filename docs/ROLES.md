@@ -182,7 +182,7 @@ share. Associates can read it but not change the share config.
 totals or other investors. Computed server-side via the `get_partner_earnings` SECURITY DEFINER function.
 ⁶ `/analytics` is currently gated to **founder/admin only** while the scoring model is being
 evaluated — set in `CAN_VIEW` in `src/app/(app)/analytics/page.tsx` and the nav `roles` array in
-`AppShell.tsx`. The RLS underneath is deliberately wider than the UI: `performance_adjustments`
+`src/lib/nav.ts`. The RLS underneath is deliberately wider than the UI: `performance_adjustments`
 still grants SELECT to HR and to `user_id = auth.uid()`, and the personal-scorecard branch is still
 wired up, so re-opening access to HR/associate/general is a UI-only change requiring no migration.
 ⁵ HR cannot raise or act on an escalation through the UI (`updateEscalationStatus`'s app-layer guard

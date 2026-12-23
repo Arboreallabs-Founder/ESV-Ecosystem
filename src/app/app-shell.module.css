@@ -1,10 +1,13 @@
-/* ─── App shell: sidebar + main ───────────────────────────────────────── */
+/* ─── App shell: rail, page list, top bar, page ───────────────────────── */
 
 /* Transparent, not --color-bg: the ambient gradient layer lives on body::before and an opaque
    shell would paint straight over it, leaving nothing for the glass surfaces to blur.
    Never give this element backdrop-filter/filter — it would become the containing block for
-   every position:fixed descendant (modal overlays, clock widget, nav flyouts). */
+   every position:fixed descendant (modal overlays, the menus below). */
 .shell {
+  --rail-width: 84px;
+  --bar-height: 56px;
+  --bottom-height: 60px;
   display: flex;
   height: 100vh;
   height: 100dvh;
@@ -12,132 +15,340 @@
   background-color: transparent;
 }
 
-/* ─── Sidebar ─────────────────────────────────────────────────────────── */
-.sidebar {
-  width: 232px;
-  min-width: 232px;
-  height: 100vh;
-  height: 100dvh;
+/* ─── Rail: the areas ─────────────────────────────────────────────────── */
+/* No z-index: page modals start at 100 and must cover it. */
+.rail {
+  width: var(--rail-width);
+  flex: none;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-card);
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  background: var(--color-card);
   backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border-right: 1px solid var(--glass-border);
-  overflow-y: auto;
-  overflow-x: hidden;
-  /* Collapsing moves things across the screen, so the in-out curve. */
-  transition: width var(--dur-base) var(--ease-in-out), min-width var(--dur-base) var(--ease-in-out);
+  border-right: 1px solid var(--color-border);
+}
+.rail::-webkit-scrollbar { display: none; }
+.railEnd { margin-top: auto; padding-top: 0.5rem; }
+
+.brand {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 40px;
+  margin-bottom: 0.5rem;
+  border-radius: var(--radius-md);
 }
 
-/* Collapsed icon-only rail — desktop only. The whole ruleset is scoped inside this media
-   query (rather than set unconditionally and "reset" back inside the mobile breakpoint)
-   so it structurally cannot affect the mobile drawer at all: that drawer is a temporary
-   overlay, not persistent chrome, and always shows full labels regardless of this
-   desktop preference. */
-@media (min-width: 861px) {
-  .sidebarCollapsed {
-    width: 64px;
-    min-width: 64px;
-  }
-  .sidebarCollapsed .navLabel,
-  .sidebarCollapsed .navSection,
-  .sidebarCollapsed .navGroupChevronBtn,
-  .sidebarCollapsed .navSearchWrap,
-  .sidebarCollapsed .userDetails,
-  .sidebarCollapsed .userChevron,
-  .sidebarCollapsed .footerBtnLabel {
-    display: none;
-  }
-  .sidebarCollapsed .workspace,
-  .sidebarCollapsed .userRow {
-    justify-content: center;
-    padding: 0.55rem;
-  }
-  .sidebarCollapsed .navItem,
-  .sidebarCollapsed .navGroupBtn {
-    justify-content: center;
-    padding: 0.55rem;
-  }
-  .sidebarCollapsed .navGroupRow { justify-content: center; }
-  .sidebarCollapsed .sidebarTopRow {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .sidebarCollapsed .footerControls {
-    flex-direction: column;
-  }
-  .sidebarCollapsed .signOutBtnMain,
-  .sidebarCollapsed .signOutBtn {
-    width: 36px;
-    padding: 0;
-    flex: none;
-    align-self: center;
-  }
-}
-
-/* Workspace header */
-.sidebarTop {
-  padding: 0.6rem 0.6rem;
-  border-bottom: 1px solid var(--color-border);
-  flex-shrink: 0;
-}
-
-.sidebarTopRow {
+.area {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
-}
-
-.workspace {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  padding: 0.55rem 0.6rem;
+  justify-content: center;
+  gap: 0.3rem;
+  width: 100%;
+  flex: none;
+  padding: 0.6rem 0.125rem 0.5rem;
+  border: none;
   border-radius: 12px;
+  background: none;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
   text-decoration: none;
-  transition: background 0.12s;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.area:hover { background: rgba(var(--color-hover-rgb), 0.06); color: var(--color-text); }
+.areaOn,
+.areaOn:hover { background: rgba(var(--color-primary-rgb), 0.14); color: var(--color-text); font-weight: 600; }
+.areaOn svg { color: var(--color-primary); }
+
+/* ─── Page list ───────────────────────────────────────────────────────── */
+.panel {
+  width: 212px;
+  flex: none;
+  padding: 0.75rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border);
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding-left: 0.625rem;
+  margin-bottom: 0.5rem;
+}
+.panelTitle { font-family: var(--font-serif); font-size: 1.375rem; line-height: 1.2; color: var(--color-text); }
+
+.pageGroup {
+  padding: 0.75rem 0.625rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+.pageLink {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.pageLink:hover { background: rgba(var(--color-hover-rgb), 0.06); }
+.pageLinkOn,
+.pageLinkOn:hover { background: rgba(var(--color-primary-rgb), 0.14); font-weight: 600; }
+
+/* ─── Content column ──────────────────────────────────────────────────── */
+.contentCol {
   flex: 1;
   min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
-.workspace:hover { background: rgba(var(--color-hover-rgb), 0.07); }
 
-/* Alerts bell (new tasks assigned to me) */
-.alertsBtn {
+.main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+}
+
+/* ─── Top bar ─────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+  min-height: var(--bar-height);
+  padding: 0 1rem 0 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.crumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+.crumbPage { font-weight: 600; color: var(--color-text); text-decoration: none; }
+.crumbPage:hover { text-decoration: underline; }
+
+.find {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 1 280px;
+  min-width: 0;
+  margin-right: 0.375rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.find:hover { border-color: var(--color-primary); }
+.findText { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.kbd {
+  flex: none;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.iconBtn {
   position: relative;
-  flex-shrink: 0;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: color-mix(in srgb, var(--color-text) 72%, transparent);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.iconBtn:hover { background: rgba(var(--color-hover-rgb), 0.07); color: var(--color-text); }
+
+.me {
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 34px;
   height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 10px;
-  background: none;
+  margin-left: 0.25rem;
+  padding: 0;
+  overflow: hidden;
   border: none;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-}
-.alertsBtn:hover { background: rgba(var(--color-hover-rgb), 0.07); color: var(--color-text); }
-
-.alertsBtnMobile {
-  position: relative;
-  background: none;
-  border: none;
-  cursor: pointer;
+  border-radius: 50%;
+  background: rgba(var(--color-primary-rgb), 0.16);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
   color: var(--color-text);
-  padding: 0.375rem;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
+  cursor: pointer;
+}
+.me img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.demoChip {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(var(--color-primary-rgb), 0.14);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
+/* ─── HR clock ────────────────────────────────────────────────────────── */
+.clockSlot { flex: none; }
+.hrClockWidget { display: flex; align-items: center; gap: 0.5rem; }
+
+/* One pill holding the time and, when a window is open, the clock-in/out status as a second
+   segment divided by a hairline. overflow:hidden lets the segment backgrounds meet the pill's
+   rounded edge cleanly without each needing its own radius. */
+.hrClockPill {
+  display: flex;
+  align-items: stretch;
+  background: var(--color-card-raised);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hrClockTime {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.hrClockStatus {
+  display: flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  border-left: 1px solid var(--glass-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hrClockStatusIn { background: rgba(46, 125, 50, 0.14); color: var(--color-success); }
+.hrClockStatusOut { background: rgba(192, 57, 43, 0.14); color: var(--color-destructive); }
+
+.hrClockDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-muted);
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+/* Reinforces the status segment beside it — never the only cue, the segment is labelled. */
+.hrClockDotIn { background: var(--color-success); }
+.hrClockDotOut { background: var(--color-destructive); }
+
+.hrClockTz {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.hrClockBirthday {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+/* ─── Menus ───────────────────────────────────────────────────────────── */
+/* Near-opaque so the page behind cannot be read through them. */
+.areaMenu,
+.topMenu {
+  position: fixed;
+  z-index: 320;
+  overflow-y: auto;
+  padding: 0.625rem;
+  background: var(--glass-panel);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-elevated);
+  animation: var(--anim-popover-in);
+}
+.areaMenu {
+  top: 8px;
+  left: calc(var(--rail-width) + 8px);
+  width: 220px;
+  max-height: calc(100dvh - 16px);
+  transform-origin: left 20%;
+}
+.topMenu {
+  top: calc(var(--bar-height) - 2px);
+  right: 12px;
+  width: 232px;
+  max-height: calc(100dvh - var(--bar-height) - 12px);
+  transform-origin: top right;
+}
+.topMenuWide { width: min(360px, calc(100vw - 24px)); }
+.sheetScrim { display: none; }
+
+.meHead { padding: 0.375rem 0.625rem 0.625rem; margin-bottom: 0.375rem; border-bottom: 1px solid var(--color-border); }
+.meName { font-size: 0.875rem; font-weight: 600; color: var(--color-text); }
+.meEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--color-text) 65%, transparent);
+}
+
+/* ─── Notifications ───────────────────────────────────────────────────── */
 .alertsBadge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: 2px;
+  right: 2px;
   min-width: 15px;
   height: 15px;
   padding: 0 3px;
@@ -149,24 +360,6 @@
   line-height: 15px;
   text-align: center;
   box-shadow: 0 0 0 2px var(--color-card);
-}
-
-.alertsWrap { flex-shrink: 0; }
-
-/* Sub-bar under the sidebar header (see AlertsPanel in AppShell.tsx), not a floating
-   dropdown — the sidebar column is only ~230-270px wide with overflow-x:hidden, so
-   anything anchored outside the normal flow there gets clipped. Staying in-flow avoids
-   that entirely; it just pushes the nav list down while open. */
-.alertsPanel {
-  margin-top: 0.5rem;
-  max-height: 260px;
-  overflow-y: auto;
-  background: var(--color-card-raised);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  padding: 0.25rem;
 }
 
 .alertsDropdownHead {
@@ -247,585 +440,68 @@
   color: var(--color-muted);
 }
 
-/* Portaled popover (see NavFlyout in AppShell.tsx) used for collapsed-rail group submenus
-   and the alerts bell when collapsed — position:fixed top/left set inline per instance.
-   z-index above the mobile drawer (300) and its backdrop (250). */
-.navFlyout {
-  width: 220px;
-  max-height: 320px;
-  overflow-y: auto;
-  background: var(--color-card-raised);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-elevated);
-  z-index: 320;
-  padding: 0.25rem;
-  /* Opens to the right of the item that summoned it, so it grows out of that corner. */
-  transform-origin: top left;
-  animation: var(--anim-popover-in);
-}
-
-.navFlyoutItem {
+/* ─── Go to a page ────────────────────────────────────────────────────── */
+.goScrim {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-muted);
-  text-decoration: none;
-  transition: background 0.12s, color 0.12s;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 120px) 1rem 1rem;
+  background: rgba(0, 0, 0, 0.4);
 }
-.navFlyoutItem:hover {
-  background: rgba(var(--color-hover-rgb), 0.07);
-  color: var(--color-text);
-}
-
-/* ─── HR clock widget (India time) ───────────────────────────────────────
-   Lives in .clockBar at the top of the content column rather than fixed to the viewport.
-   It used to be position:fixed, which meant the scrolling page ran underneath it and page
-   content collided with the pill on the way past. In flow it simply occupies a row and
-   nothing can pass beneath it. */
-.hrClockWidget {
+/* No entrance animation: it is opened by keyboard, many times a day. */
+.goBox {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 0.375rem;
-  pointer-events: none;
-}
-
-/* The header strip itself. Sticky rather than static so the clock stays visible as the page
-   scrolls — pinned, but occupying real space rather than hovering over the content. */
-.clockBar {
-  position: sticky;
-  top: 0;
-  z-index: 90;
-  display: flex;
-  justify-content: flex-end;
-  flex-shrink: 0;
-  padding: 0.875rem 2.5rem 0.25rem;
-  pointer-events: none;
-}
-
-/* One pill holding the time and, when a window is open, the clock-in/out status as a second
-   segment divided by a hairline. overflow:hidden lets the segment backgrounds meet the pill's
-   rounded edge cleanly without each needing its own radius. */
-.hrClockPill {
-  display: flex;
-  align-items: stretch;
-  background: var(--color-card-raised);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  box-shadow: var(--shadow-elevated);
+  width: min(560px, 100%);
+  max-height: 100%;
   overflow: hidden;
-  pointer-events: auto;
-}
-
-.hrClockTime {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.375rem 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-}
-
-.hrClockStatus {
-  display: flex;
-  align-items: center;
-  padding: 0.375rem 0.75rem;
-  border-left: 1px solid var(--glass-border);
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.hrClockStatusIn { background: rgba(46, 125, 50, 0.14); color: var(--color-success); }
-.hrClockStatusOut { background: rgba(192, 57, 43, 0.14); color: var(--color-destructive); }
-
-.hrClockDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-muted);
-  flex-shrink: 0;
-  transition: background 0.2s;
-}
-/* Reinforces the status segment beside it — never the only cue, the segment is labelled. */
-.hrClockDotIn { background: var(--color-success); }
-.hrClockDotOut { background: var(--color-destructive); }
-
-.hrClockTz {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--color-muted);
-}
-
-/* Birthdays only — the clock-in/out status now lives inside .hrClockPill. Row + wrap rather than
-   a column stack so several birthdays on one day grow horizontally rather than pushing the
-   page content down. */
-.hrClockNotices {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  max-width: 260px;
-  gap: 0.3rem;
-}
-
-.hrClockNotice {
-  padding: 0.3rem 0.7rem;
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  background: var(--glass-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-elevated);
-  pointer-events: auto;
-  white-space: nowrap;
 }
-
-.hrClockNoticeBirthday {
-  background: rgba(213, 174, 143, 0.16);
-  color: var(--color-accent);
-  border: 1px solid var(--color-accent);
-}
-
-.logoMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.logoMark img {
+.goInput {
+  flex: none;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.logoText {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--color-text);
-  letter-spacing: -0.02em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Nav */
-.sidebarNav {
-  flex: 1;
-  padding: 0.75rem 0.625rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.navSearchWrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-  margin: 0 0.125rem 0.5rem;
-}
-.navSearchIcon {
-  position: absolute;
-  left: 0.6rem;
-  color: var(--color-muted);
-  pointer-events: none;
-}
-.navSearchInput {
-  width: 100%;
-  padding: 0.4375rem 1.75rem 0.4375rem 1.9rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  /* --color-bg sits too close to the sidebar's own --color-card in light mode (nearly
-     invisible) — --color-card-raised is the token this app already uses for a surface that
-     needs to read as distinct from the card behind it. */
-  background: var(--color-card-raised);
-  color: var(--color-text);
-  font-size: 0.8125rem;
-  font-family: inherit;
-}
-.navSearchInput::placeholder { color: var(--color-muted); opacity: 1; }
-.navSearchInput:focus { outline: none; border-color: var(--color-primary); }
-.navSearchClear {
-  position: absolute;
-  right: 0.4rem;
-  width: 18px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 1rem 1.125rem;
   border: none;
-  border-radius: 50%;
+  border-bottom: 1px solid var(--color-border);
+  outline: none;
   background: none;
-  color: var(--color-muted);
-  cursor: pointer;
+  font-family: inherit;
   font-size: 1rem;
-  line-height: 1;
-  padding: 0;
+  color: var(--color-text);
 }
-.navSearchClear:hover { background: rgba(var(--color-hover-rgb), 0.1); color: var(--color-text); }
-
-.navSection {
+.goInput::placeholder { color: color-mix(in srgb, var(--color-text) 60%, transparent); opacity: 1; }
+.goList { list-style: none; margin: 0; padding: 0.5rem; overflow-y: auto; max-height: 360px; }
+.goItem {
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  width: 100%;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  color: var(--color-warning);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  padding: 0.875rem 0.5rem 0.375rem;
-  transition: opacity 0.12s;
-}
-.navSection:hover { opacity: 0.75; }
-
-.navSectionIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-}
-.navSectionIcon svg { width: 13px; height: 13px; }
-
-.navSectionText { flex: 1; text-align: left; }
-
-.navSectionChevron {
-  width: 11px;
-  height: 11px;
-  flex-shrink: 0;
-  opacity: 0.7;
-  transition: transform 0.15s;
-}
-.navSectionChevronOpen { transform: rotate(90deg); }
-
-.navItem {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 9px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--color-muted);
-  text-decoration: none;
-  transition: background 0.12s, color 0.12s;
+  color: var(--color-text);
   cursor: pointer;
-  white-space: nowrap;
 }
+.goItem[aria-selected='true'] { background: rgba(var(--color-primary-rgb), 0.14); }
+.goNote { font-size: 0.75rem; font-weight: 400; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
+.goNone { padding: 0.75rem; font-size: 0.875rem; color: color-mix(in srgb, var(--color-text) 65%, transparent); }
 
-.navLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-.navItem:hover {
-  background: rgba(var(--color-hover-rgb), 0.07);
-  color: var(--color-text);
-}
-
-.navItemActive {
-  background: var(--color-card-raised) !important;
-  color: var(--color-text) !important;
-  font-weight: 600;
-}
-
-.navIcon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.75;
-}
-
-.navItemActive .navIcon {
-  opacity: 1;
-}
-
-/* Nav group */
-.navGroupWrapper {
-  position: relative;
-}
-
-.navGroupRow {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
-.navGroupBtn {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  padding: 0.55rem 0.7rem;
-  border-radius: 10px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-muted);
-  cursor: pointer;
-  flex: 1;
-  min-width: 0;
-  transition: background 0.12s, color 0.12s;
-  white-space: nowrap;
-  background: none;
-  border: none;
-  font-family: inherit;
-  text-align: left;
-  text-decoration: none;
-}
-
-.navGroupBtn:hover {
-  background: rgba(var(--color-hover-rgb), 0.07);
-  color: var(--color-text);
-}
-
-.navGroupBtnActive {
-  color: var(--color-text) !important;
-  font-weight: 600;
-}
-.navGroupBtnActive .navIcon { opacity: 1; }
-
-.navGroupChevronBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-muted);
-  transition: background 0.12s, color 0.12s;
-}
-
-.navGroupChevronBtn:hover {
-  background: rgba(var(--color-hover-rgb), 0.07);
-  color: var(--color-text);
-}
-
-.navGroupChevron {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  opacity: 0.5;
-  transition: transform 0.18s ease;
-}
-.navGroupChevronOpen { transform: rotate(90deg); }
-
-/* Inline accordion sub-items with a left connector line */
-.navAccordion {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.05rem;
-  margin: 0.15rem 0 0.35rem;
-  padding-left: 1.75rem;
-}
-.navAccordion::before {
-  content: '';
-  position: absolute;
-  left: 1.2rem;
-  top: 0.2rem;
-  bottom: 0.2rem;
-  width: 1px;
-  background: var(--color-border);
-}
-
-.navSubItem {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.45rem 0.7rem;
-  border-radius: 8px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-muted);
-  text-decoration: none;
-  transition: background 0.12s, color 0.12s;
-  white-space: nowrap;
-}
-/* Branch tick connecting each row to the vertical line in .navAccordion::before */
-.navSubItem::before {
-  content: '';
-  position: absolute;
-  left: -0.55rem;
-  top: 50%;
-  width: 0.55rem;
-  height: 1px;
-  background: var(--color-border);
-}
-
-.navSubItemLabel { overflow: hidden; text-overflow: ellipsis; }
-
-.navSubItem:hover {
-  background: rgba(var(--color-hover-rgb), 0.07);
-  color: var(--color-text);
-}
-
-.navSubItemActive {
-  color: var(--color-text) !important;
-  background: var(--color-card-raised) !important;
-  font-weight: 600;
-}
-
-/* Small colored icon badge used on both accordion sub-items and flyout items */
-.navBadge {
-  width: 20px;
-  height: 20px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: #fff;
-}
-.navBadge svg { width: 12px; height: 12px; }
-
-/* Footer */
-.sidebarFooter {
-  padding: 0.875rem 1rem;
-  border-top: 1px solid var(--color-border);
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.userRow {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.45rem 0.5rem;
-  border-radius: 12px;
-  text-decoration: none;
-  transition: background 0.12s;
-}
-.userRow:hover { background: rgba(var(--color-hover-rgb), 0.07); }
-
-.userAvatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(var(--color-hover-rgb), 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-primary);
-  flex-shrink: 0;
-  text-transform: uppercase;
-  /* Holds a photo when there is one; the tinted initials remain the fallback. */
-  overflow: hidden;
-}
-.userAvatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-.userDetails {
-  flex: 1;
-  min-width: 0;
-}
-
-.userName {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.userEmail {
-  font-size: 0.6875rem;
-  color: var(--color-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin-top: 0.05rem;
-}
-
-.userChevron {
-  color: var(--color-muted);
-  opacity: 0.6;
-  flex-shrink: 0;
-}
-
-.footerControls {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.signOutBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  width: 100%;
-  padding: 0.4375rem 0.75rem;
-  background: none;
-  border: 1.5px solid var(--color-border);
-  border-radius: 8px;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 0.15s, color 0.15s;
-  font-family: inherit;
-}
-
-.signOutBtnMain { flex: 1; }
-
-.signOutBtn:hover {
-  border-color: var(--color-text);
-  color: var(--color-text);
-}
-
-/* ─── Demo banner ────────────────────────────────────────────────────── */
-.demoBanner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0;
-  background: rgba(245, 158, 11, 0.12);
-  border-bottom: 1px solid rgba(245, 158, 11, 0.25);
-  color: #B45309;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  flex-shrink: 0;
-}
-
-/* ─── Demo persona switcher ──────────────────────────────────────────── */
+/* ─── Demo persona switcher ───────────────────────────────────────────── */
 .personaSwitcher {
-  padding: 0.75rem 1rem;
-  border-top: 1px solid var(--color-border);
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  margin-top: 0.375rem;
+  padding: 0.75rem 0.625rem 0.375rem;
+  border-top: 1px solid var(--color-border);
 }
-
 .personaLabel {
   font-size: 0.6875rem;
   font-weight: 700;
@@ -877,199 +553,60 @@
 }
 .exitDemoBtn:hover { color: var(--color-destructive); }
 
-/* ─── Content column (top bar on mobile + main) ───────────────────────── */
-.contentCol {
-  flex: 1;
-  min-width: 0;
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
+/* ─── Phone (≤ 860px): the rail becomes a bottom bar ──────────────────── */
+.bottomBar { display: none; }
+.phoneOnly,
+.iconBtn.compactOnly { display: none; }
+
+/* Between phone and wide there is no room for the field and the page name both: the icon does. */
+@media (max-width: 1180px) {
+  .find { display: none; }
+  .iconBtn.compactOnly { display: grid; }
 }
 
-/* ─── Main content ────────────────────────────────────────────────────── */
-.main {
-  flex: 1;
-  min-width: 0;
-  overflow-y: auto;
-  padding: 2.5rem 2.5rem;
-}
-
-.mainFull {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* The clock no longer floats, so no page reserves room for it. Where the bar does render it
-   contributes its own height, so main tightens up underneath — scoped with an adjacent sibling
-   so roles that never see the clock keep the original spacing. */
-.clockBar + .main { padding-top: 1.25rem; }
-.clockBar + .mainFull { padding-top: 0; }
-
-/* ─── Mobile top bar + drawer (hidden on desktop) ─────────────────────── */
-.topbar { display: none; }
-.backdrop { display: none; }
-
-.hamburger,
-.topbarTheme {
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-text);
-  padding: 0.375rem;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-}
-.topbarTheme { font-size: 1.125rem; }
-
-.topbarBrand {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex: 1;
-  min-width: 0;
-}
-
-/* Help / wiki block, pushed to the bottom of the nav area */
-.sidebarHelp {
-  margin-top: auto;
-  padding-top: 0.5rem;
-}
-
-/* ─── Placeholder ─────────────────────────────────────────────────────── */
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 60vh;
-  text-align: center;
-  gap: 0.75rem;
-}
-
-.placeholderIcon {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-lg);
-  background-color: rgba(var(--color-hover-rgb), 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 0.5rem;
-}
-
-.placeholderTitle {
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--color-text);
-  letter-spacing: -0.02em;
-}
-
-.placeholderSub {
-  font-size: 0.9375rem;
-  color: var(--color-muted);
-  max-width: 340px;
-  line-height: 1.6;
-}
-
-/* ─── Mobile (≤ 860px): sidebar becomes an off-canvas drawer ───────────── */
 @media (max-width: 860px) {
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 300;
-    width: 270px;
-    min-width: 270px;
-    max-width: 82vw;
-    transform: translateX(-100%);
-    /* Apple's sheet curve; in and out along the same edge. */
-    transition: transform var(--dur-slow) var(--ease-drawer);
-    box-shadow: var(--shadow-elevated);
-    /* On desktop the sidebar is persistent chrome beside the page, where translucency reads as
-       depth. As a mobile drawer it sits *over* the page, and at card alpha the content behind
-       shows straight through it — nav labels and page text overlapping illegibly. Same reason
-       modals and flyouts use this token. */
-    background-color: var(--glass-panel);
-  }
-  .sidebarOpen {
-    transform: translateX(0);
-  }
+  .rail,
+  .panel,
+  .wideOnly { display: none; }
+  .pageLink.phoneOnly { display: block; }
 
-  .backdrop {
+  .topbar { flex-wrap: wrap; padding: 0 0.75rem 0 1rem; }
+  .crumb { line-height: var(--bar-height); font-size: 0.9375rem; }
+  /* Its own line, under the bar: the clock-in reminder matters most on a phone. */
+  .clockSlot { order: 1; flex-basis: 100%; padding-bottom: 0.5rem; }
+
+  .main { padding: 1.25rem 1rem; }
+
+  /* In flow, so nothing on a page can end up underneath it. */
+  .bottomBar {
+    display: flex;
+    flex: none;
+    height: var(--bottom-height);
+    padding: 0.25rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--glass-panel);
+  }
+  .bottomBar .area { flex: 1 1 0; width: auto; min-width: 0; padding: 0.25rem 0; font-size: 0.65rem; }
+
+  .sheetScrim {
     display: block;
     position: fixed;
-    inset: 0;
-    z-index: 250;
+    inset: 0 0 var(--bottom-height);
+    z-index: 310;
     background: rgba(0, 0, 0, 0.45);
     animation: var(--anim-scrim-in);
   }
-
-  .topbar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    height: 56px;
-    flex-shrink: 0;
-    padding: 0 0.875rem;
-    /* Page content scrolls beneath the topbar, so it needs the same near-opaque treatment as
-       the drawer — at card alpha you read the page through the brand and the bell. */
-    background: var(--glass-panel);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
-    border-bottom: 1px solid var(--glass-border);
+  .areaMenu {
+    inset: auto 0 var(--bottom-height);
+    width: auto;
+    max-height: 70dvh;
+    padding: 0.875rem 0.75rem 1rem;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    transform-origin: bottom;
+    animation: sheetIn var(--dur-slow) var(--ease-drawer);
   }
-
-  .main {
-    padding: 1.25rem 1rem;
-  }
-
-  /* In flow beneath the topbar now, so it needs no offset of its own. */
-  .clockBar { padding: 0.625rem 1rem 0.25rem; }
+  .areaMenu .pageLink { padding-block: 0.7rem; font-size: 0.9375rem; }
 }
 
-/* Floating panels sit over the dark scrim — near-opaque so the scrim cannot wash
-   the content out to grey. Still frosted (see the backdrop-filter above). */
-.navFlyout, .alertsPanel { background: var(--glass-panel); }
-
-/* ── Brand lockup ─────────────────────────────────────────────────────────
-   The source logo pairs a near-black wordmark with a near-white tagline, which only
-   coexist on the mid-grey mockup they were rendered against. Two variants are generated
-   from it — one per theme — so both halves stay legible on the crema and navy pages.
-   Swapped in CSS rather than JS because the theme is set on <html> before hydration. */
-.brandLogoLight,
-.brandLogoDark {
-  height: auto;
-  width: 100%;
-  max-width: 180px;
-  object-fit: contain;
-  /* Never let the lockup dictate the sidebar's width. */
-  min-width: 0;
-}
-
-.brandLogoDark { display: none; }
-[data-theme="dark"] .brandLogoLight,
-[data-theme="oled"] .brandLogoLight,
-[data-theme="graphite"] .brandLogoLight,
-[data-theme="green-dark"] .brandLogoLight { display: none; }
-[data-theme="dark"] .brandLogoDark,
-[data-theme="oled"] .brandLogoDark,
-[data-theme="graphite"] .brandLogoDark,
-[data-theme="green-dark"] .brandLogoDark { display: block; }
-
-/* Collapsed rail: symbol only. No text in it, so one file serves every theme. */
-.brandSymbol {
-  width: 28px;
-  height: auto;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.topbarBrand .brandLogoLight,
-.topbarBrand .brandLogoDark { max-width: 152px; }
+@keyframes sheetIn { from { transform: translateY(100%); } }

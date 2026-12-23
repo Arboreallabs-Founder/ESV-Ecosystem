@@ -253,7 +253,7 @@ export const WIKI: Record<string, WikiSection> = {
       { heading: 'Changing a Role', body: 'Use the dropdown in the Role column to change any user\'s role. Takes effect immediately on their next page load.' },
       { heading: 'Creating Accounts', body: 'Click "+ Create Account" to add a new team member. Set their email, name, temporary password, and role. They can change their password after logging in.' },
       { heading: 'Your Own Account', body: 'You cannot change your own role (to prevent accidental lock-out). Contact another admin if needed.' },
-      { heading: 'Password Resets', body: 'Admins cannot see passwords. Users can change their own password via the "Change Password" option in the sidebar footer.' },
+      { heading: 'Password Resets', body: 'Admins cannot see passwords. Users can change their own password in Settings, from their own menu at the top right.' },
     ],
   },
 

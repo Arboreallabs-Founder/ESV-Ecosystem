@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import { wikiFor, type WikiSection } from '@/lib/wiki'
 import styles from './wiki-panel.module.css'
@@ -76,7 +77,8 @@ export function WikiButton({ sectionKey }: { sectionKey: string }) {
   )
 }
 
-export function WikiSidebarButton() {
+/** The help button in the top bar. Portaled: the bar blurs what is behind it, which would trap a fixed panel. */
+export function WikiHelpButton({ className }: { className: string }) {
   const [open, setOpen] = useState(false)
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const wiki = useScopedWiki()
@@ -91,21 +93,20 @@ export function WikiSidebarButton() {
 
   return (
     <>
-      <button className={styles.sidebarWikiItem} onClick={handleOpen}>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <button type="button" className={className} onClick={handleOpen} title="Help" aria-label="Help">
+        <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
           <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
           <path d="M12 17h.01" />
         </svg>
-        Help & Wiki
       </button>
-      {open && section && (
+      {open && section && createPortal(
         <>
           <div className={styles.backdrop} onClick={() => setOpen(false)} />
           <aside className={styles.panel}>
             <div className={styles.panelHeader}>
               <div className={styles.panelTitle}>Help & Wiki</div>
-              <button className={styles.panelClose} onClick={() => setOpen(false)}>✕</button>
+              <button className={styles.panelClose} onClick={() => setOpen(false)} aria-label="Close">✕</button>
             </div>
             <div className={styles.panelBody}>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
@@ -143,7 +144,8 @@ export function WikiSidebarButton() {
               </Link>
             </div>
           </aside>
-        </>
+        </>,
+        document.body,
       )}
     </>
   )

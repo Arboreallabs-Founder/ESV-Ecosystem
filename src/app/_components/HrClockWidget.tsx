@@ -67,15 +67,12 @@ export default function HrClockWidget({ settings, birthdaysToday }: {
         {isClockOut && <span className={`${styles.hrClockStatus} ${styles.hrClockStatusOut}`}>Clock Out</span>}
       </div>
 
-      {/* Birthdays stay separate — they're an event, not a state of the clock. */}
+      {/* Birthdays stay separate: an event, not a state of the clock. One chip however many there
+          are, because the top bar is one line. */}
       {birthdaysToday.length > 0 && (
-        <div className={styles.hrClockNotices}>
-          {birthdaysToday.map((b) => (
-            <div key={b.id} className={`${styles.hrClockNotice} ${styles.hrClockNoticeBirthday}`}>
-              🎂 {b.name}&apos;s birthday
-            </div>
-          ))}
-        </div>
+        <span className={styles.hrClockBirthday} title={birthdaysToday.map((b) => b.name).join(', ')}>
+          🎂 {birthdaysToday.length === 1 ? `${birthdaysToday[0].name}'s birthday` : `${birthdaysToday.length} birthdays`}
+        </span>
       )}
     </div>
   )

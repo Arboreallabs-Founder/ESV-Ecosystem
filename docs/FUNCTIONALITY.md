@@ -29,6 +29,13 @@ All data is **org-scoped** (multi-tenant): every root table carries `org_id`, an
 
 ## Modules
 
+### Navigation (`src/lib/nav.ts`, `src/app/_components/AppShell.tsx`)
+Areas on a left rail (Home, Work, Deals, Database, Network, Team, Admin), with the chosen area's
+pages in a list beside it that can be hidden. Search (Ctrl K), clock, help, notifications and the
+user's own menu are in the top bar. On a phone the rail is a bottom bar and an area opens as a sheet;
+Admin is in the user's menu there. Partners have six pages, listed directly with no areas. An area
+only appears if the role can see something in it. `nav.ts` holds every page, its roles and its area.
+
 ### Dashboard (`/dashboard`)
 Role-aware landing page (founder/admin/general do not land here by default — see root redirect
 below): greeting, open task/escalation counts, recent bulletin posts.
@@ -165,8 +172,7 @@ Angel-investor-specific onboarding/KYC fields. Full edit-audit log on the admin 
 
 ### Tasks (`/tasks`, `/tasks/kpi`, `/tasks/recurring`, `/tasks/update`)
 Shared task board (Board / List / By-Person views), comment threads, an alerts bell (task
-assignments + comments on your tasks, in-flow sub-bar under the sidebar header — not a floating
-dropdown, to avoid clipping in the narrow sidebar column). Task editing (title, description,
+assignments + comments on your tasks, in the top bar). Task editing (title, description,
 assignee, priority, due date, linked company/deal/URL) via `updateTask`, permissioned to
 founder/admin or whoever has a stake in the task (creator, assigner, or assignee). "Push" lets the
 assignee move their own due date without losing the original. KPI view

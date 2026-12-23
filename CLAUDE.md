@@ -109,6 +109,9 @@ The app must feel premium, using rich aesthetics and smooth interactions.
   cap are genuinely fixed artifacts and overlays — modals, the printable ID card, the public
   `/verify` card — and prose line-length on a *paragraph* (`max-width: 60ch` on a subtitle is fine;
   on the container holding it is not). This has been raised twice; check it before shipping a page.
+- **Navigation lives in `src/lib/nav.ts`.** A new page is one line in an existing area; the rail shows
+  areas, so it does not grow. Another view of an existing page is a tab on that page (see
+  `EventsTabs`), not a new entry. If a page is renamed, put the old name in `was` so search finds it.
 - `@xyflow/react` is used only in the form builder — do not introduce it elsewhere.
 - **Motion uses the shared tokens in `globals.css`**, never hand-typed curves: `--ease-out`
   (entering/responding), `--ease-in-out` (moving across the screen), `--ease-drawer` (sheets),

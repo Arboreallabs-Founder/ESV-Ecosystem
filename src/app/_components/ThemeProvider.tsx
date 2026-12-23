@@ -29,7 +29,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.setAttribute('data-theme', next)
   }
 
-  // Quick-access toggle (sidebar footer, mobile topbar) stays the Light/Dark sun and moon.
+  // Quick-access toggle (your menu, top right) stays Light/Dark.
   // OLED, Porcelain and Graphite are chosen in Settings > Appearance; once you're on Porcelain or
   // Graphite the toggle flips between those two, so it doesn't drop you back into Light/Dark.
   function toggle() {

@@ -3,6 +3,7 @@
 import { Fragment, useState } from 'react'
 import type { BulletinEventKpiRow } from '@/lib/types'
 import { WikiButton } from '@/app/_components/WikiPanel'
+import EventsTabs from '../../_components/EventsTabs'
 import Avatar from '@/app/_components/Avatar'
 import styles from '../../events.module.css'
 
@@ -50,6 +51,8 @@ export default function EventKpiView({ events }: { events: BulletinEventKpiRow[]
           <div className={styles.pageSub}>Who attended what — {totalEvents} event{totalEvents === 1 ? '' : 's'} tracked</div>
         </div>
       </div>
+
+      <EventsTabs />
 
       <div className={styles.kpiCardRow}>
         <KpiCard label="Total events" value={totalEvents} />

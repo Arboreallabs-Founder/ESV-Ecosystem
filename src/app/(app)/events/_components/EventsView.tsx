@@ -13,6 +13,7 @@ import {
 import type { BulletinPost } from '@/lib/types'
 import Spinner from '@/app/_components/Spinner'
 import { WikiButton } from '@/app/_components/WikiPanel'
+import EventsTabs from './EventsTabs'
 import Avatar from '@/app/_components/Avatar'
 import styles from '../events.module.css'
 
@@ -364,6 +365,8 @@ export default function EventsView({
           <button className={styles.primaryBtn} onClick={() => setEditing('new')}>+ New Event</button>
         )}
       </div>
+
+      <EventsTabs />
 
       <div className={styles.content}>
         {events.length === 0 ? (
