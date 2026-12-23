@@ -1,5 +1,6 @@
 import PartnerReferralTree from '../../admin/partners/_components/PartnerReferralTree'
 import type { MyDealEarning, PartnerReferralTreeNode } from '@/lib/types'
+import Stat from './Stat'
 import styles from '../earnings.module.css'
 
 /**
@@ -34,13 +35,15 @@ export default function PartnerEarningsView({
 
   return (
     <>
-      <section className={styles.treeSection}>
-        <h2 className={styles.sectionTitle}>{they} referral tree</h2>
+      <section className={styles.section}>
+        <div className={styles.sectionHead}><h2 className={styles.sectionTitle}>{they} referral tree</h2></div>
         {/* No investor links: a partner cannot open a fund record, so the preview must not
             either — a link that works for the admin and 404s for the partner is not a preview. */}
         <PartnerReferralTree partnerName={partnerName} rows={tree} />
       </section>
 
+      <section className={styles.section}>
+      <div className={styles.sectionHead}><h2 className={styles.sectionTitle}>{they} earnings</h2></div>
       {deals.length === 0 ? (
         <div className={styles.empty}>
           No earnings yet. Once a deal {them} sourced is accepted — or one of {they.toLowerCase()}{' '}
@@ -49,19 +52,18 @@ export default function PartnerEarningsView({
         </div>
       ) : (
         <>
-          <div className={styles.totalCard}>
-            <span className={styles.totalLabel}>Total Earnings</span>
-            <span className={styles.totalValue}>{formatINR(total)}</span>
+          <div className={styles.stats}>
+            <Stat label="Total earnings" value={formatINR(total)} accent />
           </div>
 
-          <div className={styles.tableWrap}>
+          <div className={styles.panel}>
             <table className={styles.table}>
               <thead>
                 <tr>
                   <th>Deal</th>
                   <th>Accepted</th>
-                  <th>{they} Split</th>
-                  <th>{they} Earning</th>
+                  <th className={styles.num}>{they} split</th>
+                  <th className={styles.num}>{they} earning</th>
                 </tr>
               </thead>
               <tbody>
@@ -69,8 +71,8 @@ export default function PartnerEarningsView({
                   <tr key={d.active_deal_id}>
                     <td><span className={styles.dealName}>{d.deal_title || 'Untitled'}</span></td>
                     <td className={styles.muted}>{formatDate(d.accepted_at)}</td>
-                    <td className={styles.muted}>{d.is_agreed ? 'Agreed fee' : `${d.split_pct}%`}</td>
-                    <td><span className={styles.amount}>{formatINR(d.share_amount)}</span></td>
+                    <td className={`${styles.num} ${styles.muted}`}>{d.is_agreed ? 'Agreed fee' : `${d.split_pct}%`}</td>
+                    <td className={styles.num}><span className={styles.amount}>{formatINR(d.share_amount)}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -78,6 +80,7 @@ export default function PartnerEarningsView({
           </div>
         </>
       )}
+      </section>
     </>
   )
 }

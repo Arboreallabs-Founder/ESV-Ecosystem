@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildLedgerStatement } from '@/lib/partner-ledger'
+import { buildLedgerStatement, buildSimpleAccount } from '@/lib/partner-ledger'
 import type { PartnerLedgerEntry, PartnerLedgerEntryType } from '@/lib/types'
 
 let n = 0
@@ -52,6 +52,26 @@ describe('buildLedgerStatement', () => {
   })
   it('handles an empty account', () => {
     expect(buildLedgerStatement([])).toEqual({ rows: [], totalDebit: 0, totalCredit: 0, closing: 0, tally: 0 })
+  })
+})
+
+describe('buildSimpleAccount', () => {
+  it('has one row per entry and ends where the full ledger closes', () => {
+    const rows = buildSimpleAccount(robin)
+    expect(rows).toHaveLength(robin.length)
+    expect(rows.at(-1)!.feeLeft).toBe(buildLedgerStatement(robin).closing)
+  })
+  it('shows what the bank moved, and nothing for a charge or a set-off', () => {
+    const rows = buildSimpleAccount(robin)
+    expect(rows[0].bank).toBeNull()
+    expect(rows.at(-1)!.bank).toBeNull()
+    expect(rows.find((r) => r.entry.reference === 'HDFC 66')!.bank).toBe(10500.84)
+  })
+  it('takes a payment off the partnership fee but not a payout', () => {
+    const rows = buildSimpleAccount([
+      line('buy_in', 100, '2026-01-01'), line('payout', 40, '2026-01-02'), line('payment', 30, '2026-01-03'),
+    ])
+    expect(rows.map((r) => r.feeLeft)).toEqual([100, 100, 70])
   })
 })
 

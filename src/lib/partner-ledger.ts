@@ -17,6 +17,7 @@ export type StatementRow = {
   entry: PartnerLedgerEntry
   /** First row of its entry: carries the note and the delete button. */
   first: boolean
+  last: boolean
   particulars: string
   voucher: 'Journal' | 'Payment' | 'Receipt'
   reference: string | null
@@ -67,18 +68,21 @@ function postings(e: PartnerLedgerEntry): Posting[] {
   }
 }
 
-export function buildLedgerStatement(entries: PartnerLedgerEntry[]): LedgerStatement {
-  const ordered = [...entries].sort((a, b) =>
+/** Oldest first, a fee before anything set against it on the same day. */
+function inOrder(entries: PartnerLedgerEntry[]): PartnerLedgerEntry[] {
+  return [...entries].sort((a, b) =>
     a.entry_date.localeCompare(b.entry_date)
     || Number(b.entry_type === 'buy_in') - Number(a.entry_type === 'buy_in')
     || a.created_at.localeCompare(b.created_at)
     || (a.reference ?? '').localeCompare(b.reference ?? '')
     || a.id.localeCompare(b.id))
+}
 
+export function buildLedgerStatement(entries: PartnerLedgerEntry[]): LedgerStatement {
   let debit = 0
   let credit = 0
   const rows: StatementRow[] = []
-  for (const entry of ordered) {
+  for (const entry of inOrder(entries)) {
     postings(entry)
       .filter((p) => (p.debit ?? 0) !== 0 || (p.credit ?? 0) !== 0)
       .forEach((p, i, all) => {
@@ -88,6 +92,7 @@ export function buildLedgerStatement(entries: PartnerLedgerEntry[]): LedgerState
           key: `${entry.id}-${i}`,
           entry,
           first: i === 0,
+          last: i === all.length - 1,
           particulars: p.particulars,
           voucher: p.voucher,
           // The receipt number belongs to the bank row; a one-row entry carries its own.
@@ -105,4 +110,36 @@ export function buildLedgerStatement(entries: PartnerLedgerEntry[]): LedgerState
     closing: (debit - credit) / 100,
     tally: Math.max(debit, credit) / 100,
   }
+}
+
+export type SimpleRow = {
+  entry: PartnerLedgerEntry
+  what: string
+  /** What the bank shows: after GST and TDS. Null when no money moved. */
+  bank: number | null
+  /** Partnership fee still to pay after this entry. */
+  feeLeft: number
+}
+
+/** The same account, one plain line per entry and no debits or credits. */
+export function buildSimpleAccount(entries: PartnerLedgerEntry[]): SimpleRow[] {
+  let left = 0
+  return inOrder(entries).map((entry) => {
+    const amount = paise(entry.amount)
+    if (entry.entry_type === 'buy_in') left += amount
+    if (entry.entry_type === 'payment' || entry.entry_type === 'adjustment') left -= amount
+    const deal = entry.deal?.title
+    const movesCash = entry.entry_type === 'payout' || entry.entry_type === 'payment'
+    return {
+      entry,
+      what: {
+        buy_in: 'Partnership fee charged',
+        payment: 'Partnership fee payment received',
+        adjustment: `${deal ? `${deal} fee` : 'Fee'} put towards the partnership fee`,
+        payout: `${deal ? `${deal} fee` : 'Fee'} paid`,
+      }[entry.entry_type],
+      bank: movesCash ? (amount + paise(entry.gst_amount) - paise(entry.tds_amount)) / 100 : null,
+      feeLeft: left / 100,
+    }
+  })
 }

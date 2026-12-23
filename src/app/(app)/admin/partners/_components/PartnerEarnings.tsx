@@ -12,6 +12,8 @@ import type {
 import PartnerReferralTree from './PartnerReferralTree'
 import PartnerEarningsView from '../../../earnings/_components/PartnerEarningsView'
 import PartnerLedger from '../../../earnings/_components/PartnerLedger'
+import Stat from '../../../earnings/_components/Stat'
+import shared from '../../../earnings/earnings.module.css'
 import styles from '../../admin.module.css'
 
 function formatINR(n: number) {
@@ -170,8 +172,8 @@ export default function PartnerEarnings({
       </div>
 
       {partnerView ? (
-        <>
-          <p className={styles.viewAsNote}>
+        <div className={shared.stack}>
+          <p className={styles.viewAsNote} style={{ margin: 0 }}>
             Exactly what {partnerName} sees on their own My Earnings page — same component, same
             figures. They get their own share and nothing else: no org totals, no base selector, no
             other partners, no investor rows.
@@ -197,53 +199,39 @@ export default function PartnerEarnings({
             earned={totalShare}
             voice="third"
           />
-        </>
+        </div>
       ) : (
-      <>
-      {/* Summary */}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-        {[
-          { label: 'Earning via Their Investors', value: totalReferred },
-          { label: 'Partner Share', value: totalShare, accent: true },
-        ].map((s) => (
-          <div key={s.label} style={{
-            flex: '1 1 200px',
-            background: 'var(--color-surface)',
-            border: '1.5px solid var(--color-border)',
-            borderRadius: 'var(--radius-md)',
-            padding: '1rem 1.125rem',
-          }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>{s.label}</div>
-            <div style={{ fontSize: '1.375rem', fontWeight: 700, marginTop: '0.35rem', color: s.accent ? 'var(--color-primary)' : 'var(--color-text)' }}>
-              {formatINR(s.value)}
-            </div>
-          </div>
-        ))}
+      <div className={shared.stack}>
+      <div className={shared.stats}>
+        <Stat label="Earning via their investors" value={formatINR(totalReferred)} />
+        <Stat label="Partner share" value={formatINR(totalShare)} accent />
       </div>
 
-      <div style={{ marginBottom: '1.75rem' }}>
-        <div className={styles.pageTitle} style={{ fontSize: '1.05rem', marginBottom: '0.75rem' }}>Referral tree</div>
+      <section className={shared.section}>
+        <div className={shared.sectionHead}><h2 className={shared.sectionTitle}>Referral tree</h2></div>
         <PartnerReferralTree partnerName={partnerName} rows={tree} linkInvestors />
-      </div>
+      </section>
 
+      <section className={shared.section}>
+      <div className={shared.sectionHead}><h2 className={shared.sectionTitle}>Deals</h2></div>
       {rows.length === 0 ? (
-        <div className={styles.empty}>
+        <div className={shared.empty}>
           No deals yet. This partner appears here once a deal is sourced via their link or one of their
           referred investors is added to an accepted deal.
         </div>
       ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <div className={shared.panel}>
+          <table className={`${shared.table} ${shared.tableWide}`}>
             <thead>
               <tr>
                 <th>Deal</th>
                 <th>Tie</th>
-                <th>Referred Earning</th>
-                <th>Share From</th>
+                <th className={shared.num}>Referred earning</th>
+                <th>Share from</th>
                 <th>Split %</th>
                 <th title="A fixed fee for this deal. When set it replaces the split. Leave blank to use the split.">Agreed fee</th>
-                <th>Partner Share</th>
-                <th />
+                <th className={shared.num}>Partner share</th>
+                <th><span className={shared.srOnly}>Exclude</span></th>
               </tr>
             </thead>
             <tbody>
@@ -253,21 +241,22 @@ export default function PartnerEarnings({
                     <div className={styles.name}>{r.deal_title || 'Untitled'}</div>
                     {r.is_excluded && <span className={styles.excludedTag}>Excluded</span>}
                     {r.agreed_amount != null && r.agreed_basis && (
-                      <div style={{ fontSize: '0.75rem', color: 'var(--color-muted)', marginTop: '0.2rem' }}>
+                      <div className={shared.ledgerNote}>
                         {r.agreed_basis}
                       </div>
                     )}
                   </td>
                   <td>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--color-muted)' }}>
+                    <span className={shared.muted}>
                       {r.is_sourced ? 'Sourced' : 'Referral'}
                     </span>
                   </td>
-                  <td>{formatINR(r.referred_earning)}</td>
+                  <td className={shared.num}>{formatINR(r.referred_earning)}</td>
                   <td>
                     <select
-                      className={styles.select}
-                      style={{ minWidth: '150px' }}
+                      className={shared.ledgerInput}
+                      aria-label={`Share from, ${r.deal_title || 'Untitled'}`}
+                      style={{ minWidth: '10rem' }}
                       value={r.base_type}
                       onChange={(e) => handleBaseChange(r.active_deal_id, e.target.value as PartnerShareBase)}
                     >
@@ -277,8 +266,9 @@ export default function PartnerEarnings({
                   </td>
                   <td>
                     <input
-                      className={styles.input}
-                      style={{ width: '90px' }}
+                      className={shared.ledgerInput}
+                      aria-label={`Split %, ${r.deal_title || 'Untitled'}`}
+                      style={{ width: '5.5rem' }}
                       type="number"
                       min="0"
                       max="100"
@@ -293,8 +283,9 @@ export default function PartnerEarnings({
                   </td>
                   <td>
                     <input
-                      className={styles.input}
-                      style={{ width: '110px' }}
+                      className={shared.ledgerInput}
+                      aria-label={`Agreed fee, ${r.deal_title || 'Untitled'}`}
+                      style={{ width: '7.5rem' }}
                       inputMode="numeric"
                       value={r.agreedInput}
                       placeholder="—"
@@ -302,8 +293,8 @@ export default function PartnerEarnings({
                       onBlur={() => handleAgreedBlur(rows.find((x) => x.active_deal_id === r.active_deal_id) ?? r)}
                     />
                   </td>
-                  <td><span className={styles.feeSplit} style={{ color: 'var(--color-primary)', fontWeight: 700 }}>{formatINR(r.share_amount)}</span></td>
-                  <td>
+                  <td className={shared.num}><span className={shared.amount}>{formatINR(r.share_amount)}</span></td>
+                  <td className={shared.num}>
                     <button
                       type="button"
                       className={styles.excludeBtn}
@@ -322,6 +313,7 @@ export default function PartnerEarnings({
           </table>
         </div>
       )}
+      </section>
 
       <PartnerLedger
         partnerId={partnerId}
@@ -332,7 +324,7 @@ export default function PartnerEarnings({
         canEdit={canEditLedger}
         voice="third"
       />
-      </>
+      </div>
       )}
     </div>
   )

@@ -4,11 +4,12 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { alertError } from '@/lib/client-errors'
 import { addPartnerLedgerEntry, deletePartnerLedgerEntry } from '@/app/actions/partners'
-import { buildLedgerStatement } from '@/lib/partner-ledger'
+import { buildLedgerStatement, buildSimpleAccount } from '@/lib/partner-ledger'
 import { LEDGER_ENTRY_TYPES, LEDGER_ENTRY_LABELS, LEDGER_ENTRY_HINTS } from '@/lib/types'
 import type {
   PartnerLedgerEntry, PartnerLedgerEntryType, PartnerLedgerSummary,
 } from '@/lib/types'
+import Stat from './Stat'
 import styles from '../earnings.module.css'
 
 /**
@@ -43,6 +44,7 @@ export default function PartnerLedger({
 }) {
   const router = useRouter()
   const [adding, setAdding] = useState(false)
+  const [simple, setSimple] = useState(true)
   const [pending, start] = useTransition()
 
   const [entryType, setEntryType] = useState<PartnerLedgerEntryType>('payment')
@@ -91,38 +93,40 @@ export default function PartnerLedger({
   }
 
   return (
-    <section className={styles.ledgerSection}>
-      <div className={styles.ledgerHead}>
+    <section className={styles.section}>
+      <div className={styles.sectionHead}>
         <h2 className={styles.sectionTitle}>{they} account</h2>
-        {canEdit && !adding && (
-          <button type="button" className={styles.ledgerAddBtn} onClick={() => setAdding(true)}>
-            + Add an entry
-          </button>
-        )}
+        <div className={styles.sectionActions}>
+          {entries.length > 0 && (
+            <div className={styles.segment} role="group" aria-label="Account view">
+              <button type="button" aria-pressed={simple} onClick={() => setSimple(true)}>Simple</button>
+              <button type="button" aria-pressed={!simple} onClick={() => setSimple(false)}>Full ledger</button>
+            </div>
+          )}
+          {canEdit && !adding && (
+            <button type="button" className={styles.ledgerAddBtn} onClick={() => setAdding(true)}>
+              + Add an entry
+            </button>
+          )}
+        </div>
       </div>
 
-      <div className={styles.ledgerBalances}>
-        <Balance
+      <div className={styles.stats}>
+        <Stat
           label="Partnership fee outstanding"
-          value={summary.buy_in_outstanding}
-          hint={summary.buy_in_outstanding < 0 ? 'Overpaid — this is owed back.' : undefined}
+          value={inr(summary.buy_in_outstanding)}
+          hint={summary.buy_in_outstanding < 0 ? 'Overpaid. This is owed back.' : undefined}
           accent
         />
-        <Balance label="Partnership fee" value={summary.buy_in_total} />
-        <Balance label="Paid against it" value={summary.paid_total + summary.adjusted_total} />
-        <Balance
+        <Stat label="Partnership fee" value={inr(summary.buy_in_total)} />
+        <Stat label="Paid against it" value={inr(summary.paid_total + summary.adjusted_total)} />
+        <Stat
           label="Earnings still owed"
-          value={owedToPartner}
+          value={inr(owedToPartner)}
           hint={`${inr(earned)} earned, ${inr(summary.earnings_settled)} settled`}
         />
-        {(summary.payout_gst_total > 0 || summary.payout_tds_total > 0) && (
-          <Balance
-            label="Cash paid out"
-            value={summary.payout_cash}
-            hint={`${inr(summary.payout_total)} + ${inr(summary.payout_gst_total)} GST`
-              + (summary.payout_tds_total > 0 ? ` − ${inr(summary.payout_tds_total)} TDS` : '')
-              + ' — cash, not a balance'}
-          />
+        {summary.payout_total > 0 && (
+          <Stat label="Cash paid out" value={inr(summary.payout_cash)} hint="After adding GST and deducting TDS" />
         )}
       </div>
 
@@ -214,8 +218,33 @@ export default function PartnerLedger({
           Nothing on {voice === 'first' ? 'your' : 'this'} account yet.
           {canEdit && ' Start with the partnership fee.'}
         </div>
+      ) : simple ? (
+        <div className={styles.panel}>
+          <table className={`${styles.table} ${styles.tableSimple}`}>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">What happened</th>
+                <th scope="col" className={styles.num}>Amount</th>
+                <th scope="col" className={styles.num}>Through the bank</th>
+                <th scope="col" className={styles.num}>Partnership fee left</th>
+              </tr>
+            </thead>
+            <tbody>
+              {buildSimpleAccount(entries).map((r) => (
+                <tr key={r.entry.id}>
+                  <td className={`${styles.muted} ${styles.nowrap}`}>{formatDate(r.entry.entry_date)}</td>
+                  <td className={styles.dealName}>{r.what}</td>
+                  <td className={styles.num}>{inr(r.entry.amount)}</td>
+                  <td className={`${styles.num} ${r.bank == null ? styles.muted : ''}`}>{r.bank == null ? '–' : inr(r.bank)}</td>
+                  <td className={styles.num}>{inr(r.feeLeft)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : (
-        <div className={styles.ledgerWrap}>
+        <div className={styles.panel}>
           <table className={`${styles.table} ${styles.ledgerTable}`}>
             <caption className={styles.ledgerCaption}>
               <strong>{partnerName}</strong> · account in ESV&apos;s books · {formatDate(statement.rows[0].entry.entry_date)}
@@ -227,25 +256,25 @@ export default function PartnerLedger({
                 <th scope="col">Particulars</th>
                 <th scope="col">Voucher</th>
                 <th scope="col">Reference</th>
-                <th scope="col" className={styles.ledgerNum}>Debit (₹)</th>
-                <th scope="col" className={styles.ledgerNum}>Credit (₹)</th>
-                <th scope="col" className={styles.ledgerNum}>Balance (₹)</th>
+                <th scope="col" className={styles.num}>Debit (₹)</th>
+                <th scope="col" className={styles.num}>Credit (₹)</th>
+                <th scope="col" className={styles.num}>Balance (₹)</th>
                 {canEdit && <th scope="col"><span className={styles.srOnly}>Delete</span></th>}
               </tr>
             </thead>
             <tbody>
               {statement.rows.map((r) => (
-                <tr key={r.key} className={r.first ? styles.ledgerFirst : undefined}>
-                  <td className={styles.ledgerDate}>{r.first ? formatDate(r.entry.entry_date) : ''}</td>
+                <tr key={r.key} className={`${r.first ? styles.ledgerFirst : ''} ${r.last ? styles.ledgerLast : ''}`}>
+                  <td className={`${styles.muted} ${styles.nowrap}`}>{r.first ? formatDate(r.entry.entry_date) : ''}</td>
                   <td>
                     <span className={r.first ? styles.dealName : undefined}>{r.particulars}</span>
                     {r.first && r.entry.note && <div className={styles.ledgerNote}>{r.entry.note}</div>}
                   </td>
                   <td className={styles.muted}>{r.voucher}</td>
                   <td className={styles.muted}>{r.reference ?? ''}</td>
-                  <td className={styles.ledgerNum}>{r.debit ? money(r.debit) : ''}</td>
-                  <td className={styles.ledgerNum}>{r.credit ? money(r.credit) : ''}</td>
-                  <td className={styles.ledgerNum}>{balance(r.balance)}</td>
+                  <td className={styles.num}>{r.debit ? money(r.debit) : ''}</td>
+                  <td className={styles.num}>{r.credit ? money(r.credit) : ''}</td>
+                  <td className={styles.num}>{balance(r.balance)}</td>
                   {canEdit && (
                     <td>
                       {r.first && (
@@ -261,22 +290,22 @@ export default function PartnerLedger({
             <tfoot>
               <tr>
                 <td /><td colSpan={3}>Total</td>
-                <td className={styles.ledgerNum}>{money(statement.totalDebit)}</td>
-                <td className={styles.ledgerNum}>{money(statement.totalCredit)}</td>
+                <td className={styles.num}>{money(statement.totalDebit)}</td>
+                <td className={styles.num}>{money(statement.totalCredit)}</td>
                 <td />{canEdit && <td />}
               </tr>
               {/* Carried down on the lighter side, so the two columns agree. */}
               <tr>
                 <td /><td colSpan={3}>Closing balance c/d</td>
-                <td className={styles.ledgerNum}>{statement.closing < 0 ? money(-statement.closing) : ''}</td>
-                <td className={styles.ledgerNum}>{statement.closing > 0 ? money(statement.closing) : ''}</td>
-                <td className={styles.ledgerNum}>{balance(statement.closing)}</td>
+                <td className={styles.num}>{statement.closing < 0 ? money(-statement.closing) : ''}</td>
+                <td className={styles.num}>{statement.closing > 0 ? money(statement.closing) : ''}</td>
+                <td className={styles.num}>{balance(statement.closing)}</td>
                 {canEdit && <td />}
               </tr>
               <tr className={styles.ledgerTally}>
                 <td /><td colSpan={3} />
-                <td className={styles.ledgerNum}>{money(statement.tally)}</td>
-                <td className={styles.ledgerNum}>{money(statement.tally)}</td>
+                <td className={styles.num}>{money(statement.tally)}</td>
+                <td className={styles.num}>{money(statement.tally)}</td>
                 <td />{canEdit && <td />}
               </tr>
             </tfoot>
@@ -284,25 +313,20 @@ export default function PartnerLedger({
         </div>
       )}
 
+      {entries.length > 0 && (simple ? (
+      <p className={styles.ledgerFoot}>
+        Amount is the fee itself. Through the bank is what was actually transferred, after adding GST
+        and deducting TDS.
+      </p>
+      ) : (
       <p className={styles.ledgerFoot}>
         Debit is what {voice === 'first' ? 'you owe' : `${partnerName} owes`} ESV and what ESV has paid out.
         Credit is fees earned and money received. A Dr balance is owed to ESV; a Cr balance is owed
         to {voice === 'first' ? 'you' : partnerName}. Fees are entered when they are paid or set off, so
         any not yet settled appear only under &ldquo;Earnings still owed&rdquo;.
       </p>
+      ))}
     </section>
-  )
-}
-
-function Balance({ label, value, hint, accent }: {
-  label: string; value: number; hint?: string; accent?: boolean
-}) {
-  return (
-    <div className={styles.ledgerBalance}>
-      <span className={styles.ledgerBalanceLabel}>{label}</span>
-      <span className={accent ? styles.ledgerBalanceAccent : styles.ledgerBalanceValue}>{inr(value)}</span>
-      {hint && <span className={styles.ledgerBalanceHint}>{hint}</span>}
-    </div>
   )
 }
 
@@ -318,7 +342,11 @@ function balance(n: number): string {
 
 /** Negative amounts keep their sign — an overpaid partnership fee is money owed back, not a zero. */
 function inr(n: number): string {
-  return n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
+  // Paise only when there are some, so a figure never rounds away from the bank statement.
+  const digits = Number.isInteger(n) ? 0 : 2
+  return n.toLocaleString('en-IN', {
+    style: 'currency', currency: 'INR', minimumFractionDigits: digits, maximumFractionDigits: digits,
+  })
 }
 
 function formatDate(iso: string) {

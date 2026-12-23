@@ -7,39 +7,7 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-/* ── Summary strip ─────────────────────────────────────────────────────────── */
-.summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.75rem;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.85rem 1rem;
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.statValue {
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  color: var(--color-text);
-  line-height: 1.1;
-}
-
-.statLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--color-muted);
+  gap: 1rem;
 }
 
 /* ── The tree itself ───────────────────────────────────────────────────────── */

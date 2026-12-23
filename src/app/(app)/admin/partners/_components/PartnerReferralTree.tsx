@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { buildReferralTree, treeStats, type ReferralTreeNode } from '@/lib/referral-tree'
 import { formatMoneyShort } from '@/lib/format-money'
 import type { PartnerReferralTreeNode } from '@/lib/types'
+import Stat from '../../../earnings/_components/Stat'
+import shared from '../../../earnings/earnings.module.css'
 import styles from './referral-tree.module.css'
 
 /**
@@ -47,7 +49,7 @@ export default function PartnerReferralTree({
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.summary}>
+      <div className={shared.stats}>
         <Stat label="In the tree" value={String(stats.total)} />
         <Stat label="Deepest chain" value={stats.maxDepth === 1 ? 'Direct only' : `${stats.maxDepth} levels`} />
         <Stat label="Invested across the tree" value={formatMoneyShort(stats.invested) ?? '—'} />
@@ -70,15 +72,6 @@ export default function PartnerReferralTree({
         happens between {partnerName} and the people below them is their own arrangement and is not
         tracked here.
       </p>
-    </div>
-  )
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.stat}>
-      <span className={styles.statValue}>{value}</span>
-      <span className={styles.statLabel}>{label}</span>
     </div>
   )
 }

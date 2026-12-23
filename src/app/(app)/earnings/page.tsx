@@ -25,6 +25,7 @@ export default async function MyEarningsPage() {
         </div>
       </div>
 
+      <div className={styles.stack}>
       {/* The body lives in a component an admin can render too, so "what does this partner see"
           has one answer rather than two that drift. */}
       <PartnerEarningsView partnerName={user.name || 'You'} deals={deals} tree={tree} />
@@ -40,6 +41,7 @@ export default async function MyEarningsPage() {
           earned={earned}
         />
       )}
+      </div>
     </div>
   )
 }
