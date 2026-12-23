@@ -1266,3 +1266,17 @@ only the `finance_*` SECURITY DEFINER functions touch them, and each checks the 
 admin. `finance_save_state` refuses a save based on an older version than the one stored. Uses
 pgcrypto (`extensions` schema). Holds no data: the model is imported in the app. The app tolerates
 this not having run (the page says so).
+
+### 20261223060350_lock_down_definer_functions.sql
+`withdraw_partner_attribution`, `apply_partner_attribution`, `seed_angel_reachout`,
+`sync_fundraise_from_investor_list` and `next_document_human_id` skip RLS and never checked who was
+calling, and all five were callable with the public key: a claim's id was enough to strip a partner's
+credit without signing in. Each now checks role and organisation through `assert_caller()`, matching
+its server action. Anonymous EXECUTE is revoked from every SECURITY DEFINER function except those the
+public pages use (`/apply`, `/f`, `/fr`, `/il`, `/pr`, `/verify`), the three RLS helpers and
+`handle_new_user`. **Supabase grants `anon` EXECUTE on every new function**, so a new one needs its own
+`REVOKE ... FROM PUBLIC, anon`. Also pins `search_path` on ten functions.
+
+### 20261223060358_deal_book_ma.sql
+Records `deal_book_ma`, which had been created directly in the live database and was in no migration.
+Changes nothing there. No code reads it yet.
