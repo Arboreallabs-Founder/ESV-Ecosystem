@@ -1303,3 +1303,12 @@ tolerates the counts and pins not being there yet.
 ### 20261223092125_pipeline_hidden.sql
 `pipeline_hidden`: pipelines each person has taken off their own list. Not an access rule. The app
 tolerates it not being there yet.
+
+### 20261223120000_website_cms.sql
+Drafts and publishing history for the public website (docs/WEBSITE.md). `website_drafts` holds one item
+as it will be and as it was when editing started; `website_publishes` holds what each publish replaced,
+so it can be undone, and only `undone_at` can be updated. `organizations.has_website` is true for ESV
+only: this app holds other organisations and there is one website. `can_edit_website()` (HR: not press)
+and `can_publish_website()` (founder, admin) are the rules. Payloads are `JSON`, not `JSONB`, which
+would reorder keys and shuffle the site's files. Private bucket `website-media` for draft photos. The
+app hides the page until this has run.

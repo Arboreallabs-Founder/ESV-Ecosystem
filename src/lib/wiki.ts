@@ -378,6 +378,18 @@ export const WIKI: Record<string, WikiSection> = {
     ],
   },
 
+  website: {
+    title: 'Website',
+    summary: 'Edit the events, careers and press on the public website. Nothing changes for visitors until a founder or admin publishes it.',
+    items: [
+      { heading: 'Drafts', body: 'Add or edit an item and save it. It stays here as a draft, seen only by founders, admins and HR. The preview beside the form is the real website page with your draft in it.' },
+      { heading: 'Publishing', body: 'Founders and admins press Publish on one item, or "Publish all" for everything that is ready. The website then takes a minute or two to update, and this page says when it is live.' },
+      { heading: 'Who can do what', body: 'HR prepares events, open roles and team stories. Press, and publishing anything, is for founders and admins.' },
+      { heading: 'Events', body: 'An upcoming event leaves the website by itself once it is over. Then use "Move to past events" to start its write-up. On our own Events page, "Add to website" starts a draft from an event with its title, date, place and poster (past events only). The event notes are never copied.' },
+      { heading: 'Undoing', body: 'History lists every publish. Undo puts back exactly what it replaced, unless the same item has changed again since.' },
+      { heading: '"Changed on the website"', body: 'A developer or a colleague changed that item after your draft was started. Keep the draft to replace their version, or discard it to keep theirs.' },
+    ],
+  },
   generalLeads: {
     audience: 'all',
     title: 'General leads',

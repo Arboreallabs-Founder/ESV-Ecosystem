@@ -15,6 +15,7 @@ quick orientation, read:
   modes, letterhead and verification model (approved, not yet built)
 - **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)** — local env setup
 - **[docs/MCP.md](docs/MCP.md)** — the Claude connector (`/api/mcp`): auth flow, tools, how to add one
+- **[docs/WEBSITE.md](docs/WEBSITE.md)** — editing the public website from here: how publishing works, setup
 - **[docs/](docs/)** — everything else (brand guidelines, original PRD)
 
 ## Current Status (June 2026)

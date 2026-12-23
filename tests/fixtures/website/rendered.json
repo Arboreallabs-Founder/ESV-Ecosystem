@@ -1,0 +1,1076 @@
+{
+ "upcoming": [
+  {
+   "item": {
+    "id": "startup-mixer-5",
+    "kind": "card",
+    "title": "The Startup Mixer, Edition 5",
+    "when": "Wednesday 2 December 2026, 4 to 6 pm",
+    "ends": "2026-12-02T18:00:00+05:30",
+    "mode": "offline",
+    "recurring": true,
+    "text": "Two hours of real conversation for founders, investors and advisors, with no long speeches and no crowded pitching. Hosted by Global St. Angelo’s Venture Funding and co-hosted by Earlyseed Ventures and Vis Legis Law Practice.",
+    "facts": [
+     [
+      "Where",
+      "Santé Spa Cuisine, Unit No. 6, INS Tower, G Block, Bandra Kurla Complex, Mumbai"
+     ],
+     [
+      "Fee",
+      "₹1,500 per person, including food"
+     ],
+     [
+      "Who it is for",
+      "Founders, angel investors, venture funds, family offices, and legal and financial advisors"
+     ],
+     [
+      "Places",
+      "Limited. The organisers confirm each registration"
+     ]
+    ],
+    "register": {
+     "url": "https://luma.com/81i7f8x3",
+     "for": "The Startup Mixer on Luma"
+    },
+    "about": {
+     "label": "About the Mixer",
+     "href": "event-startup-mixer.html"
+    },
+    "speakers": [
+     {
+      "team": "monica-gupta",
+      "name": "CA Monica Gupta",
+      "role": "Chartered accountant and angel investor"
+     },
+     {
+      "team": "nimit-shah",
+      "name": "CA Nimit Shah",
+      "role": "Chartered accountant, business and investment advisor"
+     }
+    ]
+   },
+   "html": "          <li class=\"ev-soon\" data-mode=\"offline\" data-ends=\"2026-12-02T18:00:00+05:30\" data-reveal>\n            <div class=\"ev-soon__body\">\n              <p class=\"ev-soon__tags\"><span class=\"ev-mode ev-mode--soon\">Coming soon</span> <span class=\"ev-mode ev-mode--offline\">Offline</span> <span class=\"ev-mode ev-mode--recurring\">Recurring</span></p>\n              <h3 class=\"ev-soon__title\">The Startup Mixer, Edition 5</h3>\n              <p class=\"ev-soon__when\">Wednesday 2 December 2026, 4 to 6 pm</p>\n              <p class=\"ev-soon__text\">Two hours of real conversation for founders, investors and advisors, with no long speeches and no crowded pitching. Hosted by Global St. Angelo’s Venture Funding and co-hosted by Earlyseed Ventures and Vis Legis Law Practice.</p>\n              <dl class=\"ev-soon__facts\">\n                <div><dt>Where</dt><dd>Santé Spa Cuisine, Unit No. 6, INS Tower, G Block, Bandra Kurla Complex, Mumbai</dd></div>\n                <div><dt>Fee</dt><dd>₹1,500 per person, including food</dd></div>\n                <div><dt>Who it is for</dt><dd>Founders, angel investors, venture funds, family offices, and legal and financial advisors</dd></div>\n                <div><dt>Places</dt><dd>Limited. The organisers confirm each registration</dd></div>\n              </dl>\n              <div class=\"ev-soon__ctas\">\n                <a class=\"btn lf-btn\" href=\"https://luma.com/81i7f8x3\" target=\"_blank\" rel=\"noopener\">Register<span class=\"visually-hidden\"> for The Startup Mixer on Luma (opens in a new tab)</span></a>\n                <a class=\"btn btn--ghost\" href=\"event-startup-mixer.html\">About the Mixer</a>\n              </div>\n            </div>\n            <div class=\"ev-soon__speakers\">\n              <p class=\"ev-soon__label\">Featured speakers</p>\n              <a href=\"team-monica-gupta.html\"><img src=\"assets/team/monica-gupta.webp\" alt=\"\" width=\"600\" height=\"600\" loading=\"lazy\" decoding=\"async\" /><span>CA Monica Gupta<small>Chartered accountant and angel investor</small></span></a>\n              <a href=\"team-nimit-shah.html\"><img src=\"assets/team/nimit-shah.webp\" alt=\"\" width=\"600\" height=\"600\" loading=\"lazy\" decoding=\"async\" /><span>CA Nimit Shah<small>Chartered accountant, business and investment advisor</small></span></a>\n            </div>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "investor-session",
+    "kind": "tba",
+    "type": "Investor session",
+    "title": "To be announced",
+    "meta": "Joining link shared on registration",
+    "mode": "online"
+   },
+   "html": "          <li class=\"ev-row\" data-mode=\"online\" data-reveal style=\"--i:1\">\n            <div class=\"ev-row__date\" aria-label=\"Date to be announced\"><span class=\"ev-row__day\">TBA</span><span class=\"ev-row__month\">Date</span></div>\n            <div class=\"ev-row__body\">\n              <p class=\"ev-row__type\">Investor session <span class=\"ev-mode ev-mode--online\">Online</span></p>\n              <h3 class=\"ev-row__title\">To be announced</h3>\n              <p class=\"ev-row__meta\">Joining link shared on registration</p>\n            </div>\n            <a class=\"btn btn--sm ev-row__cta is-disabled\" aria-disabled=\"true\">Register</a>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "campus-programme",
+    "kind": "tba",
+    "type": "Campus programme",
+    "title": "To be announced",
+    "meta": "Location to be announced",
+    "mode": "offline"
+   },
+   "html": "          <li class=\"ev-row\" data-mode=\"offline\" data-reveal style=\"--i:2\">\n            <div class=\"ev-row__date\" aria-label=\"Date to be announced\"><span class=\"ev-row__day\">TBA</span><span class=\"ev-row__month\">Date</span></div>\n            <div class=\"ev-row__body\">\n              <p class=\"ev-row__type\">Campus programme <span class=\"ev-mode ev-mode--offline\">Offline</span></p>\n              <h3 class=\"ev-row__title\">To be announced</h3>\n              <p class=\"ev-row__meta\">Location to be announced</p>\n            </div>\n            <a class=\"btn btn--sm ev-row__cta is-disabled\" aria-disabled=\"true\">Register</a>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "odd",
+    "kind": "card",
+    "title": "Tom & \"Jerry's\" <night>",
+    "when": "Friday 1 January 2027",
+    "ends": "2027-01-01T23:59:00+05:30",
+    "mode": "online",
+    "text": "a & b",
+    "register": {
+     "url": "https://x.com/?a=1&b=2"
+    }
+   },
+   "html": "          <li class=\"ev-soon\" data-mode=\"online\" data-ends=\"2027-01-01T23:59:00+05:30\" data-reveal style=\"--i:3\">\n            <div class=\"ev-soon__body\">\n              <p class=\"ev-soon__tags\"><span class=\"ev-mode ev-mode--soon\">Coming soon</span> <span class=\"ev-mode ev-mode--online\">Online</span></p>\n              <h3 class=\"ev-soon__title\">Tom &amp; &quot;Jerry&#x27;s&quot; &lt;night&gt;</h3>\n              <p class=\"ev-soon__when\">Friday 1 January 2027</p>\n              <p class=\"ev-soon__text\">a &amp; b</p>\n              <div class=\"ev-soon__ctas\">\n                <a class=\"btn lf-btn\" href=\"https://x.com/?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener\">Register<span class=\"visually-hidden\"> for Tom &amp; &quot;Jerry&#x27;s&quot; &lt;night&gt; (opens in a new tab)</span></a>\n              </div>\n            </div>\n          </li>"
+  }
+ ],
+ "pastCards": [
+  {
+   "item": {
+    "id": "bni-global-convention",
+    "title": "BNI Global Convention",
+    "when": "28 to 30 October 2026",
+    "place": "Monaco",
+    "mode": "offline",
+    "role": "Exhibitor",
+    "text": "A stand to connect Indian companies in deep tech, defence, clean energy, fintech and pharma with global companies, family offices and advisors.",
+    "photo": "bni-global-convention",
+    "fit": "contain",
+    "alt": "Announcement: Your Gateway to India’s Emerging Opportunities, BNI 2026 Global Convention, Monaco",
+    "size": [
+     800,
+     800
+    ],
+    "post": {
+     "title": "Taking Indian companies to Monaco",
+     "lede": "For the BNI Global Convention in Monaco we had one purpose: to connect some of India’s most promising companies with the world, and the world with India.",
+     "blocks": [
+      {
+       "h": "Why India, why now",
+       "p": [
+        "India is far more than a market. It makes things, it invents things, and it is one of the strongest growth stories of this decade."
+       ]
+      },
+      {
+       "h": "Who we wanted to meet",
+       "list": [
+        "Global companies, family offices and advisors looking at India for investments, joint ventures or vendor partnerships.",
+        "Strategic partners who can help our companies in deep tech, defence, clean energy, fintech and pharma go global."
+       ]
+      },
+      {
+       "h": "Our stand",
+       "p": [
+        "We exhibited on 28 and 29 October, and were in Monaco from 27 October to meet people before the expo opened."
+       ]
+      }
+     ],
+     "close": "Looking at India, or want to take an Indian company further?",
+     "cta": [
+      "Invest with us",
+      "invest.html"
+     ],
+     "photos": []
+    }
+   },
+   "html": "          <li class=\"ev-item\" id=\"bni-global-convention\" data-mode=\"offline\" data-reveal style=\"--i:0\">\n            <img class=\"ev-item__photo ev-item__photo--whole\" src=\"assets/events/bni-global-convention.webp\" alt=\"\" width=\"800\" height=\"800\" loading=\"lazy\" decoding=\"async\" />\n            <p class=\"ev-item__when\">28 to 30 October 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n            <h3 class=\"ev-item__title\"><a href=\"event-bni-global-convention.html\">BNI Global Convention</a></h3>\n            <p class=\"ev-item__place\">Exhibitor · Monaco</p>\n            <p class=\"ev-item__text\">A stand to connect Indian companies in deep tech, defence, clean energy, fintech and pharma with global companies, family offices and advisors.</p>\n            <span class=\"person__more ev-item__more\" aria-hidden=\"true\">Read the story <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg></span>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "startup-mixer",
+    "title": "The Startup Mixer",
+    "when": "Since August 2026",
+    "place": "BKC and Goregaon, Mumbai",
+    "mode": "offline",
+    "role": "Co-host",
+    "recurring": true,
+    "text": "A curated evening for founders, investors and advisors, with a first edition that sold out. Run with Global St. Angelo’s Venture Funding and Vis Legis Law Practice.",
+    "photo": "startup-mixer",
+    "alt": "The Startup Mixer poster: capital, connections and strategic growth",
+    "size": [
+     1023,
+     682
+    ],
+    "post": {
+     "title": "The Startup Mixer: capital, connections and growth",
+     "lede": "An evening in Mumbai where founders sit across the table from investors who can back them, advisors who have seen what works, and others building companies of their own.",
+     "blocks": [
+      {
+       "h": "Conversation instead of speeches",
+       "p": [
+        "Most start-up events put a few people on a stage and everyone else in rows. The Mixer does the opposite. There are no long speeches and no crowded pitching, only two hours of conversation in a small room.",
+        "A structured format moves people past the usual round of names and business cards, so a founder can talk properly with an investor, a lawyer or another founder. The guest list is curated and the organisers confirm each place, which keeps the room small and relevant."
+       ]
+      },
+      {
+       "h": "Who it is for",
+       "list": [
+        "Founders preparing to raise, or growing after a raise.",
+        "Angel investors, venture funds and family offices.",
+        "Legal, financial and transaction advisors.",
+        "Incubators, accelerators and corporate innovation teams.",
+        "Business owners looking at start-ups as partners."
+       ]
+      },
+      {
+       "h": "What people talk about",
+       "list": [
+        "Raising capital, and what investors expect before they commit.",
+        "Investment readiness: numbers, documents and governance.",
+        "Expansion, partnerships and market access.",
+        "Compliance, due diligence and transactions.",
+        "The next phase of growth, with people who have been through it."
+       ]
+      },
+      {
+       "h": "Edition 1: a sold-out start",
+       "p": [
+        "The first Mixer was on 5 August 2026 at Santé Spa Cuisine in BKC, from 4 to 6 pm. We co-hosted it with Global St. Angelo’s Venture Funding and Vis Legis Law Practice. It sold out, with founders, investors and advisors in the room."
+       ]
+      },
+      {
+       "h": "Edition 2: on to Goregaon",
+       "p": [
+        "The second edition was announced for 2 September 2026 at Santé Spa Cuisine, NESCO Centre, Goregaon, with a refreshed format and the same curated guest list.",
+        "It was set to bring together Agnelo Rajesh Athaide, Chairman of the Global St. Angelo’s Group of Companies, with two of our co-founders, [CA Manan Patel](team-manan-patel.html) and [Adv. Rahul Hingmire](team-rahul-hingmire.html), for views from entrepreneurship, investment, business strategy and law. [Several outlets carried the announcement](press.html)."
+       ]
+      },
+      {
+       "h": "Advice for founders from our co-founders",
+       "p": [
+        "Ahead of Edition 2, both shared what they most want founders to get right.",
+        "Rahul Hingmire, on the legal side: “Legal readiness should begin from Day 1.” Sound documents with employees, customers, investors, vendors and banks, along with proper due diligence, protect what a company is worth. They also make raising money, scaling and later transactions smoother.",
+        "Manan Patel, on money: make cash flow and runway a standing item, and open every board meeting with them. Founders watch growth closely and often leave cash until it is the only problem left. Runway is the clearest measure of the time a team has to build, change course or raise."
+       ]
+      },
+      {
+       "h": "Next: Edition 5",
+       "p": [
+        "The Mixer is becoming a regular meeting place for founders and business leaders in Mumbai. Edition 5 is set for 2 December 2026, back at Santé Spa Cuisine in BKC. Registration and later dates are under [upcoming events](events.html#upcoming)."
+       ]
+      }
+     ],
+     "close": "Great ideas, good advice and the right capital belong in one room.",
+     "cta": [
+      "See upcoming events",
+      "events.html#upcoming"
+     ],
+     "photos": []
+    }
+   },
+   "html": "          <li class=\"ev-item\" id=\"startup-mixer\" data-mode=\"offline\" data-reveal style=\"--i:1\">\n            <img class=\"ev-item__photo\" src=\"assets/events/startup-mixer.webp\" alt=\"\" width=\"1023\" height=\"682\" loading=\"lazy\" decoding=\"async\" />\n            <p class=\"ev-item__when\">Since August 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span> <span class=\"ev-mode ev-mode--recurring\">Recurring</span></span></p>\n            <h3 class=\"ev-item__title\"><a href=\"event-startup-mixer.html\">The Startup Mixer</a></h3>\n            <p class=\"ev-item__place\">Co-host · BKC and Goregaon, Mumbai</p>\n            <p class=\"ev-item__text\">A curated evening for founders, investors and advisors, with a first edition that sold out. Run with Global St. Angelo’s Venture Funding and Vis Legis Law Practice.</p>\n            <span class=\"person__more ev-item__more\" aria-hidden=\"true\">Read the story <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg></span>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "international-investors-summit",
+    "title": "International Investors Summit",
+    "when": "Early 2026",
+    "place": "Dubai",
+    "mode": "offline",
+    "role": "Collaborator",
+    "text": "The launch of the summit, led by Dr. Anil Sureen in collaboration with us. Monica Gupta moderated the panel, and four companies pitched, including Flying Wedge.",
+    "photo": "international-investors-summit",
+    "alt": "Guests applauding a presentation on stage under the summit and Earlyseed Ventures logos",
+    "size": [
+     800,
+     533
+    ],
+    "post": {
+     "title": "Launching the International Investors Summit in Dubai",
+     "lede": "In Dubai we marked the launch of the International Investors Summit, an initiative led by Dr. Anil Sureen in collaboration with Earlyseed Ventures.",
+     "blocks": [
+      {
+       "h": "The panel",
+       "p": [
+        "Monica Gupta moderated a five-person panel on how different ecosystems shape the way founders raise money, and what that means for a company’s growth in the long run. It was candid, and drawn from experience."
+       ]
+      },
+      {
+       "h": "The keynote",
+       "p": [
+        "The keynote looked at strategy: how to build a business that scales across several markets."
+       ]
+      },
+      {
+       "h": "The pitches",
+       "p": [
+        "Four companies pitched to investors and business collaborators from around the world:"
+       ],
+       "list": [
+        "[Flying Wedge](portfolio-flying-wedge.html), in defence",
+        "Flip, in fintech",
+        "SICI, in premium footwear for children",
+        "Anahad, in pharma-tech"
+       ]
+      },
+      {
+       "h": "What comes next",
+       "p": [
+        "This is the start of the collaboration. Its aim is to help capital, conversations and partnerships cross borders."
+       ]
+      }
+     ],
+     "close": "Raising across borders, or investing across them?",
+     "cta": [
+      "Invest with us",
+      "invest.html"
+     ],
+     "photos": [
+      {
+       "photo": "iis-panel",
+       "alt": "The panel on stage, with their portraits on the screen behind",
+       "size": [
+        1179,
+        850
+       ]
+      },
+      {
+       "photo": "iis-lamp",
+       "alt": "The lamp-lighting on stage",
+       "size": [
+        800,
+        533
+       ]
+      },
+      {
+       "photo": "iis-agreement",
+       "alt": "Two people holding a document together on stage",
+       "size": [
+        1179,
+        817
+       ]
+      },
+      {
+       "photo": "iis-dinner",
+       "alt": "Guests gathered around a dinner table",
+       "size": [
+        800,
+        600
+       ]
+      }
+     ]
+    }
+   },
+   "html": "          <li class=\"ev-item\" id=\"international-investors-summit\" data-mode=\"offline\" data-reveal style=\"--i:2\">\n            <img class=\"ev-item__photo\" src=\"assets/events/international-investors-summit.webp\" alt=\"\" width=\"800\" height=\"533\" loading=\"lazy\" decoding=\"async\" />\n            <p class=\"ev-item__when\">Early 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n            <h3 class=\"ev-item__title\"><a href=\"event-international-investors-summit.html\">International Investors Summit</a></h3>\n            <p class=\"ev-item__place\">Collaborator · Dubai</p>\n            <p class=\"ev-item__text\">The launch of the summit, led by Dr. Anil Sureen in collaboration with us. Monica Gupta moderated the panel, and four companies pitched, including Flying Wedge.</p>\n            <span class=\"person__more ev-item__more\" aria-hidden=\"true\">Read the story <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg></span>\n          </li>"
+  },
+  {
+   "item": {
+    "id": "fwd-supreme",
+    "title": "FWD Supreme launch, Flying Wedge",
+    "when": "13 October 2026",
+    "place": "New Delhi",
+    "mode": "offline",
+    "role": "Portfolio launch",
+    "text": "Our portfolio company Flying Wedge Defence & Aerospace unveiled the full-scale static prototype of FWD Supreme, its AI-piloted fighter aircraft.",
+    "photo": "fwd-supreme",
+    "alt": "Guests standing in a row in front of the FWD Supreme prototype",
+    "size": [
+     800,
+     533
+    ],
+    "post": {
+     "title": "An AI-piloted fighter aircraft takes the stage",
+     "lede": "On 13 October 2026 our portfolio company Flying Wedge Defence & Aerospace unveiled FWD Supreme in New Delhi: the full-scale static prototype of an AI-piloted, fighter-class aircraft.",
+     "blocks": [
+      {
+       "h": "Four years in the making",
+       "p": [
+        "Suhas Tejaskanda founded [Flying Wedge](portfolio-flying-wedge.html) in 2022. Four years later, an aircraft designed and engineered in India stood in front of the room."
+       ]
+      },
+      {
+       "h": "Built to decide for itself",
+       "p": [
+        "FWD Supreme is not a remote-controlled drone. It is designed to fly and make decisions using AI, and to fight in a coordinated swarm, under what the company calls its Mobbing Doctrine."
+       ]
+      },
+      {
+       "h": "What we take from it",
+       "p": [
+        "Deep tech and defence companies are rarely built in a single round. They need conviction, patience and the right people around them. That is why we back founders who set out to build something nobody has built before."
+       ]
+      }
+     ],
+     "close": "Building something bold in deep tech?",
+     "cta": [
+      "Pitch to us",
+      "https://ecosystem.earlyseedventures.com/apply"
+     ],
+     "photos": [
+      {
+       "photo": "fwd-supreme-kaalabhairav",
+       "alt": "Two guests beside a model of the FWD Kaalabhairav",
+       "size": [
+        900,
+        1200
+       ]
+      },
+      {
+       "photo": "fwd-supreme-aircraft",
+       "alt": "A guest standing under the nose of the FWD Supreme prototype",
+       "size": [
+        900,
+        1200
+       ]
+      }
+     ]
+    }
+   },
+   "html": "          <li class=\"ev-item\" id=\"fwd-supreme\" data-mode=\"offline\" data-reveal style=\"--i:0\">\n            <img class=\"ev-item__photo\" src=\"assets/events/fwd-supreme.webp\" alt=\"\" width=\"800\" height=\"533\" loading=\"lazy\" decoding=\"async\" />\n            <p class=\"ev-item__when\">13 October 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n            <h3 class=\"ev-item__title\"><a href=\"event-fwd-supreme.html\">FWD Supreme launch, Flying Wedge</a></h3>\n            <p class=\"ev-item__place\">Portfolio launch · New Delhi</p>\n            <p class=\"ev-item__text\">Our portfolio company Flying Wedge Defence &amp; Aerospace unveiled the full-scale static prototype of FWD Supreme, its AI-piloted fighter aircraft.</p>\n            <span class=\"person__more ev-item__more\" aria-hidden=\"true\">Read the story <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 3.5v9M3.5 8h9\"/></svg></span>\n          </li>"
+  }
+ ],
+ "pastPages": [
+  {
+   "item": {
+    "id": "bni-global-convention",
+    "title": "BNI Global Convention",
+    "when": "28 to 30 October 2026",
+    "place": "Monaco",
+    "mode": "offline",
+    "role": "Exhibitor",
+    "text": "A stand to connect Indian companies in deep tech, defence, clean energy, fintech and pharma with global companies, family offices and advisors.",
+    "photo": "bni-global-convention",
+    "fit": "contain",
+    "alt": "Announcement: Your Gateway to India’s Emerging Opportunities, BNI 2026 Global Convention, Monaco",
+    "size": [
+     800,
+     800
+    ],
+    "post": {
+     "title": "Taking Indian companies to Monaco",
+     "lede": "For the BNI Global Convention in Monaco we had one purpose: to connect some of India’s most promising companies with the world, and the world with India.",
+     "blocks": [
+      {
+       "h": "Why India, why now",
+       "p": [
+        "India is far more than a market. It makes things, it invents things, and it is one of the strongest growth stories of this decade."
+       ]
+      },
+      {
+       "h": "Who we wanted to meet",
+       "list": [
+        "Global companies, family offices and advisors looking at India for investments, joint ventures or vendor partnerships.",
+        "Strategic partners who can help our companies in deep tech, defence, clean energy, fintech and pharma go global."
+       ]
+      },
+      {
+       "h": "Our stand",
+       "p": [
+        "We exhibited on 28 and 29 October, and were in Monaco from 27 October to meet people before the expo opened."
+       ]
+      }
+     ],
+     "close": "Looking at India, or want to take an Indian company further?",
+     "cta": [
+      "Invest with us",
+      "invest.html"
+     ],
+     "photos": []
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"events.html#past\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>All events</a>\n        <p class=\"ep-when\" data-reveal>28 to 30 October 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">Taking Indian companies to Monaco</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">For the BNI Global Convention in Monaco we had one purpose: to connect some of India’s most promising companies with the world, and the world with India.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero ep-hero--square container\" data-reveal><img src=\"assets/events/bni-global-convention.webp\" alt=\"Announcement: Your Gateway to India’s Emerging Opportunities, BNI 2026 Global Convention, Monaco\" width=\"800\" height=\"800\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>Event</dt><dd>BNI Global Convention</dd></div>\n          <div><dt>Where</dt><dd>Monaco</dd></div>\n          <div><dt>Our part</dt><dd>Exhibitor</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">Why India, why now</h2><p>India is far more than a market. It makes things, it invents things, and it is one of the strongest growth stories of this decade.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Who we wanted to meet</h2><ul role=\"list\"><li>Global companies, family offices and advisors looking at India for investments, joint ventures or vendor partnerships.</li><li>Strategic partners who can help our companies in deep tech, defence, clean energy, fintech and pharma go global.</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">Our stand</h2><p>We exhibited on 28 and 29 October, and were in Monaco from 27 October to meet people before the expo opened.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">Looking at India, or want to take an Indian company further?</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"invest.html\">Invest with us</a>\n            <a class=\"btn btn--ghost\" href=\"events.html#past\">All events</a>\n          </div>\n          <a class=\"ep-next\" href=\"event-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  },
+  {
+   "item": {
+    "id": "startup-mixer",
+    "title": "The Startup Mixer",
+    "when": "Since August 2026",
+    "place": "BKC and Goregaon, Mumbai",
+    "mode": "offline",
+    "role": "Co-host",
+    "recurring": true,
+    "text": "A curated evening for founders, investors and advisors, with a first edition that sold out. Run with Global St. Angelo’s Venture Funding and Vis Legis Law Practice.",
+    "photo": "startup-mixer",
+    "alt": "The Startup Mixer poster: capital, connections and strategic growth",
+    "size": [
+     1023,
+     682
+    ],
+    "post": {
+     "title": "The Startup Mixer: capital, connections and growth",
+     "lede": "An evening in Mumbai where founders sit across the table from investors who can back them, advisors who have seen what works, and others building companies of their own.",
+     "blocks": [
+      {
+       "h": "Conversation instead of speeches",
+       "p": [
+        "Most start-up events put a few people on a stage and everyone else in rows. The Mixer does the opposite. There are no long speeches and no crowded pitching, only two hours of conversation in a small room.",
+        "A structured format moves people past the usual round of names and business cards, so a founder can talk properly with an investor, a lawyer or another founder. The guest list is curated and the organisers confirm each place, which keeps the room small and relevant."
+       ]
+      },
+      {
+       "h": "Who it is for",
+       "list": [
+        "Founders preparing to raise, or growing after a raise.",
+        "Angel investors, venture funds and family offices.",
+        "Legal, financial and transaction advisors.",
+        "Incubators, accelerators and corporate innovation teams.",
+        "Business owners looking at start-ups as partners."
+       ]
+      },
+      {
+       "h": "What people talk about",
+       "list": [
+        "Raising capital, and what investors expect before they commit.",
+        "Investment readiness: numbers, documents and governance.",
+        "Expansion, partnerships and market access.",
+        "Compliance, due diligence and transactions.",
+        "The next phase of growth, with people who have been through it."
+       ]
+      },
+      {
+       "h": "Edition 1: a sold-out start",
+       "p": [
+        "The first Mixer was on 5 August 2026 at Santé Spa Cuisine in BKC, from 4 to 6 pm. We co-hosted it with Global St. Angelo’s Venture Funding and Vis Legis Law Practice. It sold out, with founders, investors and advisors in the room."
+       ]
+      },
+      {
+       "h": "Edition 2: on to Goregaon",
+       "p": [
+        "The second edition was announced for 2 September 2026 at Santé Spa Cuisine, NESCO Centre, Goregaon, with a refreshed format and the same curated guest list.",
+        "It was set to bring together Agnelo Rajesh Athaide, Chairman of the Global St. Angelo’s Group of Companies, with two of our co-founders, [CA Manan Patel](team-manan-patel.html) and [Adv. Rahul Hingmire](team-rahul-hingmire.html), for views from entrepreneurship, investment, business strategy and law. [Several outlets carried the announcement](press.html)."
+       ]
+      },
+      {
+       "h": "Advice for founders from our co-founders",
+       "p": [
+        "Ahead of Edition 2, both shared what they most want founders to get right.",
+        "Rahul Hingmire, on the legal side: “Legal readiness should begin from Day 1.” Sound documents with employees, customers, investors, vendors and banks, along with proper due diligence, protect what a company is worth. They also make raising money, scaling and later transactions smoother.",
+        "Manan Patel, on money: make cash flow and runway a standing item, and open every board meeting with them. Founders watch growth closely and often leave cash until it is the only problem left. Runway is the clearest measure of the time a team has to build, change course or raise."
+       ]
+      },
+      {
+       "h": "Next: Edition 5",
+       "p": [
+        "The Mixer is becoming a regular meeting place for founders and business leaders in Mumbai. Edition 5 is set for 2 December 2026, back at Santé Spa Cuisine in BKC. Registration and later dates are under [upcoming events](events.html#upcoming)."
+       ]
+      }
+     ],
+     "close": "Great ideas, good advice and the right capital belong in one room.",
+     "cta": [
+      "See upcoming events",
+      "events.html#upcoming"
+     ],
+     "photos": []
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"events.html#past\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>All events</a>\n        <p class=\"ep-when\" data-reveal>Since August 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span> <span class=\"ev-mode ev-mode--recurring\">Recurring</span></span></p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">The Startup Mixer: capital, connections and growth</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">An evening in Mumbai where founders sit across the table from investors who can back them, advisors who have seen what works, and others building companies of their own.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero container\" data-reveal><img src=\"assets/events/startup-mixer.webp\" alt=\"The Startup Mixer poster: capital, connections and strategic growth\" width=\"1023\" height=\"682\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>Event</dt><dd>The Startup Mixer</dd></div>\n          <div><dt>Where</dt><dd>BKC and Goregaon, Mumbai</dd></div>\n          <div><dt>Our part</dt><dd>Co-host</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">Conversation instead of speeches</h2><p>Most start-up events put a few people on a stage and everyone else in rows. The Mixer does the opposite. There are no long speeches and no crowded pitching, only two hours of conversation in a small room.</p><p>A structured format moves people past the usual round of names and business cards, so a founder can talk properly with an investor, a lawyer or another founder. The guest list is curated and the organisers confirm each place, which keeps the room small and relevant.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Who it is for</h2><ul role=\"list\"><li>Founders preparing to raise, or growing after a raise.</li><li>Angel investors, venture funds and family offices.</li><li>Legal, financial and transaction advisors.</li><li>Incubators, accelerators and corporate innovation teams.</li><li>Business owners looking at start-ups as partners.</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">What people talk about</h2><ul role=\"list\"><li>Raising capital, and what investors expect before they commit.</li><li>Investment readiness: numbers, documents and governance.</li><li>Expansion, partnerships and market access.</li><li>Compliance, due diligence and transactions.</li><li>The next phase of growth, with people who have been through it.</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">Edition 1: a sold-out start</h2><p>The first Mixer was on 5 August 2026 at Santé Spa Cuisine in BKC, from 4 to 6 pm. We co-hosted it with Global St. Angelo’s Venture Funding and Vis Legis Law Practice. It sold out, with founders, investors and advisors in the room.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Edition 2: on to Goregaon</h2><p>The second edition was announced for 2 September 2026 at Santé Spa Cuisine, NESCO Centre, Goregaon, with a refreshed format and the same curated guest list.</p><p>It was set to bring together Agnelo Rajesh Athaide, Chairman of the Global St. Angelo’s Group of Companies, with two of our co-founders, <a class=\"post__link\" href=\"team-manan-patel.html\">CA Manan Patel</a> and <a class=\"post__link\" href=\"team-rahul-hingmire.html\">Adv. Rahul Hingmire</a>, for views from entrepreneurship, investment, business strategy and law. <a class=\"post__link\" href=\"press.html\">Several outlets carried the announcement</a>.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Advice for founders from our co-founders</h2><p>Ahead of Edition 2, both shared what they most want founders to get right.</p><p>Rahul Hingmire, on the legal side: “Legal readiness should begin from Day 1.” Sound documents with employees, customers, investors, vendors and banks, along with proper due diligence, protect what a company is worth. They also make raising money, scaling and later transactions smoother.</p><p>Manan Patel, on money: make cash flow and runway a standing item, and open every board meeting with them. Founders watch growth closely and often leave cash until it is the only problem left. Runway is the clearest measure of the time a team has to build, change course or raise.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Next: Edition 5</h2><p>The Mixer is becoming a regular meeting place for founders and business leaders in Mumbai. Edition 5 is set for 2 December 2026, back at Santé Spa Cuisine in BKC. Registration and later dates are under <a class=\"post__link\" href=\"events.html#upcoming\">upcoming events</a>.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">Great ideas, good advice and the right capital belong in one room.</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"events.html#upcoming\">See upcoming events</a>\n            <a class=\"btn btn--ghost\" href=\"events.html#past\">All events</a>\n          </div>\n          <a class=\"ep-next\" href=\"event-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  },
+  {
+   "item": {
+    "id": "international-investors-summit",
+    "title": "International Investors Summit",
+    "when": "Early 2026",
+    "place": "Dubai",
+    "mode": "offline",
+    "role": "Collaborator",
+    "text": "The launch of the summit, led by Dr. Anil Sureen in collaboration with us. Monica Gupta moderated the panel, and four companies pitched, including Flying Wedge.",
+    "photo": "international-investors-summit",
+    "alt": "Guests applauding a presentation on stage under the summit and Earlyseed Ventures logos",
+    "size": [
+     800,
+     533
+    ],
+    "post": {
+     "title": "Launching the International Investors Summit in Dubai",
+     "lede": "In Dubai we marked the launch of the International Investors Summit, an initiative led by Dr. Anil Sureen in collaboration with Earlyseed Ventures.",
+     "blocks": [
+      {
+       "h": "The panel",
+       "p": [
+        "Monica Gupta moderated a five-person panel on how different ecosystems shape the way founders raise money, and what that means for a company’s growth in the long run. It was candid, and drawn from experience."
+       ]
+      },
+      {
+       "h": "The keynote",
+       "p": [
+        "The keynote looked at strategy: how to build a business that scales across several markets."
+       ]
+      },
+      {
+       "h": "The pitches",
+       "p": [
+        "Four companies pitched to investors and business collaborators from around the world:"
+       ],
+       "list": [
+        "[Flying Wedge](portfolio-flying-wedge.html), in defence",
+        "Flip, in fintech",
+        "SICI, in premium footwear for children",
+        "Anahad, in pharma-tech"
+       ]
+      },
+      {
+       "h": "What comes next",
+       "p": [
+        "This is the start of the collaboration. Its aim is to help capital, conversations and partnerships cross borders."
+       ]
+      }
+     ],
+     "close": "Raising across borders, or investing across them?",
+     "cta": [
+      "Invest with us",
+      "invest.html"
+     ],
+     "photos": [
+      {
+       "photo": "iis-panel",
+       "alt": "The panel on stage, with their portraits on the screen behind",
+       "size": [
+        1179,
+        850
+       ]
+      },
+      {
+       "photo": "iis-lamp",
+       "alt": "The lamp-lighting on stage",
+       "size": [
+        800,
+        533
+       ]
+      },
+      {
+       "photo": "iis-agreement",
+       "alt": "Two people holding a document together on stage",
+       "size": [
+        1179,
+        817
+       ]
+      },
+      {
+       "photo": "iis-dinner",
+       "alt": "Guests gathered around a dinner table",
+       "size": [
+        800,
+        600
+       ]
+      }
+     ]
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"events.html#past\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>All events</a>\n        <p class=\"ep-when\" data-reveal>Early 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">Launching the International Investors Summit in Dubai</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">In Dubai we marked the launch of the International Investors Summit, an initiative led by Dr. Anil Sureen in collaboration with Earlyseed Ventures.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero container\" data-reveal><img src=\"assets/events/international-investors-summit.webp\" alt=\"Guests applauding a presentation on stage under the summit and Earlyseed Ventures logos\" width=\"800\" height=\"533\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>Event</dt><dd>International Investors Summit</dd></div>\n          <div><dt>Where</dt><dd>Dubai</dd></div>\n          <div><dt>Our part</dt><dd>Collaborator</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">The panel</h2><p>Monica Gupta moderated a five-person panel on how different ecosystems shape the way founders raise money, and what that means for a company’s growth in the long run. It was candid, and drawn from experience.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">The keynote</h2><p>The keynote looked at strategy: how to build a business that scales across several markets.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">The pitches</h2><p>Four companies pitched to investors and business collaborators from around the world:</p><ul role=\"list\"><li><a class=\"post__link\" href=\"portfolio-flying-wedge.html\">Flying Wedge</a>, in defence</li><li>Flip, in fintech</li><li>SICI, in premium footwear for children</li><li>Anahad, in pharma-tech</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">What comes next</h2><p>This is the start of the collaboration. Its aim is to help capital, conversations and partnerships cross borders.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <ul class=\"ep-photos\" role=\"list\"><li style=\"--ratio:1.387;--i:0\" data-reveal><img src=\"assets/events/iis-panel.webp\" alt=\"The panel on stage, with their portraits on the screen behind\" width=\"1179\" height=\"850\" loading=\"lazy\" decoding=\"async\" /></li><li style=\"--ratio:1.501;--i:1\" data-reveal><img src=\"assets/events/iis-lamp.webp\" alt=\"The lamp-lighting on stage\" width=\"800\" height=\"533\" loading=\"lazy\" decoding=\"async\" /></li></ul>\n        <ul class=\"ep-photos\" role=\"list\"><li style=\"--ratio:1.443;--i:0\" data-reveal><img src=\"assets/events/iis-agreement.webp\" alt=\"Two people holding a document together on stage\" width=\"1179\" height=\"817\" loading=\"lazy\" decoding=\"async\" /></li><li style=\"--ratio:1.333;--i:1\" data-reveal><img src=\"assets/events/iis-dinner.webp\" alt=\"Guests gathered around a dinner table\" width=\"800\" height=\"600\" loading=\"lazy\" decoding=\"async\" /></li></ul>\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">Raising across borders, or investing across them?</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"invest.html\">Invest with us</a>\n            <a class=\"btn btn--ghost\" href=\"events.html#past\">All events</a>\n          </div>\n          <a class=\"ep-next\" href=\"event-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  },
+  {
+   "item": {
+    "id": "fwd-supreme",
+    "title": "FWD Supreme launch, Flying Wedge",
+    "when": "13 October 2026",
+    "place": "New Delhi",
+    "mode": "offline",
+    "role": "Portfolio launch",
+    "text": "Our portfolio company Flying Wedge Defence & Aerospace unveiled the full-scale static prototype of FWD Supreme, its AI-piloted fighter aircraft.",
+    "photo": "fwd-supreme",
+    "alt": "Guests standing in a row in front of the FWD Supreme prototype",
+    "size": [
+     800,
+     533
+    ],
+    "post": {
+     "title": "An AI-piloted fighter aircraft takes the stage",
+     "lede": "On 13 October 2026 our portfolio company Flying Wedge Defence & Aerospace unveiled FWD Supreme in New Delhi: the full-scale static prototype of an AI-piloted, fighter-class aircraft.",
+     "blocks": [
+      {
+       "h": "Four years in the making",
+       "p": [
+        "Suhas Tejaskanda founded [Flying Wedge](portfolio-flying-wedge.html) in 2022. Four years later, an aircraft designed and engineered in India stood in front of the room."
+       ]
+      },
+      {
+       "h": "Built to decide for itself",
+       "p": [
+        "FWD Supreme is not a remote-controlled drone. It is designed to fly and make decisions using AI, and to fight in a coordinated swarm, under what the company calls its Mobbing Doctrine."
+       ]
+      },
+      {
+       "h": "What we take from it",
+       "p": [
+        "Deep tech and defence companies are rarely built in a single round. They need conviction, patience and the right people around them. That is why we back founders who set out to build something nobody has built before."
+       ]
+      }
+     ],
+     "close": "Building something bold in deep tech?",
+     "cta": [
+      "Pitch to us",
+      "https://ecosystem.earlyseedventures.com/apply"
+     ],
+     "photos": [
+      {
+       "photo": "fwd-supreme-kaalabhairav",
+       "alt": "Two guests beside a model of the FWD Kaalabhairav",
+       "size": [
+        900,
+        1200
+       ]
+      },
+      {
+       "photo": "fwd-supreme-aircraft",
+       "alt": "A guest standing under the nose of the FWD Supreme prototype",
+       "size": [
+        900,
+        1200
+       ]
+      }
+     ]
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"events.html#past\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>All events</a>\n        <p class=\"ep-when\" data-reveal>13 October 2026 <span class=\"ev-item__tags\"><span class=\"ev-mode ev-mode--offline\">Offline</span></span></p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">An AI-piloted fighter aircraft takes the stage</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">On 13 October 2026 our portfolio company Flying Wedge Defence &amp; Aerospace unveiled FWD Supreme in New Delhi: the full-scale static prototype of an AI-piloted, fighter-class aircraft.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero container\" data-reveal><img src=\"assets/events/fwd-supreme.webp\" alt=\"Guests standing in a row in front of the FWD Supreme prototype\" width=\"800\" height=\"533\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>Event</dt><dd>FWD Supreme launch, Flying Wedge</dd></div>\n          <div><dt>Where</dt><dd>New Delhi</dd></div>\n          <div><dt>Our part</dt><dd>Portfolio launch</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">Four years in the making</h2><p>Suhas Tejaskanda founded <a class=\"post__link\" href=\"portfolio-flying-wedge.html\">Flying Wedge</a> in 2022. Four years later, an aircraft designed and engineered in India stood in front of the room.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Built to decide for itself</h2><p>FWD Supreme is not a remote-controlled drone. It is designed to fly and make decisions using AI, and to fight in a coordinated swarm, under what the company calls its Mobbing Doctrine.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">What we take from it</h2><p>Deep tech and defence companies are rarely built in a single round. They need conviction, patience and the right people around them. That is why we back founders who set out to build something nobody has built before.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <ul class=\"ep-photos ep-photos--narrow\" role=\"list\"><li style=\"--ratio:0.750;--i:0\" data-reveal><img src=\"assets/events/fwd-supreme-kaalabhairav.webp\" alt=\"Two guests beside a model of the FWD Kaalabhairav\" width=\"900\" height=\"1200\" loading=\"lazy\" decoding=\"async\" /></li><li style=\"--ratio:0.750;--i:1\" data-reveal><img src=\"assets/events/fwd-supreme-aircraft.webp\" alt=\"A guest standing under the nose of the FWD Supreme prototype\" width=\"900\" height=\"1200\" loading=\"lazy\" decoding=\"async\" /></li></ul>\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">Building something bold in deep tech?</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"https://ecosystem.earlyseedventures.com/apply\">Pitch to us</a>\n            <a class=\"btn btn--ghost\" href=\"events.html#past\">All events</a>\n          </div>\n          <a class=\"ep-next\" href=\"event-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  }
+ ],
+ "storyPages": [
+  {
+   "item": {
+    "id": "model-united-nations",
+    "when": "2025",
+    "photo": "mun-debate",
+    "alt": "Two team members debating in front of the screen",
+    "size": [
+     800,
+     449
+    ],
+    "facts": [
+     [
+      "What",
+      "An in-house Model United Nations"
+     ],
+     [
+      "Who",
+      "The whole team"
+     ]
+    ],
+    "post": {
+     "title": "Nine countries, one team",
+     "lede": "In 2025 we tried something unusual at Earlyseed Ventures: our own Model United Nations, with the whole team taking part.",
+     "blocks": [
+      {
+       "h": "Ambassadors for a day",
+       "p": [
+        "For one day the team put their own passports aside and spoke for nine countries. It took sleepless nights of research, and then hours of debate."
+       ]
+      },
+      {
+       "h": "What we debated",
+       "list": [
+        "Start-up landscapes around the world.",
+        "Tax policy, and how easy it is to do business.",
+        "Governance and political stability.",
+        "Trade policy and global engagement.",
+        "How countries adapt to new business models."
+       ]
+      },
+      {
+       "h": "What we took from it",
+       "p": [
+        "Everyone had to understand a country well enough to argue for it, and that meant thinking in a different way. It was also proof of something simple: when everybody takes part fully, the team is at its best."
+       ]
+      },
+      {
+       "h": "Thank you",
+       "p": [
+        "To everyone who helped put the day together, and to Nazaria Arts Collective, which trains marginalised young people and women in multimedia arts, for filming it."
+       ]
+      }
+     ],
+     "close": "Like the sound of it?",
+     "cta": [
+      "See our openings",
+      "careers.html#openings"
+     ],
+     "photos": [
+      {
+       "photo": "mun-room",
+       "alt": "A team member raising a point from the floor during the debate",
+       "size": [
+        800,
+        450
+       ]
+      }
+     ]
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"careers.html#life\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Life at Earlyseed</a>\n        <p class=\"ep-when\" data-reveal>2025 </p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">Nine countries, one team</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">In 2025 we tried something unusual at Earlyseed Ventures: our own Model United Nations, with the whole team taking part.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero container\" data-reveal><img src=\"assets/careers/mun-debate.webp\" alt=\"Two team members debating in front of the screen\" width=\"800\" height=\"449\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>What</dt><dd>An in-house Model United Nations</dd></div>\n          <div><dt>Who</dt><dd>The whole team</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">Ambassadors for a day</h2><p>For one day the team put their own passports aside and spoke for nine countries. It took sleepless nights of research, and then hours of debate.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">What we debated</h2><ul role=\"list\"><li>Start-up landscapes around the world.</li><li>Tax policy, and how easy it is to do business.</li><li>Governance and political stability.</li><li>Trade policy and global engagement.</li><li>How countries adapt to new business models.</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">What we took from it</h2><p>Everyone had to understand a country well enough to argue for it, and that meant thinking in a different way. It was also proof of something simple: when everybody takes part fully, the team is at its best.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Thank you</h2><p>To everyone who helped put the day together, and to Nazaria Arts Collective, which trains marginalised young people and women in multimedia arts, for filming it.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <ul class=\"ep-photos ep-photos--narrow\" role=\"list\"><li style=\"--ratio:1.778;--i:0\" data-reveal><img src=\"assets/careers/mun-room.webp\" alt=\"A team member raising a point from the floor during the debate\" width=\"800\" height=\"450\" loading=\"lazy\" decoding=\"async\" /></li></ul>\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">Like the sound of it?</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"careers.html#openings\">See our openings</a>\n            <a class=\"btn btn--ghost\" href=\"careers.html#life\">Life at Earlyseed</a>\n          </div>\n          <a class=\"ep-next\" href=\"life-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  },
+  {
+   "item": {
+    "id": "art-workshop",
+    "when": "2025",
+    "photo": "art-team",
+    "alt": "The team in aprons, holding up the canvases they painted",
+    "size": [
+     800,
+     600
+    ],
+    "facts": [
+     [
+      "What",
+      "A weekend art workshop"
+     ],
+     [
+      "Who",
+      "The whole team"
+     ]
+    ],
+    "post": {
+     "title": "Start before the picture is clear",
+     "lede": "One weekend we gave the team a blank canvas each, and a simple brief: pick up a brush and make something abstract.",
+     "blocks": [
+      {
+       "h": "The messy middle",
+       "p": [
+        "It begins with an empty space. Then comes the part where nothing looks right and you cannot tell where it is going. Many of us recognised that from our twenties and thirties: confusing, sometimes too much, and full of possibility."
+       ]
+      },
+      {
+       "h": "Keep moving",
+       "p": [
+        "The canvases came together because people carried on. Taking the next small step made the one after it clearer. When we stood back, no two looked alike."
+       ]
+      },
+      {
+       "h": "What stayed with us",
+       "list": [
+        "Act, even in small steps.",
+        "Trust yourself.",
+        "Let yourself be inspired.",
+        "Go where the work leads."
+       ]
+      },
+      {
+       "h": "After the paint dried",
+       "p": [
+        "We sat down and talked about what we want to build as a company, and how we want to be while we build it. It was an honest conversation, and we found we agreed on a great deal."
+       ]
+      }
+     ],
+     "close": "You do not need the whole picture to begin.",
+     "cta": [
+      "See our openings",
+      "careers.html#openings"
+     ],
+     "photos": [
+      {
+       "photo": "art-painting",
+       "alt": "Someone painting a canvas in red, orange and green",
+       "size": [
+        900,
+        1200
+       ]
+      },
+      {
+       "photo": "art-canvases",
+       "alt": "Finished canvases laid out on the floor, with the team standing around them",
+       "size": [
+        900,
+        1200
+       ]
+      }
+     ]
+    }
+   },
+   "html": "  <main id=\"main\" class=\"post-page\">\n    <article class=\"post ep\" aria-labelledby=\"post-title\">\n      <header class=\"post__head container\">\n        <a class=\"post__back\" href=\"careers.html#life\"><svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Life at Earlyseed</a>\n        <p class=\"ep-when\" data-reveal>2025 </p>\n        <h1 class=\"post__title\" id=\"post-title\" data-reveal style=\"--i:1\">Start before the picture is clear</h1>\n        <p class=\"post__lede\" data-reveal style=\"--i:2\">One weekend we gave the team a blank canvas each, and a simple brief: pick up a brush and make something abstract.</p>\n      </header>\n\n      <figure class=\"post__hero ep-hero container\" data-reveal><img src=\"assets/careers/art-team.webp\" alt=\"The team in aprons, holding up the canvases they painted\" width=\"800\" height=\"600\" decoding=\"async\" /></figure>\n\n      <div class=\"ep-body container\">\n        <dl class=\"ep-facts\" data-reveal>\n          <div><dt>What</dt><dd>A weekend art workshop</dd></div>\n          <div><dt>Who</dt><dd>The whole team</dd></div>\n        </dl>\n        <div class=\"ep-text\">\n          <section data-reveal><h2 class=\"ep-h\">The messy middle</h2><p>It begins with an empty space. Then comes the part where nothing looks right and you cannot tell where it is going. Many of us recognised that from our twenties and thirties: confusing, sometimes too much, and full of possibility.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">Keep moving</h2><p>The canvases came together because people carried on. Taking the next small step made the one after it clearer. When we stood back, no two looked alike.</p></section>\n          <section data-reveal><h2 class=\"ep-h\">What stayed with us</h2><ul role=\"list\"><li>Act, even in small steps.</li><li>Trust yourself.</li><li>Let yourself be inspired.</li><li>Go where the work leads.</li></ul></section>\n          <section data-reveal><h2 class=\"ep-h\">After the paint dried</h2><p>We sat down and talked about what we want to build as a company, and how we want to be while we build it. It was an honest conversation, and we found we agreed on a great deal.</p></section>\n        </div>\n      </div>\n\n      <div class=\"container\">\n        <ul class=\"ep-photos ep-photos--narrow\" role=\"list\"><li style=\"--ratio:0.750;--i:0\" data-reveal><img src=\"assets/careers/art-painting.webp\" alt=\"Someone painting a canvas in red, orange and green\" width=\"900\" height=\"1200\" loading=\"lazy\" decoding=\"async\" /></li><li style=\"--ratio:0.750;--i:1\" data-reveal><img src=\"assets/careers/art-canvases.webp\" alt=\"Finished canvases laid out on the floor, with the team standing around them\" width=\"900\" height=\"1200\" loading=\"lazy\" decoding=\"async\" /></li></ul>\n        <div class=\"post__close ep-close\" data-reveal>\n          <p class=\"post__quote\">You do not need the whole picture to begin.</p>\n          <div class=\"hero__ctas\">\n            <a class=\"btn\" href=\"careers.html#openings\">See our openings</a>\n            <a class=\"btn btn--ghost\" href=\"careers.html#life\">Life at Earlyseed</a>\n          </div>\n          <a class=\"ep-next\" href=\"life-next-one.html\"><span>Next</span>The next one</a>\n        </div>\n      </div>\n    </article>\n  </main>"
+  }
+ ],
+ "openings": [
+  {
+   "item": {
+    "title": "Analyst & <more>",
+    "team": "Investments",
+    "location": "Mumbai",
+    "summary": "It's good",
+    "do": [
+     "One",
+     "Two"
+    ],
+    "bring": [
+     "Three"
+    ]
+   },
+   "html": "          <details class=\"lf-role\">\n            <summary><span class=\"lf-role__title\">Analyst &amp; &lt;more&gt;</span><span class=\"lf-role__meta\">Investments · Mumbai</span><svg viewBox=\"0 0 16 16\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path d=\"M8 3v10M3 8h10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></summary>\n            <div class=\"lf-role__body\">\n              <p>It&#x27;s good</p>\n              <div class=\"lf-role__cols\"><div><h4>What you will do</h4><ul role=\"list\"><li>One</li><li>Two</li></ul></div><div><h4>What we are looking for</h4><ul role=\"list\"><li>Three</li></ul></div></div>\n              <a class=\"btn lf-btn\" href=\"https://ecosystem.earlyseedventures.com/apply/careers\">Apply for this role</a>\n            </div>\n          </details>"
+  }
+ ],
+ "press": {
+  "stories": {
+   "skill-titans": "Skill Titans",
+   "alchemyst": "Alchemyst AI funding",
+   "electriq": "ElectriQ funding",
+   "startup-mixer": "The Startup Mixer"
+  },
+  "items": [
+   {
+    "id": "forbes-india-skill-titans",
+    "publication": "Forbes India",
+    "title": "Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show",
+    "date": "2024-01-12",
+    "dateLabel": "12 Jan 2024",
+    "url": "https://navairindia.com/wp-content/uploads/2024/01/Forbes-India-12th-Jan-2024_Online.pdf#page=53",
+    "format": "Print edition, p. 53 (PDF)",
+    "topic": "skill-titans",
+    "coverageType": "sponsored",
+    "typeLabel": "Brand Connect",
+    "featured": true,
+    "mentions": "Earlyseed Ventures as Knowledge Partner",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "moneycontrol-skill-titans",
+    "publication": "Moneycontrol",
+    "title": "Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show",
+    "date": "2023-12-26",
+    "dateLabel": "26 Dec 2023",
+    "url": "https://www.moneycontrol.com/news/trends/features/skill-titans-season-1-an-exclusive-student-entrepreneurship-tv-show-11958341.html",
+    "topic": "skill-titans",
+    "coverageType": "sponsored",
+    "typeLabel": "Partner content",
+    "featured": true,
+    "mentions": "Earlyseed Ventures as Knowledge Partner; Monica Gupta on the jury",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "financial-express-alchemyst",
+    "publication": "Financial Express",
+    "title": "Alchemyst AI raises $300K to drive AI-powered digital workforce solutions",
+    "date": "2024-10-16",
+    "dateLabel": "16 Oct 2024",
+    "url": "https://www.financialexpress.com/business/brandwagon-alchemyst-ai-raises-300k-to-drive-ai-powered-digital-workforce-solutions-3641283/lite/",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": true,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "entrepreneur-india-alchemyst",
+    "publication": "Entrepreneur India",
+    "title": "Tablesprint and Alchemyst AI Raise Early-Stage Funding",
+    "date": "2024-10-16",
+    "dateLabel": "16 Oct 2024",
+    "url": "https://india.entrepreneur.com/news-and-trends/tablesprint-and-alchemyst-ai-raise-early-stage-funding/481385",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": true,
+    "mentions": "Early Seed Ventures named among the round's investors",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "tribune-electriq",
+    "publication": "The Tribune",
+    "title": "ElectriQ Closes Early Seed Funding Round to Accelerate EV Ecosystem Expansion in India and Beyond",
+    "date": "2026-06-12",
+    "dateLabel": "12 Jun 2026",
+    "url": "https://www.tribuneindia.com/news/electriq-closes-early-seed-funding-round-to-accelerate-ev-ecosystem-expansion-in-india-and-beyond/",
+    "topic": "electriq",
+    "coverageType": "press-release",
+    "typeLabel": "Press release (PTI feed)",
+    "featured": true,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "yourstory-roundup",
+    "publication": "YourStory",
+    "title": "Startup news and updates: Daily roundup (Oct 16, 2024)",
+    "date": "2024-10-16",
+    "dateLabel": "16 Oct 2024",
+    "url": "https://yourstory.com/2024/10/startup-news-and-updates-daily-roundup-oct-16-2024",
+    "topic": "alchemyst",
+    "coverageType": "roundup",
+    "typeLabel": "Daily roundup",
+    "featured": true,
+    "mentions": "Early Seed Ventures named in the Alchemyst AI round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "inc42-roundup",
+    "publication": "Inc42",
+    "title": "From Purplle To Eruditus – Indian Startups Raised $478 Mn This Week",
+    "date": "2024-10-19",
+    "dateLabel": "19 Oct 2024",
+    "url": "https://inc42.com/buzz/from-purplle-to-eruditus-indian-startups-raised-478-mn-this-week/",
+    "topic": "alchemyst",
+    "coverageType": "roundup",
+    "typeLabel": "Weekly funding roundup",
+    "featured": true,
+    "mentions": "Early Seed Ventures listed among Alchemyst AI's investors",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "the-saas-news-alchemyst",
+    "publication": "The SaaS News",
+    "title": "Alchemyst AI Secures $300K in Pre-Seed Round",
+    "date": "2024-10-17",
+    "dateLabel": "17 Oct 2024",
+    "url": "https://www.thesaasnews.com/news/alchemyst-ai-secures-300k-in-pre-seed-round/",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "it-brief-alchemyst",
+    "publication": "IT Brief India",
+    "title": "Alchemyst AI secures USD $300,000 for generative AI growth",
+    "date": "2024-10-22",
+    "dateLabel": "22 Oct 2024",
+    "url": "https://itbrief.in/story/alchemyst-ai-secures-usd-300-000-for-generative-ai-growth",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "timestech-alchemyst",
+    "publication": "TimesTech",
+    "title": "Alchemyst AI raises $300K in Pre-Seed Round led by Inflection Point Ventures along with 100Unicorns & Early Seed Ventures",
+    "date": "2024-10-16",
+    "dateLabel": "16 Oct 2024",
+    "url": "https://timestech.in/alchemyst-ai-raises-300k-point-along-with-100-unicorns-early-seed-ventures/",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures named in the headline",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "infomance-alchemyst",
+    "publication": "Infomance",
+    "title": "Alchemyst AI Secures $300K Pre-Seed Funding Led by IPV",
+    "date": "2024-10-16",
+    "dateLabel": "16 Oct 2024",
+    "url": "https://www.infomance.com/startup-ecosystem/funding/alchemyst-ai-secures-300k-pre-seed-funding-led-by-ipv/",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures named among the round's investors",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "volt-post-alchemyst",
+    "publication": "The Volt Post",
+    "title": "Alchemyst AI LLM, AlchemystC1, LAM AlchemystX1 Funded",
+    "date": "2024-10-17",
+    "dateLabel": "17 Oct 2024",
+    "url": "https://thevoltpost.com/alchemyst-ai-llm-alchemystc1-lam-alchemystx1/",
+    "topic": "alchemyst",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures named among the round's investors",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "evreporter-electriq",
+    "publication": "EVreporter",
+    "title": "ElectriQ raises early seed funding to support EV ecosystem expansion plans",
+    "date": "2026-06-15",
+    "dateLabel": "15 Jun 2026",
+    "url": "https://evreporter.com/electriq-raises-early-seed-funding-to-support-ev-ecosystem-expansion-plans/",
+    "topic": "electriq",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "automotive-lead-electriq",
+    "publication": "Automotive Lead News",
+    "title": "ElectriQ closes Early Seed Funding Round to gear up EV Ecosystem Expansion plans",
+    "date": "2026-06-15",
+    "dateLabel": "15 Jun 2026",
+    "url": "https://automotiveleadnews.com/2026/06/15/electriq-closes-early-seed-funding-round-to-gear-up-ev-ecosystem-expansion-plans/",
+    "topic": "electriq",
+    "coverageType": "editorial",
+    "typeLabel": "News",
+    "featured": false,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   },
+   {
+    "id": "tulsian-electriq",
+    "publication": "Tulsian AI",
+    "title": "ElectriQ Secures Early Seed Funding",
+    "date": "2026-06-11",
+    "dateLabel": "11 Jun 2026",
+    "url": "https://news.tulsian.ai/news/company-news/electriq-secures-early-seed-funding.html",
+    "topic": "electriq",
+    "coverageType": "aggregator",
+    "typeLabel": "News aggregator",
+    "featured": false,
+    "mentions": "Early Seed Ventures participated in the round",
+    "verificationStatus": "verified"
+   }
+  ],
+  "featured": "            <li class=\"press-card\" data-type=\"sponsored\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">Forbes India</p>\n                <p class=\"press-card__meta\"><time datetime=\"2024-01-12\">12 Jan 2024</time><span class=\"press-card__type\">Brand Connect</span></p>\n                <h3 class=\"press-card__title\">Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show</h3>\n                <p class=\"press-card__topic\">Skill Titans</p>\n                <p class=\"press-card__mention\">Earlyseed Ventures as Knowledge Partner</p>\n                \n                <a class=\"press-card__link\" href=\"https://navairindia.com/wp-content/uploads/2024/01/Forbes-India-12th-Jan-2024_Online.pdf#page=53\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show, Forbes India (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"sponsored\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">Moneycontrol</p>\n                <p class=\"press-card__meta\"><time datetime=\"2023-12-26\">26 Dec 2023</time><span class=\"press-card__type\">Partner content</span></p>\n                <h3 class=\"press-card__title\">Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show</h3>\n                <p class=\"press-card__topic\">Skill Titans</p>\n                <p class=\"press-card__mention\">Earlyseed Ventures as Knowledge Partner; Monica Gupta on the jury</p>\n                \n                <a class=\"press-card__link\" href=\"https://www.moneycontrol.com/news/trends/features/skill-titans-season-1-an-exclusive-student-entrepreneurship-tv-show-11958341.html\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show, Moneycontrol (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"editorial\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">Financial Express</p>\n                <p class=\"press-card__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time><span class=\"press-card__type\">News</span></p>\n                <h3 class=\"press-card__title\">Alchemyst AI raises $300K to drive AI-powered digital workforce solutions</h3>\n                <p class=\"press-card__topic\">Alchemyst AI funding</p>\n                <p class=\"press-card__mention\">Early Seed Ventures participated in the round</p>\n                \n                <a class=\"press-card__link\" href=\"https://www.financialexpress.com/business/brandwagon-alchemyst-ai-raises-300k-to-drive-ai-powered-digital-workforce-solutions-3641283/lite/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI raises $300K to drive AI-powered digital workforce solutions, Financial Express (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"editorial\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">Entrepreneur India</p>\n                <p class=\"press-card__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time><span class=\"press-card__type\">News</span></p>\n                <h3 class=\"press-card__title\">Tablesprint and Alchemyst AI Raise Early-Stage Funding</h3>\n                <p class=\"press-card__topic\">Alchemyst AI funding</p>\n                <p class=\"press-card__mention\">Early Seed Ventures named among the round&#x27;s investors</p>\n                \n                <a class=\"press-card__link\" href=\"https://india.entrepreneur.com/news-and-trends/tablesprint-and-alchemyst-ai-raise-early-stage-funding/481385\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Tablesprint and Alchemyst AI Raise Early-Stage Funding, Entrepreneur India (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"press-release\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">The Tribune</p>\n                <p class=\"press-card__meta\"><time datetime=\"2026-06-12\">12 Jun 2026</time><span class=\"press-card__type\">Press release (PTI feed)</span></p>\n                <h3 class=\"press-card__title\">ElectriQ Closes Early Seed Funding Round to Accelerate EV Ecosystem Expansion in India and Beyond</h3>\n                <p class=\"press-card__topic\">ElectriQ funding</p>\n                <p class=\"press-card__mention\">Early Seed Ventures participated in the round</p>\n                \n                <a class=\"press-card__link\" href=\"https://www.tribuneindia.com/news/electriq-closes-early-seed-funding-round-to-accelerate-ev-ecosystem-expansion-in-india-and-beyond/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: ElectriQ Closes Early Seed Funding Round to Accelerate EV Ecosystem Expansion in India and Beyond, The Tribune (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"roundup\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">YourStory</p>\n                <p class=\"press-card__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time><span class=\"press-card__type\">Daily roundup</span></p>\n                <h3 class=\"press-card__title\">Startup news and updates: Daily roundup (Oct 16, 2024)</h3>\n                <p class=\"press-card__topic\">Alchemyst AI funding</p>\n                <p class=\"press-card__mention\">Early Seed Ventures named in the Alchemyst AI round</p>\n                \n                <a class=\"press-card__link\" href=\"https://yourstory.com/2024/10/startup-news-and-updates-daily-roundup-oct-16-2024\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Startup news and updates: Daily roundup (Oct 16, 2024), YourStory (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"roundup\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">Inc42</p>\n                <p class=\"press-card__meta\"><time datetime=\"2024-10-19\">19 Oct 2024</time><span class=\"press-card__type\">Weekly funding roundup</span></p>\n                <h3 class=\"press-card__title\">From Purplle To Eruditus – Indian Startups Raised $478 Mn This Week</h3>\n                <p class=\"press-card__topic\">Alchemyst AI funding</p>\n                <p class=\"press-card__mention\">Early Seed Ventures listed among Alchemyst AI&#x27;s investors</p>\n                \n                <a class=\"press-card__link\" href=\"https://inc42.com/buzz/from-purplle-to-eruditus-indian-startups-raised-478-mn-this-week/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: From Purplle To Eruditus – Indian Startups Raised $478 Mn This Week, Inc42 (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>\n            <li class=\"press-card\" data-type=\"press-release\">\n              <article class=\"press-card__inner\">\n                <p class=\"press-card__pub\">WebIndia123</p>\n                <p class=\"press-card__meta\"><time datetime=\"2026-08-31\">31 Aug 2026</time><span class=\"press-card__type\">Press release (ANI)</span></p>\n                <h3 class=\"press-card__title\">After a Sold-Out Debut, The Startup Mixer Returns with Edition 2 in Mumbai on September 2</h3>\n                <p class=\"press-card__topic\">The Startup Mixer</p>\n                <p class=\"press-card__mention\">EarlySeed Ventures as supporter; Monica Gupta, Manan Patel, Nimit Shah and Rahul Hingmire named</p>\n                <p class=\"press-card__also\">Also carried by <a href=\"https://theprint.in/ani-press-releases/after-a-sold-out-debut-the-startup-mixer-returns-with-edition-2-in-mumbai-on-september-2/3029327/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"ThePrint copy of this story (opens in a new tab)\">ThePrint</a>, <a href=\"https://www.britishcolumbiatimes.com/news/after-a-sold-out-debut-the-startup-mixer-returns-with-edition-2-in-mumbai-on-september-220260831111628/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"British Columbia Times copy of this story (opens in a new tab)\">British Columbia Times</a>, <a href=\"https://web.matrixnews.in/news/Ndd105abf2fbc59d98f442fd289dc14ec\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Matrix News copy of this story (opens in a new tab)\">Matrix News</a></p>\n                <a class=\"press-card__link\" href=\"https://news.webindia123.com/news/articles/business/20260831/4492723.html\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: After a Sold-Out Debut, The Startup Mixer Returns with Edition 2 in Mumbai on September 2, WebIndia123 (opens in a new tab)\">Read article <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n              </article>\n            </li>",
+  "all": "          <section class=\"press-group\" aria-label=\"The Startup Mixer\">\n            <h3 class=\"press-group__title\">The Startup Mixer</h3>\n            <ul class=\"press-group__list\" role=\"list\">\n              <li class=\"press-row\" data-type=\"press-release\">\n                <span class=\"press-row__pub\">WebIndia123</span>\n                <a class=\"press-row__title\" href=\"https://news.webindia123.com/news/articles/business/20260831/4492723.html\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: After a Sold-Out Debut, The Startup Mixer Returns with Edition 2 in Mumbai on September 2, WebIndia123 (opens in a new tab)\">After a Sold-Out Debut, The Startup Mixer Returns with Edition 2 in Mumbai on September 2 <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2026-08-31\">31 Aug 2026</time> · Press release (ANI)</span>\n                <p class=\"press-row__also\">Also carried by <a href=\"https://theprint.in/ani-press-releases/after-a-sold-out-debut-the-startup-mixer-returns-with-edition-2-in-mumbai-on-september-2/3029327/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"ThePrint copy of this story (opens in a new tab)\">ThePrint</a>, <a href=\"https://www.britishcolumbiatimes.com/news/after-a-sold-out-debut-the-startup-mixer-returns-with-edition-2-in-mumbai-on-september-220260831111628/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"British Columbia Times copy of this story (opens in a new tab)\">British Columbia Times</a>, <a href=\"https://web.matrixnews.in/news/Ndd105abf2fbc59d98f442fd289dc14ec\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Matrix News copy of this story (opens in a new tab)\">Matrix News</a></p>\n              </li>\n            </ul>\n          </section>\n          <section class=\"press-group\" aria-label=\"ElectriQ funding\">\n            <h3 class=\"press-group__title\">ElectriQ funding</h3>\n            <ul class=\"press-group__list\" role=\"list\">\n              <li class=\"press-row\" data-type=\"press-release\">\n                <span class=\"press-row__pub\">The Tribune</span>\n                <a class=\"press-row__title\" href=\"https://www.tribuneindia.com/news/electriq-closes-early-seed-funding-round-to-accelerate-ev-ecosystem-expansion-in-india-and-beyond/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: ElectriQ Closes Early Seed Funding Round to Accelerate EV Ecosystem Expansion in India and Beyond, The Tribune (opens in a new tab)\">ElectriQ Closes Early Seed Funding Round to Accelerate EV Ecosystem Expansion in India and Beyond <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2026-06-12\">12 Jun 2026</time> · Press release (PTI feed)</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">EVreporter</span>\n                <a class=\"press-row__title\" href=\"https://evreporter.com/electriq-raises-early-seed-funding-to-support-ev-ecosystem-expansion-plans/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: ElectriQ raises early seed funding to support EV ecosystem expansion plans, EVreporter (opens in a new tab)\">ElectriQ raises early seed funding to support EV ecosystem expansion plans <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2026-06-15\">15 Jun 2026</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">Automotive Lead News</span>\n                <a class=\"press-row__title\" href=\"https://automotiveleadnews.com/2026/06/15/electriq-closes-early-seed-funding-round-to-gear-up-ev-ecosystem-expansion-plans/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: ElectriQ closes Early Seed Funding Round to gear up EV Ecosystem Expansion plans, Automotive Lead News (opens in a new tab)\">ElectriQ closes Early Seed Funding Round to gear up EV Ecosystem Expansion plans <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2026-06-15\">15 Jun 2026</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"aggregator\">\n                <span class=\"press-row__pub\">Tulsian AI</span>\n                <a class=\"press-row__title\" href=\"https://news.tulsian.ai/news/company-news/electriq-secures-early-seed-funding.html\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: ElectriQ Secures Early Seed Funding, Tulsian AI (opens in a new tab)\">ElectriQ Secures Early Seed Funding <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2026-06-11\">11 Jun 2026</time> · News aggregator</span>\n                \n              </li>\n            </ul>\n          </section>\n          <section class=\"press-group\" aria-label=\"Alchemyst AI funding\">\n            <h3 class=\"press-group__title\">Alchemyst AI funding</h3>\n            <ul class=\"press-group__list\" role=\"list\">\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">Financial Express</span>\n                <a class=\"press-row__title\" href=\"https://www.financialexpress.com/business/brandwagon-alchemyst-ai-raises-300k-to-drive-ai-powered-digital-workforce-solutions-3641283/lite/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI raises $300K to drive AI-powered digital workforce solutions, Financial Express (opens in a new tab)\">Alchemyst AI raises $300K to drive AI-powered digital workforce solutions <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">Entrepreneur India</span>\n                <a class=\"press-row__title\" href=\"https://india.entrepreneur.com/news-and-trends/tablesprint-and-alchemyst-ai-raise-early-stage-funding/481385\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Tablesprint and Alchemyst AI Raise Early-Stage Funding, Entrepreneur India (opens in a new tab)\">Tablesprint and Alchemyst AI Raise Early-Stage Funding <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"roundup\">\n                <span class=\"press-row__pub\">YourStory</span>\n                <a class=\"press-row__title\" href=\"https://yourstory.com/2024/10/startup-news-and-updates-daily-roundup-oct-16-2024\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Startup news and updates: Daily roundup (Oct 16, 2024), YourStory (opens in a new tab)\">Startup news and updates: Daily roundup (Oct 16, 2024) <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · Daily roundup</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"roundup\">\n                <span class=\"press-row__pub\">Inc42</span>\n                <a class=\"press-row__title\" href=\"https://inc42.com/buzz/from-purplle-to-eruditus-indian-startups-raised-478-mn-this-week/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: From Purplle To Eruditus – Indian Startups Raised $478 Mn This Week, Inc42 (opens in a new tab)\">From Purplle To Eruditus – Indian Startups Raised $478 Mn This Week <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-19\">19 Oct 2024</time> · Weekly funding roundup</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">Indian Startup News</span>\n                <a class=\"press-row__title\" href=\"https://indianstartupnews.com/funding/gen-ai-saas-startup-alchemyst-ai-raises-usd-300000-in-a-pre-seed-funding-round-7318429\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Gen-AI SaaS startup Alchemyst AI raises $300,000 in a pre-Seed funding round, Indian Startup News (opens in a new tab)\">Gen-AI SaaS startup Alchemyst AI raises $300,000 in a pre-Seed funding round <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · News</span>\n                <p class=\"press-row__also\">Also carried by <a href=\"https://www.thestartuptrends.com/Blog/3413/Gen-AI-SaaS-startup-Alchemyst-AI-raises-USD-300000-in-a-pre-Seed-funding-round.aspx\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"The Startup Trends copy of this story (opens in a new tab)\">The Startup Trends</a></p>\n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">TimesTech</span>\n                <a class=\"press-row__title\" href=\"https://timestech.in/alchemyst-ai-raises-300k-point-along-with-100-unicorns-early-seed-ventures/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI raises $300K in Pre-Seed Round led by Inflection Point Ventures along with 100Unicorns &amp; Early Seed Ventures, TimesTech (opens in a new tab)\">Alchemyst AI raises $300K in Pre-Seed Round led by Inflection Point Ventures along with 100Unicorns &amp; Early Seed Ventures <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">Infomance</span>\n                <a class=\"press-row__title\" href=\"https://www.infomance.com/startup-ecosystem/funding/alchemyst-ai-secures-300k-pre-seed-funding-led-by-ipv/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI Secures $300K Pre-Seed Funding Led by IPV, Infomance (opens in a new tab)\">Alchemyst AI Secures $300K Pre-Seed Funding Led by IPV <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-16\">16 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">The SaaS News</span>\n                <a class=\"press-row__title\" href=\"https://www.thesaasnews.com/news/alchemyst-ai-secures-300k-in-pre-seed-round/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI Secures $300K in Pre-Seed Round, The SaaS News (opens in a new tab)\">Alchemyst AI Secures $300K in Pre-Seed Round <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-17\">17 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">The Volt Post</span>\n                <a class=\"press-row__title\" href=\"https://thevoltpost.com/alchemyst-ai-llm-alchemystc1-lam-alchemystx1/\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI LLM, AlchemystC1, LAM AlchemystX1 Funded, The Volt Post (opens in a new tab)\">Alchemyst AI LLM, AlchemystC1, LAM AlchemystX1 Funded <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-17\">17 Oct 2024</time> · News</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"editorial\">\n                <span class=\"press-row__pub\">IT Brief India</span>\n                <a class=\"press-row__title\" href=\"https://itbrief.in/story/alchemyst-ai-secures-usd-300-000-for-generative-ai-growth\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Alchemyst AI secures USD $300,000 for generative AI growth, IT Brief India (opens in a new tab)\">Alchemyst AI secures USD $300,000 for generative AI growth <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-10-22\">22 Oct 2024</time> · News</span>\n                \n              </li>\n            </ul>\n          </section>\n          <section class=\"press-group\" aria-label=\"Skill Titans\">\n            <h3 class=\"press-group__title\">Skill Titans</h3>\n            <ul class=\"press-group__list\" role=\"list\">\n              <li class=\"press-row\" data-type=\"sponsored\">\n                <span class=\"press-row__pub\">Forbes India</span>\n                <a class=\"press-row__title\" href=\"https://navairindia.com/wp-content/uploads/2024/01/Forbes-India-12th-Jan-2024_Online.pdf#page=53\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show, Forbes India (opens in a new tab)\">Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2024-01-12\">12 Jan 2024</time> · Brand Connect</span>\n                \n              </li>\n              <li class=\"press-row\" data-type=\"sponsored\">\n                <span class=\"press-row__pub\">Moneycontrol</span>\n                <a class=\"press-row__title\" href=\"https://www.moneycontrol.com/news/trends/features/skill-titans-season-1-an-exclusive-student-entrepreneurship-tv-show-11958341.html\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read article: Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show, Moneycontrol (opens in a new tab)\">Skill Titans Season 1: An Exclusive Student Entrepreneurship TV Show <svg viewBox=\"0 0 16 16\" width=\"12\" height=\"12\" aria-hidden=\"true\"><path d=\"M6 3.5h6.5V10M12.5 3.5 4 12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></a>\n                <span class=\"press-row__meta\"><time datetime=\"2023-12-26\">26 Dec 2023</time> · Partner content</span>\n                \n              </li>\n            </ul>\n          </section>"
+ }
+}

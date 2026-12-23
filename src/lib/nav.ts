@@ -145,6 +145,8 @@ export const NAV_AREAS: NavArea[] = [
         { href: '/admin/users', label: 'Users and access', roles: LEADS, was: ['Admin'] },
         { href: '/admin/categories', label: 'Deal categories', roles: LEADS },
         { href: '/admin/expense', label: 'ESV expense', roles: LEADS },
+        // Granted by layout.tsx, not by role: only the organisation that has a website, HR included.
+        { href: '/admin/website', label: 'Website', roles: [], was: ['CMS', 'Website content'] },
         { href: '/admin/activity-log', label: 'Activity log', roles: LEADS },
       ],
     }],

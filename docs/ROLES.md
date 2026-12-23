@@ -1,6 +1,6 @@
 # ESV Ecosystem — Roles & Permissions
 
-> Last updated: 2026-10-29 (General Lead flag; task comments follow edit rights; associates self-assign on pipelines; error codes admin-only).
+> Last updated: 2026-12-23 (website editing). Before that 2026-10-29 (General Lead flag; task comments follow edit rights; associates self-assign on pipelines; error codes admin-only).
 > Previously 2026-08-14 (added the `hr` role, Engage/Kudos, Leave & Expense approvals).
 > This is the authoritative reference for what each role can and cannot do.
 > Enforcement happens at **two layers**: server-action guards (`requireRole` / `requireAdmin` /
@@ -143,6 +143,8 @@ Legend: ✅ full · 🟡 limited/conditional · 👁 read-only · ❌ none
 | HR policies — create/edit (not delete) | ✅ | ✅ | ❌ | 👁 | ✅ | 👁 | ❌ |
 | Bulletin — create/edit (not delete) | ✅ | ✅ | ❌ | 👁 | ✅ | 👁 | ❌ |
 | Events — create, and edit **your own** | ✅ | ✅ | ✅ | 👁 | ✅ | 👁 | ❌ |
+| Website — draft events & careers (`/admin/website`) | ✅ | ✅ | ❌ | ❌ | ✅ | ❌ | ❌ |
+| Website — draft press, publish, undo | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Engage — give kudos | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Engage — delete a kudos | ✅ | ✅ | 🟡 own given | 🟡 own given | ✅ | ❌ | ❌ |
 | Leave requests — submit | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
@@ -349,6 +351,12 @@ you out of approving it — the two-human rule is enforced in the database, not 
 - **Visibility**: founders/admins see **all** escalations in the org (oversight); associates see only
   the ones **they raised**; partners see only the ones **addressed to them**. Other orgs are hidden.
 - **Delete**: the raiser or a founder/admin.
+
+### Website (`/admin/website`)
+- Only for an organisation with `organizations.has_website` (ESV). Nobody at AA Labs sees it.
+- **Draft events and careers**: Founder/Admin/HR. **Draft press**: Founder/Admin.
+- **Publish and undo**: Founder/Admin only. Enforced by RLS (`can_edit_website()`,
+  `can_publish_website()`) as well as in the actions. See [WEBSITE.md](WEBSITE.md).
 
 ### HR Zone, Bulletin & Events (`/hr`, `/bulletin`, `/events`)
 - **View**: Founder/Admin/Associate/General/HR see HR policies, Bulletin posts, and Events;

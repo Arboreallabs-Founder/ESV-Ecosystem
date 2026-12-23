@@ -153,6 +153,12 @@ who joins after gets theirs on first visit. `/admin/referrals` (founder/admin on
 link and how many companies it's brought in. See `docs/MIGRATIONS.md` §`20261007000000` /
 §`20261008000000` for why this stays a separate system from Deal Desk.
 
+### Website (`/admin/website`)
+Edits the public website's events, open roles, team stories and press. Drafts are saved here, previewed
+inside the real page, and published by a founder or admin as one commit to the website's repo, which
+Vercel builds. History can undo a publish. HR drafts everything except press. "Add to website" on an
+event starts a draft from it. Only for the organisation with `has_website`. See `docs/WEBSITE.md`.
+
 ### General leads (`/general-leads`)
 One text box for a partner to send anything in, and a queue in the **SGP** area for founders, admins
 and SGP Coordinators. Each lead is a ticket: open, converted or closed with a reply the partner sees.

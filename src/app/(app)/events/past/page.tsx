@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getUser } from '@/lib/user'
 import { fetchEvents } from '@/lib/events'
+import { hasWebsite } from '@/lib/website/data'
 import { createClient } from '@/lib/supabase/server'
 import EventsView from '../_components/EventsView'
 
@@ -15,11 +16,12 @@ export default async function PastEventsPage() {
   const canEdit = canManage || user.role === 'hr'
   const canCreate = canEdit || user.role === 'associate'
   const supabase = await createClient()
-  const [events, { data: internalUsers }] = await Promise.all([
+  const [events, { data: internalUsers }, website] = await Promise.all([
     fetchEvents(),
     canManage
       ? supabase.from('users').select('id, name').in('role', ['founder', 'admin', 'associate', 'general', 'hr']).order('name')
       : Promise.resolve({ data: [] }),
+    hasWebsite(),
   ])
   const today = new Date().toISOString().slice(0, 10)
   const past = events
@@ -32,6 +34,7 @@ export default async function PastEventsPage() {
       canEdit={canEdit}
       canManage={canManage}
       canCreate={canCreate}
+      canWebsite={website}
       currentUserId={user.id}
       orgId={user.org_id ?? ''}
       mode="past"

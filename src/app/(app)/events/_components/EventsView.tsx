@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { alertError, describeError } from '@/lib/client-errors'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { websiteDraftFromEvent } from '@/app/actions/website'
 import {
   createEvent, updateEvent, deleteEvent, toggleEventPin, toggleEventCompleted,
   toggleEventAttendance, addEventAttendee, removeEventAttendee, addEventMediaLink, deleteEventMediaLink,
@@ -90,11 +91,13 @@ function AttendeeAdd({ options, onAdd }: { options: Array<{ id: string; name: st
 }
 
 function EventCard({
-  event, past, canEdit, canManage, canCreate, currentUserId, internalUsers,
+  event, past, canEdit, canManage, canCreate, currentUserId, internalUsers, onWebsite,
   onPin, onEdit, onDelete, onToggleComplete, onToggleGoing, onAddAttendee, onRemoveAttendee, onAddMedia, onDeleteMedia,
 }: {
   event: BulletinPost; past: boolean; canEdit: boolean; canManage: boolean; canCreate: boolean; currentUserId: string
   internalUsers: Array<{ id: string; name: string }>
+  /** Absent for anyone who cannot edit the public website. */
+  onWebsite?: () => void
   onPin: () => void; onEdit: () => void; onDelete: () => void
   onToggleComplete: () => void
   onToggleGoing: () => void
@@ -149,6 +152,7 @@ function EventCard({
             {(canEdit || (canCreate && event.created_by === currentUserId)) && (
               <button className={styles.iconBtn} onClick={onEdit} title="Edit">Edit</button>
             )}
+            {onWebsite && <button className={styles.iconBtn} onClick={onWebsite} title="Start a draft for the public website from this event">Add to website</button>}
             {canManage && <button className={styles.iconBtn} onClick={onDelete} title="Delete">Delete</button>}
           </div>
         )}
@@ -267,9 +271,9 @@ function EventCard({
 }
 
 export default function EventsView({
-  events: initialEvents, canEdit, canManage, canCreate, currentUserId, orgId, mode, internalUsers,
+  events: initialEvents, canEdit, canManage, canCreate, canWebsite, currentUserId, orgId, mode, internalUsers,
 }: {
-  events: BulletinPost[]; canEdit: boolean; canManage: boolean; canCreate: boolean; currentUserId: string; mode: 'upcoming' | 'past'
+  events: BulletinPost[]; canEdit: boolean; canManage: boolean; canCreate: boolean; canWebsite: boolean; currentUserId: string; mode: 'upcoming' | 'past'
   orgId: string
   internalUsers: Array<{ id: string; name: string }>
 }) {
@@ -292,6 +296,14 @@ export default function EventsView({
     const next = !event.pinned
     mutateEvent(event.id, (e) => ({ ...e, pinned: next }))
     startTransition(async () => { await toggleEventPin(event.id, next); router.refresh() })
+  }
+  function handleWebsite(event: BulletinPost) {
+    startTransition(async () => {
+      try {
+        const { collection, id } = await websiteDraftFromEvent(event.id)
+        router.push(`/admin/website?open=${collection}:${id}`)
+      } catch (err) { alertError(err) }
+    })
   }
   function handleToggleComplete(event: BulletinPost) {
     const next = !event.completed
@@ -340,6 +352,7 @@ export default function EventsView({
 
   const cardProps = (event: BulletinPost) => ({
     event, past, canEdit, canManage, canCreate, currentUserId, internalUsers,
+    onWebsite: canWebsite ? () => handleWebsite(event) : undefined,
     onPin: () => handlePin(event),
     onEdit: () => setEditing(event),
     onDelete: () => handleDelete(event.id),
