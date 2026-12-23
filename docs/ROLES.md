@@ -223,7 +223,7 @@ Approvals below. This is not a user-facing escalations capability.
 - **View the pipeline Kanban board, move entries, manage assignees**: everyone internal, on any entry
   they can see, assigned to them or not. HR reaches only the recruitment pipelines. Outside contractors
   (`is_external`) only look. Accepting stays with founder/admin/associate, as it creates an Active Deal.
-- **Word the rejection email**: Founder / Admin, per pipeline. **Pin a pipeline**: anyone, for themselves.
+- **Word the rejection email**: Founder / Admin, per pipeline. **Pin or hide a pipeline**: anyone, for themselves.
 - **Generate personalised submission links** (`/f/[token]`): all authenticated roles, incl. partners.
 - **Assignees** on a deal/entry: any internal user can be assigned; **partners can never be assigned**.
 - **Partners** have no pipeline board; they see **My Submissions** — the entries that came in through

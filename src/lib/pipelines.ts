@@ -17,6 +17,19 @@ export const fetchPinnedPipelineIds = cache(async (): Promise<string[]> => {
   return error ? [] : (data ?? []).map((r) => r.pipeline_id as string)
 })
 
+/** The pipelines this person has hidden from their list. */
+export const fetchHiddenPipelineIds = cache(async (): Promise<string[]> => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from('pipeline_hidden').select('pipeline_id')
+  return error ? [] : (data ?? []).map((r) => r.pipeline_id as string)
+})
+
+/** The number beside Pipelines in the menu: new entries, leaving out what this person has hidden. */
+export const fetchNewEntryTotal = cache(async (): Promise<number> => {
+  const [counts, hidden] = await Promise.all([fetchNewEntryCounts(), fetchHiddenPipelineIds()])
+  return Object.entries(counts).reduce((n, [id, c]) => (hidden.includes(id) ? n : n + c), 0)
+})
+
 export const fetchPipelines = cache(async (): Promise<Pipeline[]> => {
   const supabase = await createClient()
   const [{ data: pipelines }, { data: stages }, { data: counts }] = await Promise.all([

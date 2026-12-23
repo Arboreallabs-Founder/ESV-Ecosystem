@@ -310,32 +310,6 @@
 /* The link fills its cell rather than sizing to its own content. */
 .cardWrapper > .card { flex: 1; min-width: 0; }
 
-.cardDeleteBtn {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-  width: 1.75rem;
-  height: 1.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid transparent;
-  background: none;
-  color: var(--color-muted);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, background 0.15s, color 0.15s, border-color 0.15s;
-  font-size: 0.875rem;
-}
-.cardWrapper:hover .cardDeleteBtn { opacity: 1; }
-.cardDeleteBtn:hover {
-  background: rgba(220,38,38,0.1);
-  color: #dc2626;
-  border-color: rgba(220,38,38,0.25);
-}
-
 /* ─── Frosted glass ────────────────────────────────────────────────────
    Backgrounds already come through as translucent from --color-card in globals.css;
    these rules add the blur + light edge that turn translucency into frosted glass.
@@ -360,17 +334,23 @@
   font-weight: 700;
 }
 
-/* Pinning keeps a pipeline at the top of your own list. */
-.cardWrapper > .card .cardName { padding-right: 4rem; }
-.pinBtn {
-  position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
+/* Pin, hide and delete. A pin that is on stays in view. */
+.cardWrapper > .card .cardName { padding-right: 5.5rem; }
+.cardTools { position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2; display: flex; gap: 0.125rem; }
+.toolBtn {
   width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center;
-  border: none; border-radius: var(--radius-sm); background: none; color: var(--color-muted); cursor: pointer;
+  border: none; border-radius: var(--radius-sm); background: none; color: var(--color-muted); font-size: 0.875rem; cursor: pointer;
   opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
-.pinBtnShifted { right: 2.625rem; }
-.cardWrapper:hover .pinBtn, .pinBtn:focus-visible, .pinBtnOn { opacity: 1; }
-.pinBtn:hover { background: rgba(var(--color-primary-rgb), 0.1); color: var(--color-primary); }
-.pinBtnOn { color: var(--color-primary); }
-/* No hover on a touch screen, so it is always there. */
-@media (hover: none) { .pinBtn { opacity: 1; } }
+.cardWrapper:hover .toolBtn, .cardWrapper:focus-within .toolBtn, .toolBtnOn { opacity: 1; }
+.toolBtn:hover { background: rgba(var(--color-primary-rgb), 0.1); color: var(--color-primary); }
+.toolBtnOn { color: var(--color-primary); }
+.toolBtnDanger:hover { background: color-mix(in srgb, var(--color-destructive) 10%, transparent); color: var(--color-destructive); }
+/* No hover on a touch screen, so they are always there. */
+@media (hover: none) { .toolBtn { opacity: 1; } }
+.hiddenToggle {
+  align-self: flex-start; margin: 1.5rem 0 1rem; padding: 0.45rem 0.9rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  background: none; color: var(--color-text); font-family: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+}
+.hiddenToggle:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.gridHidden .card { opacity: 0.7; }

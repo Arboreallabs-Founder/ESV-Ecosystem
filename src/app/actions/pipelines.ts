@@ -22,6 +22,15 @@ export async function setPipelinePinned(pipelineId: string, pinned: boolean) {
   if (error && error.code !== '23505') throw dbFailure(pinned ? 'pin that pipeline' : 'unpin that pipeline', error)
 }
 
+/** Takes a pipeline off the caller's own list, or puts it back. */
+export async function setPipelineHidden(pipelineId: string, hidden: boolean) {
+  const { supabase, userId } = await requireAuth()
+  const { error } = hidden
+    ? await supabase.from('pipeline_hidden').insert({ user_id: userId, pipeline_id: pipelineId })
+    : await supabase.from('pipeline_hidden').delete().eq('user_id', userId).eq('pipeline_id', pipelineId)
+  if (error && error.code !== '23505') throw dbFailure(hidden ? 'hide that pipeline' : 'show that pipeline', error)
+}
+
 export async function createPipeline(name: string, description: string) {
   const { supabase, userId, orgId } = await requireAdmin()
   const { data, error } = await supabase

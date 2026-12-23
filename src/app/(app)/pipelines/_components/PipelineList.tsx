@@ -3,12 +3,12 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createPipeline, deletePipeline, setPipelinePinned } from '@/app/actions/pipelines'
+import { createPipeline, deletePipeline, setPipelineHidden, setPipelinePinned } from '@/app/actions/pipelines'
 import { alertError } from '@/lib/client-errors'
 import type { Pipeline } from '@/lib/types'
 import styles from '../pipelines.module.css'
 
-export default function PipelineList({ pipelines: initial, canManage, newCounts = {}, pinnedIds = [] }: { pipelines: Pipeline[]; canManage: boolean; newCounts?: Record<string, number>; pinnedIds?: string[] }) {
+export default function PipelineList({ pipelines: initial, canManage, newCounts = {}, pinnedIds = [], hiddenIds = [] }: { pipelines: Pipeline[]; canManage: boolean; newCounts?: Record<string, number>; pinnedIds?: string[]; hiddenIds?: string[] }) {
   const router = useRouter()
   const [pipelines, setPipelines] = useState(initial)
   const [pins, setPins] = useState(() => new Set(pinnedIds))
@@ -21,6 +21,19 @@ export default function PipelineList({ pipelines: initial, canManage, newCounts 
     set(pin)
     startPinTransition(async () => {
       try { await setPipelinePinned(id, pin) } catch (err) { set(!pin); alertError(err) }
+    })
+  }
+  const [hidden, setHidden] = useState(() => new Set(hiddenIds))
+  const [showHidden, setShowHidden] = useState(false)
+  const shown = ordered.filter((p) => !hidden.has(p.id))
+  const tucked = ordered.filter((p) => hidden.has(p.id))
+  function toggleHidden(id: string) {
+    const hide = !hidden.has(id)
+    const set = (on: boolean) => setHidden((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n })
+    set(hide)
+    startPinTransition(async () => {
+      // The refresh brings the number in the menu into line.
+      try { await setPipelineHidden(id, hide); router.refresh() } catch (err) { set(!hide); alertError(err) }
     })
   }
   const [showAdd, setShowAdd] = useState(false)
@@ -73,12 +86,53 @@ export default function PipelineList({ pipelines: initial, canManage, newCounts 
     })
   }
 
+  const card = (p: Pipeline) => (
+    <div key={p.id} className={styles.cardWrapper}>
+      <Link href={`/pipelines/${p.id}`} className={styles.card}>
+        <div className={styles.cardName}>{p.name}</div>
+        {p.description && <div className={styles.cardDesc}>{p.description}</div>}
+        <div className={styles.cardMeta}>
+          <span className={styles.metaItem}>{p.stages.length} stage{p.stages.length !== 1 ? 's' : ''}</span>
+          <span className={styles.metaItem}>{p.entry_count} entr{p.entry_count !== 1 ? 'ies' : 'y'}</span>
+          {newCounts[p.id] > 0 && <span className={styles.metaNew}>{newCounts[p.id]} new</span>}
+        </div>
+        <div className={styles.stageRow}>
+          {p.stages.slice(0, 5).map((s) => (
+            <span key={s.id} className={styles.stageChip} style={{ background: `${s.color}22`, color: s.color, borderColor: `${s.color}44` }}>
+              {s.name}
+            </span>
+          ))}
+          {p.stages.length > 5 && <span className={styles.stageMore}>+{p.stages.length - 5}</span>}
+        </div>
+      </Link>
+      <div className={styles.cardTools}>
+      <button type="button" className={`${styles.toolBtn} ${pins.has(p.id) ? styles.toolBtnOn : ''}`} aria-pressed={pins.has(p.id)}
+              onClick={() => togglePin(p.id)} title={pins.has(p.id) ? 'Unpin' : 'Pin to the top of your list'} aria-label={`${pins.has(p.id) ? 'Unpin' : 'Pin'} ${p.name}`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill={pins.has(p.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 3h6l-1 7 4 4H6l4-4-1-7Z" /><path d="M12 14v7" />
+        </svg>
+      </button>
+      <button type="button" className={styles.toolBtn} onClick={() => toggleHidden(p.id)}
+              title={hidden.has(p.id) ? 'Show in your list' : 'Hide from your list'} aria-label={`${hidden.has(p.id) ? 'Show' : 'Hide'} ${p.name}`}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!hidden.has(p.id) && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+      {canManage && (
+        <button className={`${styles.toolBtn} ${styles.toolBtnDanger}`} onClick={(e) => openDelete(e, p)} title="Delete pipeline">
+          ✕
+        </button>
+      )}
+      </div>
+    </div>
+  )
+
   return (
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
           <div className={styles.pageTitle}>Pipelines</div>
-          <div className={styles.pageSub}>{pipelines.length} pipeline{pipelines.length !== 1 ? 's' : ''}</div>
+          <div className={styles.pageSub}>{shown.length} pipeline{shown.length !== 1 ? 's' : ''}{tucked.length > 0 && `, ${tucked.length} hidden`}</div>
         </div>
         {canManage && (
           <button className={styles.addBtn} onClick={() => setShowAdd(true)}>+ New Pipeline</button>
@@ -91,39 +145,17 @@ export default function PipelineList({ pipelines: initial, canManage, newCounts 
         </div>
       ) : (
         <div className={styles.grid}>
-          {ordered.map((p) => (
-            <div key={p.id} className={styles.cardWrapper}>
-              <Link href={`/pipelines/${p.id}`} className={styles.card}>
-                <div className={styles.cardName}>{p.name}</div>
-                {p.description && <div className={styles.cardDesc}>{p.description}</div>}
-                <div className={styles.cardMeta}>
-                  <span className={styles.metaItem}>{p.stages.length} stage{p.stages.length !== 1 ? 's' : ''}</span>
-                  <span className={styles.metaItem}>{p.entry_count} entr{p.entry_count !== 1 ? 'ies' : 'y'}</span>
-                  {newCounts[p.id] > 0 && <span className={styles.metaNew}>{newCounts[p.id]} new</span>}
-                </div>
-                <div className={styles.stageRow}>
-                  {p.stages.slice(0, 5).map((s) => (
-                    <span key={s.id} className={styles.stageChip} style={{ background: `${s.color}22`, color: s.color, borderColor: `${s.color}44` }}>
-                      {s.name}
-                    </span>
-                  ))}
-                  {p.stages.length > 5 && <span className={styles.stageMore}>+{p.stages.length - 5}</span>}
-                </div>
-              </Link>
-              <button type="button" className={`${styles.pinBtn} ${canManage ? styles.pinBtnShifted : ''} ${pins.has(p.id) ? styles.pinBtnOn : ''}`} aria-pressed={pins.has(p.id)}
-                      onClick={() => togglePin(p.id)} title={pins.has(p.id) ? 'Unpin' : 'Pin to the top of your list'} aria-label={`${pins.has(p.id) ? 'Unpin' : 'Pin'} ${p.name}`}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill={pins.has(p.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M9 3h6l-1 7 4 4H6l4-4-1-7Z" /><path d="M12 14v7" />
-                </svg>
-              </button>
-              {canManage && (
-                <button className={styles.cardDeleteBtn} onClick={(e) => openDelete(e, p)} title="Delete pipeline">
-                  ✕
-                </button>
-              )}
-            </div>
-          ))}
+          {shown.map(card)}
         </div>
+      )}
+      {pipelines.length > 0 && shown.length === 0 && <div className={styles.empty}>You have hidden every pipeline.</div>}
+      {tucked.length > 0 && (
+        <>
+          <button type="button" className={styles.hiddenToggle} aria-expanded={showHidden} onClick={() => setShowHidden(!showHidden)}>
+            {showHidden ? 'Put hidden pipelines away' : `Show ${tucked.length} hidden`}
+          </button>
+          {showHidden && <div className={`${styles.grid} ${styles.gridHidden}`}>{tucked.map(card)}</div>}
+        </>
       )}
 
       {showAdd && (

@@ -1299,3 +1299,7 @@ Founders, admins and associates already could; the app was what limited associat
 `pipelines.rejection_email_subject/_body` hold a pipeline's own wording (NULL = the default in
 `src/lib/rejection-email.ts`). `pipeline_pins` is each person's own pinned pipelines. The app
 tolerates the counts and pins not being there yet.
+
+### 20261223092125_pipeline_hidden.sql
+`pipeline_hidden`: pipelines each person has taken off their own list. Not an access rule. The app
+tolerates it not being there yet.

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { getUser, isRecruitment } from '@/lib/user'
 import { fetchUnreadNotificationCount } from '@/lib/notifications'
 import { isSgpApprover, isSgpCoordinator } from '@/lib/partner-companies'
-import { fetchNewEntryCounts } from '@/lib/pipelines'
+import { fetchNewEntryTotal } from '@/lib/pipelines'
 import { fetchClockSettings, fetchTodaysBirthdays } from '@/lib/hr-clock'
 import AppShell from '@/app/_components/AppShell'
 
@@ -39,7 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       // The SGP pages turn away anyone without the flag, so only those with it are shown them.
       : ['associate', 'general'].includes(user.role ?? '') ? sgpPages(user.id) : Promise.resolve([]),
     // The number beside Pipelines: entries nobody has picked up.
-    user.role === 'franchise_partner' ? Promise.resolve({}) : fetchNewEntryCounts(),
+    user.role === 'franchise_partner' ? Promise.resolve(0) : fetchNewEntryTotal(),
   ])
 
   return (
@@ -51,7 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       clockSettings={clockSettings}
       birthdaysToday={birthdaysToday}
       extraPages={extraPages}
-      pageCounts={{ '/pipelines': Object.values(newEntries as Record<string, number>).reduce((a, b) => a + b, 0) }}
+      pageCounts={{ '/pipelines': newEntries }}
     >
       {children}
     </AppShell>
