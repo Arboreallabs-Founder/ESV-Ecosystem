@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { alertError } from '@/lib/client-errors'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -13,6 +13,9 @@ import Avatar from '@/app/_components/Avatar'
 import PhaseBar from '@/app/_components/PhaseBar'
 import type { ProjectStage } from '@/lib/project-model'
 import { linkify } from '@/lib/linkify'
+import AssignDialog from './AssignDialog'
+import RejectDialog from './RejectDialog'
+import RejectionTemplateDialog from './RejectionTemplateDialog'
 import styles from './board.module.css'
 
 const STAGE_COLORS = ['#745FFD', '#16a34a', '#d97706', '#dc2626', '#0ea5e9', '#8b5cf6', '#ec4899', '#14b8a6']
@@ -67,8 +70,12 @@ export default function PipelineBoardClient({
   forms: initialForms,
   currentUserId,
   companyOptions = [],
-  canSelfAssign = false,
-  readOnly = false,
+  currentUserName = '',
+  currentUserEmail = null,
+  organisation = '',
+  canWork = false,
+  canAccept = false,
+  openEntryId = null,
 }: {
   pipeline: Pipeline
   entries: PipelineEntry[]
@@ -77,16 +84,34 @@ export default function PipelineBoardClient({
   forms: FormItem[]
   currentUserId?: string
   companyOptions?: Array<{ id: string; name: string }>
-  /** Associates: may put themselves on (or take themselves off) an entry. */
-  canSelfAssign?: boolean
-  /** The `general` role: sees every entry's details but can change nothing (RLS is SELECT-only). */
-  readOnly?: boolean
+  currentUserName?: string
+  currentUserEmail?: string | null
+  organisation?: string
+  /** Everyone internal: assigns people and moves entries. Outside contractors only look. */
+  canWork?: boolean
+  /** Accepting creates an Active Deal, which general users and HR cannot. */
+  canAccept?: boolean
+  /** Opened straight away, from a notification's link. */
+  openEntryId?: string | null
 }) {
   const router = useRouter()
   const [pipeline, setPipeline] = useState(initial)
   const [entries, setEntries] = useState(initialEntries)
   const [forms, setForms] = useState(initialForms)
   const [, startTransition] = useTransition()
+
+  // The board changes at once and the server catches up. Fresh data is taken only when nothing is
+  // still on its way, or an answer to the first of two quick moves would undo the second. It is also
+  // what puts a card back after a refusal, and keeps the counts in the navigation right.
+  const inFlight = useRef(0)
+  function run(work: () => Promise<unknown>) {
+    inFlight.current++
+    startTransition(async () => {
+      try { await work() } catch (err) { alertError(err) }
+      inFlight.current--
+      if (inFlight.current === 0) router.refresh()
+    })
+  }
 
   // Stage modal
   const [showStageModal, setShowStageModal] = useState(false)
@@ -105,6 +130,13 @@ export default function PipelineBoardClient({
   const [selectedStageAnswers, setSelectedStageAnswers] = useState<StageAnswerView[]>([])
   const [selectedTasks, setSelectedTasks] = useState<EntryTask[]>([])
 
+  useEffect(() => {
+    if (inFlight.current > 0) return
+    setPipeline(initial)
+    setEntries(initialEntries)
+    setSelectedEntry((prev) => (prev ? initialEntries.find((e) => e.id === prev.id) ?? null : null))
+  }, [initial, initialEntries])
+
   // Stage-question answer modal — capture on move-in, and admin edit later
   const [answerModal, setAnswerModal] = useState<{ mode: 'move' | 'edit'; entryId: string; stageId: string; stageName: string; questions: PipelineStageQuestion[] } | null>(null)
   const [answerValues, setAnswerValues] = useState<Record<string, string>>({})
@@ -113,10 +145,11 @@ export default function PipelineBoardClient({
 
   // Rejection modal
   const [rejectionPending, setRejectionPending] = useState<{ entryId: string; stageId: string } | null>(null)
-  const [rejectionReason, setRejectionReason] = useState('')
+  const [emailEntryId, setEmailEntryId] = useState<string | null>(null)
+  const [showTemplate, setShowTemplate] = useState(false)
 
-  // Assignee gate
-  const [assigneeGateEntry, setAssigneeGateEntry] = useState<string | null>(null)
+  // Who is on an entry; `moveTo` when a move is waiting for someone to be picked
+  const [assignFor, setAssignFor] = useState<{ entryId: string; moveTo?: string } | null>(null)
 
   // Acceptance modal
   const [acceptancePending, setAcceptancePending] = useState<{ entryId: string; stageId: string } | null>(null)
@@ -125,7 +158,6 @@ export default function PipelineBoardClient({
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
   const [acceptFieldValues, setAcceptFieldValues] = useState<Record<string, Record<string, string>>>({})
   const [acceptError, setAcceptError] = useState('')
-  const [isAccepting, startAcceptTransition] = useTransition()
 
   // Forms modal
   const [showFormsModal, setShowFormsModal] = useState(false)
@@ -138,7 +170,7 @@ export default function PipelineBoardClient({
   // View / filters / collapse
   const [view, setView] = useState<'board' | 'list'>('board')
   const [search, setSearch] = useState('')
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all') // 'all' | 'mine' | userId
+  const [assigneeFilter, setAssigneeFilter] = useState<string>('all') // 'all' | 'new' | 'mine' | userId
   // Terminal stages (Accepted/Rejected) start collapsed — they're archives, not workspaces.
   const [collapsedStages, setCollapsedStages] = useState<Set<string>>(
     () => new Set(initial.stages.filter((s) => s.stage_type === 'accepted' || s.stage_type === 'rejected').map((s) => s.id)),
@@ -151,12 +183,10 @@ export default function PipelineBoardClient({
     requestAnimationFrame(() => document.getElementById(`stage-col-${id}`)?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }))
   }
 
-  // Associates can only drag/move entries they're personally assigned to
-  const canMoveEntry = (entry: PipelineEntry) => {
-    if (canManage) return true
-    if (!currentUserId) return false
-    return (entry.assignees ?? []).some((a) => a.user_id === currentUserId)
-  }
+  const leadStageIds = new Set(pipeline.stages.filter((s) => s.stage_type === 'lead').map((s) => s.id))
+  /** New: at the first stage with nobody assigned. Same rule as new_pipeline_entry_counts(). */
+  const isNew = (e: PipelineEntry) => !!e.stage_id && leadStageIds.has(e.stage_id) && (e.assignees?.length ?? 0) === 0
+  const newCount = entries.filter(isNew).length
 
   const linkedForms = forms.filter((f) => f.pipeline_id === pipeline.id)
   const unlinkableForms = forms.filter((f) => f.pipeline_id !== null && f.pipeline_id !== pipeline.id)
@@ -248,22 +278,23 @@ export default function PipelineBoardClient({
   function commitMoveEntry(entryId: string, newStageId: string | null) {
     setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, stage_id: newStageId } : e))
     if (selectedEntry?.id === entryId) setSelectedEntry((prev) => prev ? { ...prev, stage_id: newStageId } : null)
-    startTransition(async () => { await moveEntry(entryId, newStageId) })
+    run(() => moveEntry(entryId, newStageId))
   }
 
-  function handleMoveEntry(entryId: string, newStageId: string | null) {
-    // Block stage moves if no assignee
-    if (newStageId) {
-      const entry = entries.find((e) => e.id === entryId)
-      if (entry && (entry.assignees?.length ?? 0) === 0) {
-        setAssigneeGateEntry(entryId)
-        setTimeout(() => setAssigneeGateEntry(null), 2500)
-        return
-      }
+  function handleMoveEntry(entryId: string, newStageId: string | null, justAssigned = false) {
+    const moving = entries.find((e) => e.id === entryId)
+    if (!moving || moving.stage_id === newStageId) return
+    if (newStageId && acceptedStageIds.has(newStageId) && !canAccept && !moving.has_active_deal) {
+      alert('Accepting creates an Active Deal, so a founder, admin or associate has to do it.')
+      return
+    }
+    // Someone has to own it before it moves: ask who, then carry on.
+    if (newStageId && !justAssigned && (moving.assignees?.length ?? 0) === 0) {
+      setAssignFor({ entryId, moveTo: newStageId })
+      return
     }
     if (newStageId && rejectedStageIds.has(newStageId)) {
       setRejectionPending({ entryId, stageId: newStageId })
-      setRejectionReason('')
       return
     }
     if (newStageId && acceptedStageIds.has(newStageId)) {
@@ -293,12 +324,6 @@ export default function PipelineBoardClient({
     commitMoveEntry(entryId, newStageId)
   }
 
-  function stageHasQuestions(stageId: string | null) {
-    if (!stageId) return false
-    const s = pipeline.stages.find((st) => st.id === stageId)
-    return (s?.questions?.length ?? 0) > 0
-  }
-
   function handleConfirmAnswers() {
     if (!answerModal) return
     const { mode, entryId, stageId, questions } = answerModal
@@ -315,11 +340,9 @@ export default function PipelineBoardClient({
     if (mode === 'move') {
       setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, stage_id: stageId } : e))
       if (selectedEntry?.id === entryId) setSelectedEntry((prev) => prev ? { ...prev, stage_id: stageId } : null)
-      startAnswerTransition(async () => {
-        try {
-          await moveEntryWithStageAnswers(entryId, stageId, answers)
-          if (selectedEntry?.id === entryId) getEntryStageAnswers(entryId).then(setSelectedStageAnswers)
-        } catch (err) { alertError(err); router.refresh() }
+      run(async () => {
+        await moveEntryWithStageAnswers(entryId, stageId, answers)
+        if (selectedEntry?.id === entryId) getEntryStageAnswers(entryId).then(setSelectedStageAnswers)
       })
     } else {
       startAnswerTransition(async () => {
@@ -378,25 +401,24 @@ export default function PipelineBoardClient({
     setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, stage_id: stageId, has_active_deal: true } : e))
     if (selectedEntry?.id === entryId) setSelectedEntry((prev) => prev ? { ...prev, stage_id: stageId, has_active_deal: true } : null)
 
-    startAcceptTransition(async () => { await acceptDeal(entryId, stageId, selections) })
+    run(() => acceptDeal(entryId, stageId, selections))
     setAcceptancePending(null)
   }
 
-  function handleConfirmRejection() {
+  function handleConfirmRejection(reason: string) {
     if (!rejectionPending) return
     const { entryId, stageId } = rejectionPending
-    setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, stage_id: stageId, rejection_reason: rejectionReason.trim() || null } : e))
-    if (selectedEntry?.id === entryId) setSelectedEntry((prev) => prev ? { ...prev, stage_id: stageId, rejection_reason: rejectionReason.trim() || null } : null)
-    startTransition(async () => { await rejectEntry(entryId, stageId, rejectionReason) })
-    setRejectionPending(null)
-    setRejectionReason('')
+    const patch = { stage_id: stageId, rejection_reason: reason.trim() || null }
+    setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, ...patch } : e))
+    if (selectedEntry?.id === entryId) setSelectedEntry((prev) => prev ? { ...prev, ...patch } : null)
+    run(() => rejectEntry(entryId, stageId, reason))
   }
 
   function handleDeleteEntry(entryId: string) {
     if (!confirm('Delete this submission?')) return
     setEntries((prev) => prev.filter((e) => e.id !== entryId))
     setSelectedEntry(null)
-    startTransition(async () => { await deleteEntry(entryId) })
+    run(() => deleteEntry(entryId))
   }
 
   async function handleOpenEntry(entry: PipelineEntry) {
@@ -419,28 +441,34 @@ export default function PipelineBoardClient({
     }
   }
 
+  // A notification links straight to an entry.
+  const openedLink = useRef(false)
+  useEffect(() => {
+    if (openedLink.current || !openEntryId) return
+    openedLink.current = true
+    const entry = initialEntries.find((e) => e.id === openEntryId)
+    if (entry) requestAnimationFrame(() => handleOpenEntry(entry))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, [])
+
   function handleAddAssignee(entryId: string, userId: string) {
     const member = teamMembers.find((m) => m.id === userId)
     if (!member) return
     setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, assignees: [...(e.assignees ?? []), { user_id: userId, name: member.name, photo_url: member.photo_url }] } : e))
     setSelectedEntry((prev) => prev ? { ...prev, assignees: [...(prev.assignees ?? []), { user_id: userId, name: member.name, photo_url: member.photo_url }] } : null)
-    startTransition(async () => {
-      try { await addAssignee(entryId, userId) } catch (err) { alertError(err); router.refresh() }
-    })
+    run(() => addAssignee(entryId, userId))
   }
 
   function handleRemoveAssignee(entryId: string, userId: string) {
     setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, assignees: (e.assignees ?? []).filter((a) => a.user_id !== userId) } : e))
     setSelectedEntry((prev) => prev ? { ...prev, assignees: (prev.assignees ?? []).filter((a) => a.user_id !== userId) } : null)
-    startTransition(async () => {
-      try { await removeAssignee(entryId, userId) } catch (err) { alertError(err); router.refresh() }
-    })
+    run(() => removeAssignee(entryId, userId))
   }
 
   function handleLinkCompany(entryId: string, companyId: string | null) {
     setEntries((prev) => prev.map((e) => e.id === entryId ? { ...e, company_id: companyId } : e))
     setSelectedEntry((prev) => prev ? { ...prev, company_id: companyId } : null)
-    startTransition(async () => { await linkPipelineEntryToCompany(entryId, companyId) })
+    run(() => linkPipelineEntryToCompany(entryId, companyId))
   }
 
   // Drag and drop
@@ -463,7 +491,9 @@ export default function PipelineBoardClient({
 
   // Search + assignee filter — applied to what's shown on the board/list (not to counts used for guards).
   const filteredEntries = entries.filter((e) => {
-    if (assigneeFilter === 'mine') {
+    if (assigneeFilter === 'new') {
+      if (!isNew(e)) return false
+    } else if (assigneeFilter === 'mine') {
       if (!currentUserId || !(e.assignees ?? []).some((a) => a.user_id === currentUserId)) return false
     } else if (assigneeFilter !== 'all') {
       if (!(e.assignees ?? []).some((a) => a.user_id === assigneeFilter)) return false
@@ -475,8 +505,13 @@ export default function PipelineBoardClient({
     }
     return true
   })
+  // Accepting stays out of the menus of those who cannot; everyone else can send it anywhere.
+  const moveTargets = sortedStages.filter((s) => s.stage_type !== 'accepted' || canAccept)
   const entriesForStage = (stageId: string) => filteredEntries.filter((e) => e.stage_id === stageId)
   const unsorted = filteredEntries.filter((e) => !e.stage_id || !pipeline.stages.find((s) => s.id === e.stage_id))
+  const assignEntry = assignFor ? entries.find((e) => e.id === assignFor.entryId) : undefined
+  const rejectId = rejectionPending?.entryId ?? emailEntryId
+  const rejectEntryRow = rejectId ? entries.find((e) => e.id === rejectId) : undefined
   const filtering = search.trim() !== '' || assigneeFilter !== 'all'
 
   return (
@@ -487,11 +522,14 @@ export default function PipelineBoardClient({
           <div className={styles.pipelineTitle}>{pipeline.name}</div>
           {pipeline.description && <div className={styles.pipelineSub}>{pipeline.description}</div>}
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem' }}>
+        <div className={styles.topBarActions}>
           {canManage && (
             <button className={styles.formsBtn} onClick={() => setShowFormsModal(true)}>
               Forms {linkedForms.length > 0 && <span className={styles.formsBadge}>{linkedForms.length}</span>}
             </button>
+          )}
+          {canManage && rejectedStageIds.size > 0 && (
+            <button className={styles.formsBtn} onClick={() => setShowTemplate(true)}>Rejection email</button>
           )}
           {canManage && (
             <button className={styles.addStageBtn} onClick={openAddStage}>+ Add Stage</button>
@@ -504,9 +542,16 @@ export default function PipelineBoardClient({
         <input className={styles.search} placeholder="Search deals…" value={search} onChange={(e) => setSearch(e.target.value)} />
         <select className={styles.filterSelect} value={assigneeFilter} onChange={(e) => setAssigneeFilter(e.target.value)}>
           <option value="all">All assignees</option>
+          <option value="new">New, nobody assigned</option>
           {currentUserId && <option value="mine">My deals</option>}
           {teamMembers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
         </select>
+        {(newCount > 0 || assigneeFilter === 'new') && (
+          <button type="button" className={`${styles.newChip} ${assigneeFilter === 'new' ? styles.newChipOn : ''}`} aria-pressed={assigneeFilter === 'new'}
+                  onClick={() => setAssigneeFilter(assigneeFilter === 'new' ? 'all' : 'new')}>
+            <strong>{newCount} new</strong> {assigneeFilter === 'new' ? '· Show everything' : 'waiting for someone'}
+          </button>
+        )}
         <div style={{ flex: 1 }} />
         <div className={styles.viewToggle}>
           <button className={`${styles.viewBtn} ${view === 'board' ? styles.viewBtnActive : ''}`} onClick={() => setView('board')}>Board</button>
@@ -565,13 +610,13 @@ export default function PipelineBoardClient({
                   <div className={styles.columnTitleRow}>
                     <button className={styles.collapseBtn} onClick={() => toggleCollapse(stage.id)} title="Collapse stage">‹</button>
                     <div className={styles.columnTitle}>{stage.name}</div>
-                    {isMandatory && (
+                    {isMandatory && stage.name !== STAGE_TYPE_LABELS[stage.stage_type] && (
                       <span className={`${styles.mandatoryBadge} ${styles[`mandatoryBadge_${stage.stage_type}`]}`}>
                         {STAGE_TYPE_LABELS[stage.stage_type]}
                       </span>
                     )}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <div className={styles.columnTools}>
                     <span className={styles.columnCount}>{stageEntries.length}</span>
                     {(stage.tasks?.length ?? 0) > 0 && (
                       <span className={styles.autoTaskBadge} title={`Raises ${stage.tasks!.length} task${stage.tasks!.length === 1 ? '' : 's'} when an entry arrives: ${stage.tasks!.map((t) => t.title).join(', ')}`}>
@@ -596,12 +641,15 @@ export default function PipelineBoardClient({
                       <EntryCard
                         key={entry.id}
                         entry={entry}
+                        isNew={isNew(entry)}
                         isDragging={dragEntryId === entry.id}
-                        canDrag={canMoveEntry(entry)}
+                        canWork={canWork}
+                        stages={moveTargets}
+                        onAssign={() => setAssignFor({ entryId: entry.id })}
+                        onMove={(stageId) => handleMoveEntry(entry.id, stageId)}
                         onDragStart={() => handleDragStart(entry.id)}
                         onDragEnd={handleDragEnd}
                         onClick={() => handleOpenEntry(entry)}
-                        showAssigneeError={assigneeGateEntry === entry.id}
                       />
                     ))
                   )}
@@ -623,7 +671,19 @@ export default function PipelineBoardClient({
                 onDragLeave={() => setDragOverStageId(null)}
               >
                 {unsorted.map((entry) => (
-                  <EntryCard key={entry.id} entry={entry} isDragging={dragEntryId === entry.id} canDrag={canMoveEntry(entry)} onDragStart={() => handleDragStart(entry.id)} onDragEnd={handleDragEnd} onClick={() => handleOpenEntry(entry)} showAssigneeError={assigneeGateEntry === entry.id} />
+                  <EntryCard
+                    key={entry.id}
+                    entry={entry}
+                    isNew={isNew(entry)}
+                    isDragging={dragEntryId === entry.id}
+                    canWork={canWork}
+                    stages={moveTargets}
+                    onAssign={() => setAssignFor({ entryId: entry.id })}
+                    onMove={(stageId) => handleMoveEntry(entry.id, stageId)}
+                    onDragStart={() => handleDragStart(entry.id)}
+                    onDragEnd={handleDragEnd}
+                    onClick={() => handleOpenEntry(entry)}
+                  />
                 ))}
               </div>
             </div>
@@ -657,28 +717,24 @@ export default function PipelineBoardClient({
                   {rows.map((entry) => (
                     <div key={entry.id} className={styles.listRow} onClick={() => handleOpenEntry(entry)}>
                       <div className={styles.listRowMain}>
-                        <div className={styles.listRowTitle}>{entry.title || 'Untitled submission'}</div>
+                        <div className={styles.listRowTitle}>{entry.title || 'Untitled submission'}{isNew(entry) && <span className={styles.newTag}>New</span>}</div>
                         <div className={styles.listRowMeta}>
                           {entry.submitter_name && <span>{entry.submitter_name}</span>}
                           {(entry.flags ?? []).map((f) => <span key={f} className={styles.entryFlag}>{f}</span>)}
                           <span>{new Date(entry.submitted_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-                          {(entry.assignees ?? []).map((a) => (
-                            <span key={a.user_id} className={styles.entryAssigneeChip}>
-                              <Avatar name={a.name} photoUrl={a.photo_url} size="xs" />
-                              {a.name.split(' ')[0]}
-                            </span>
-                          ))}
                         </div>
                       </div>
-                      {canMoveEntry(entry) ? (
+                      <AssignButton entry={entry} canWork={canWork} onAssign={() => setAssignFor({ entryId: entry.id })} />
+                      {canWork ? (
                         <select
+                          aria-label="Stage"
                           className={styles.listRowStage}
                           value={entry.stage_id ?? ''}
                           onClick={(e) => e.stopPropagation()}
                           onChange={(e) => handleMoveEntry(entry.id, e.target.value || null)}
                         >
                           <option value="">Unsorted</option>
-                          {sortedStages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                          {sortedStages.map((s) => <option key={s.id} value={s.id} disabled={s.stage_type === 'accepted' && !canAccept && !entry.has_active_deal}>{s.name}</option>)}
                         </select>
                       ) : (
                         <span className={styles.listRowStageStatic}>{stageName}</span>
@@ -695,37 +751,9 @@ export default function PipelineBoardClient({
         </div>
       )}
 
-      {/* Rejection reason modal */}
-      {rejectionPending && (
-        <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && setRejectionPending(null)}>
-          <div className={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
-            <div className={styles.modalTitle}>Reason for Rejection</div>
-            <p style={{ fontSize: '0.875rem', color: 'var(--color-muted)', marginTop: '-1rem', marginBottom: '1.25rem', lineHeight: 1.55 }}>
-              Provide a reason — this will be stored with the submission.
-            </p>
-            <div className={styles.field}>
-              <label className={styles.label}>Reason <span style={{ fontWeight: 400 }}>(optional)</span></label>
-              <textarea
-                className={styles.input}
-                style={{ resize: 'vertical', minHeight: 80, fontFamily: 'inherit', lineHeight: 1.5 }}
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="e.g. Stage too early, outside our thesis, valuation mismatch…"
-                autoFocus
-                rows={3}
-              />
-            </div>
-            <div className={styles.modalActions}>
-              <button className={styles.cancelBtn} onClick={() => setRejectionPending(null)}>Cancel</button>
-              <button className={styles.rejectConfirmBtn} onClick={handleConfirmRejection}>Confirm Rejection</button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Stage questions modal (move-in capture + admin edit) */}
       {answerModal && (
-        <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && !answerPending && setAnswerModal(null)}>
+        <div className={`${styles.overlay} ${styles.overlayTop}`} onMouseDown={(e) => e.target === e.currentTarget && !answerPending && setAnswerModal(null)}>
           <div className={styles.modal} onMouseDown={(e) => e.stopPropagation()}>
             <div className={styles.modalTitle}>{answerModal.stageName}</div>
             <p style={{ fontSize: '0.875rem', color: 'var(--color-muted)', marginTop: '-1rem', marginBottom: '1.25rem', lineHeight: 1.55 }}>
@@ -781,7 +809,7 @@ export default function PipelineBoardClient({
       {acceptancePending && (() => {
         const entry = entries.find((e) => e.id === acceptancePending.entryId)
         return (
-          <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && !isAccepting && setAcceptancePending(null)}>
+          <div className={`${styles.overlay} ${styles.overlayTop}`} onMouseDown={(e) => e.target === e.currentTarget && setAcceptancePending(null)}>
             <div className={`${styles.modal} ${styles.acceptModal}`} onMouseDown={(e) => e.stopPropagation()}>
               <div className={styles.modalTitle}>Accept Deal</div>
               <p style={{ fontSize: '0.875rem', color: 'var(--color-muted)', marginTop: '-1rem', marginBottom: '1.25rem', lineHeight: 1.55 }}>
@@ -856,9 +884,9 @@ export default function PipelineBoardClient({
               {acceptError && <p className={styles.errorMsg}>{acceptError}</p>}
 
               <div className={styles.modalActions}>
-                <button className={styles.cancelBtn} onClick={() => setAcceptancePending(null)} disabled={isAccepting}>Cancel</button>
-                <button className={styles.acceptConfirmBtn} onClick={handleConfirmAcceptance} disabled={isAccepting}>
-                  {isAccepting ? 'Accepting…' : 'Accept Deal →'}
+                <button className={styles.cancelBtn} onClick={() => setAcceptancePending(null)}>Cancel</button>
+                <button className={styles.acceptConfirmBtn} onClick={handleConfirmAcceptance}>
+                  Accept Deal →
                 </button>
               </div>
             </div>
@@ -1022,16 +1050,11 @@ export default function PipelineBoardClient({
                     <span className={styles.processNow}>
                       {isRejected ? 'Rejected' : at >= 0 ? `Step ${at + 1} of ${path.length}: ${path[at].name}` : 'Not in a stage yet'}
                     </span>
-                    {next && canMoveEntry(selectedEntry) && (
+                    {next && canWork && (next.stage_type !== 'accepted' || canAccept) && (
                       <button
                         type="button"
                         className={styles.nextStageBtn}
-                        onClick={() => {
-                          handleMoveEntry(selectedEntry.id, next.id)
-                          if (!acceptedStageIds.has(next.id) && !stageHasQuestions(next.id) && (selectedEntry.assignees?.length ?? 0) > 0) {
-                            setSelectedEntry((prev) => prev ? { ...prev, stage_id: next.id } : null)
-                          }
-                        }}
+                        onClick={() => handleMoveEntry(selectedEntry.id, next.id)}
                       >
                         Move to {next.name} →
                       </button>
@@ -1070,74 +1093,38 @@ export default function PipelineBoardClient({
                 <span className={styles.rejectionReasonText}>{selectedEntry.rejection_reason}</span>
               </div>
             )}
+            {canWork && selectedEntry.submitter_email && selectedEntry.stage_id && rejectedStageIds.has(selectedEntry.stage_id) && (
+              <button type="button" className={`${styles.formsBtn} ${styles.emailBtn}`} onClick={() => setEmailEntryId(selectedEntry.id)}>Write the rejection email</button>
+            )}
 
-            {/* Multi-assignees */}
-            {canManage && (
-              <div className={styles.field}>
-                <label className={styles.label}>Assigned To</label>
-                <div className={styles.assigneeChips}>
-                  {(selectedEntry.assignees ?? []).map((a) => (
-                    <span key={a.user_id} className={styles.assigneeChip}>
-                      <Avatar name={a.name} photoUrl={a.photo_url} size="xs" />
-                      {a.name}
-                      <button className={styles.assigneeChipRemove} onClick={() => handleRemoveAssignee(selectedEntry.id, a.user_id)} title="Remove">×</button>
-                    </span>
-                  ))}
-                  {(() => {
-                    const assignedIds = new Set((selectedEntry.assignees ?? []).map((a) => a.user_id))
-                    const available = teamMembers.filter((m) => !assignedIds.has(m.id))
-                    if (available.length === 0) return null
-                    return (
-                      <select
-                        className={styles.assigneeAdd}
-                        value=""
-                        onChange={(e) => { if (e.target.value) handleAddAssignee(selectedEntry.id, e.target.value) }}
-                      >
-                        <option value="">+ Add person</option>
-                        {available.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-                      </select>
-                    )
-                  })()}
-                </div>
+            {/* Who is on it */}
+            <div className={styles.field}>
+              <label className={styles.label}>Assigned To</label>
+              <div className={styles.assigneeChips}>
+                {(selectedEntry.assignees ?? []).map((a) => (
+                  <span key={a.user_id} className={styles.assigneeChip}>
+                    <Avatar name={a.name} photoUrl={a.photo_url} size="xs" />
+                    {a.name}
+                    {canWork && <button className={styles.assigneeChipRemove} onClick={() => handleRemoveAssignee(selectedEntry.id, a.user_id)} aria-label={`Remove ${a.name}`}>×</button>}
+                  </span>
+                ))}
+                {canWork
+                  ? <button type="button" className={styles.selfAssignBtn} onClick={() => setAssignFor({ entryId: selectedEntry.id })}>+ Assign</button>
+                  : (selectedEntry.assignees ?? []).length === 0 && <span className={styles.entryMeta}>Nobody yet</span>}
               </div>
-            )}
-            {!canManage && ((selectedEntry.assignees ?? []).length > 0 || (canSelfAssign && currentUserId)) && (
-              <div className={styles.field}>
-                <label className={styles.label}>Assigned To</label>
-                <div className={styles.assigneeChips}>
-                  {(selectedEntry.assignees ?? []).map((a) => (
-                    <span key={a.user_id} className={styles.assigneeChip} style={{ cursor: 'default' }}>
-                      <Avatar name={a.name} photoUrl={a.photo_url} size="xs" />
-                      {a.name}
-                    </span>
-                  ))}
-                  {/* Associates put themselves on an entry (and so can move it), or take themselves off. */}
-                  {canSelfAssign && currentUserId && (
-                    (selectedEntry.assignees ?? []).some((a) => a.user_id === currentUserId)
-                      ? <button type="button" className={styles.selfAssignBtn} onClick={() => handleRemoveAssignee(selectedEntry.id, currentUserId)}>Unassign me</button>
-                      : <button type="button" className={styles.selfAssignBtn} onClick={() => handleAddAssignee(selectedEntry.id, currentUserId)}>+ Assign me</button>
-                  )}
-                </div>
-              </div>
-            )}
+            </div>
 
             {/* Stage */}
             <div className={styles.field}>
               <label className={styles.label}>Stage</label>
-              {canMoveEntry(selectedEntry) ? (
+              {canWork ? (
                 <select
                   className={styles.select}
                   value={selectedEntry.stage_id ?? ''}
-                  onChange={(e) => {
-                    const newStageId = e.target.value || null
-                    handleMoveEntry(selectedEntry.id, newStageId)
-                    if (newStageId && !rejectedStageIds.has(newStageId) && !acceptedStageIds.has(newStageId) && !stageHasQuestions(newStageId)) {
-                      setSelectedEntry((prev) => prev ? { ...prev, stage_id: newStageId } : null)
-                    }
-                  }}
+                  onChange={(e) => handleMoveEntry(selectedEntry.id, e.target.value || null)}
                 >
                   <option value="">Unsorted</option>
-                  {sortedStages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                  {sortedStages.map((s) => <option key={s.id} value={s.id} disabled={s.stage_type === 'accepted' && !canAccept && !selectedEntry.has_active_deal}>{s.name}</option>)}
                 </select>
               ) : (
                 <div className={styles.input} style={{ color: 'var(--color-muted)', cursor: 'default', userSelect: 'none' }}>
@@ -1153,7 +1140,7 @@ export default function PipelineBoardClient({
                 className={styles.select}
                 value={selectedEntry.company_id ?? ''}
                 onChange={(e) => handleLinkCompany(selectedEntry.id, e.target.value || null)}
-                disabled={readOnly}
+                disabled={!canAccept}
               >
                 <option value="">Not linked</option>
                 {companyOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -1284,40 +1271,106 @@ export default function PipelineBoardClient({
           </div>
         </div>
       )}
+      {assignFor && assignEntry && (
+        <AssignDialog
+          title={assignEntry.title || 'this entry'}
+          assigned={(assignEntry.assignees ?? []).map((a) => a.user_id)}
+          people={teamMembers}
+          meId={currentUserId}
+          movingTo={assignFor.moveTo ? pipeline.stages.find((s) => s.id === assignFor.moveTo)?.name : null}
+          onAdd={(userId) => {
+            handleAddAssignee(assignFor.entryId, userId)
+            if (assignFor.moveTo) {
+              setAssignFor(null)
+              handleMoveEntry(assignFor.entryId, assignFor.moveTo, true)
+            }
+          }}
+          onRemove={(userId) => handleRemoveAssignee(assignFor.entryId, userId)}
+          onClose={() => setAssignFor(null)}
+        />
+      )}
+      {rejectEntryRow && (
+        <RejectDialog
+          key={rejectEntryRow.id}
+          entry={rejectEntryRow}
+          pipeline={pipeline}
+          sender={currentUserName}
+          senderEmail={currentUserEmail}
+          organisation={organisation}
+          emailOnly={!rejectionPending}
+          onReject={handleConfirmRejection}
+          onClose={() => { setRejectionPending(null); setEmailEntryId(null) }}
+        />
+      )}
+      {showTemplate && (
+        <RejectionTemplateDialog
+          pipeline={pipeline}
+          onSaved={(subject, body) => setPipeline((p) => ({ ...p, rejection_email_subject: subject, rejection_email_body: body }))}
+          onClose={() => setShowTemplate(false)}
+        />
+      )}
     </div>
   )
 }
 
-function EntryCard({ entry, isDragging, canDrag, onDragStart, onDragEnd, onClick, showAssigneeError }: {
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+
+/** Who is on it, and the way to change that. */
+function AssignButton({ entry, canWork, onAssign }: { entry: PipelineEntry; canWork: boolean; onAssign: () => void }) {
+  const people = entry.assignees ?? []
+  const names = people.map((a) => a.name).join(', ')
+  const faces = (
+    <>
+      {people.slice(0, 3).map((a) => <Avatar key={a.user_id} name={a.name} photoUrl={a.photo_url} size="xs" />)}
+      <span className={styles.assignName}>{people.length === 1 ? people[0].name.split(' ')[0] : `${people.length} people`}</span>
+    </>
+  )
+  if (!canWork) return people.length > 0 ? <span className={styles.assignStatic} title={names}>{faces}</span> : null
+  return (
+    <button type="button" className={people.length > 0 ? styles.assignBtn : `${styles.assignBtn} ${styles.assignBtnEmpty}`}
+            title={people.length > 0 ? `${names}. Click to change` : undefined}
+            onClick={(e) => { e.stopPropagation(); onAssign() }}>
+      {people.length > 0 ? faces : '+ Assign'}
+    </button>
+  )
+}
+
+function EntryCard({ entry, isNew, isDragging, canWork, stages, onAssign, onMove, onDragStart, onDragEnd, onClick }: {
   entry: PipelineEntry
+  isNew: boolean
   isDragging: boolean
-  canDrag: boolean
+  canWork: boolean
+  stages: PipelineStage[]
+  onAssign: () => void
+  onMove: (stageId: string) => void
   onDragStart: () => void
   onDragEnd: () => void
   onClick: () => void
-  showAssigneeError: boolean
 }) {
   return (
     <div
-      className={`${styles.entryCard} ${isDragging ? styles.entryCardDragging : ''} ${showAssigneeError ? styles.entryCardError : ''}`}
-      draggable={canDrag}
-      onDragStart={canDrag ? onDragStart : undefined}
-      onDragEnd={canDrag ? onDragEnd : undefined}
+      className={`${styles.entryCard} ${canWork ? '' : styles.entryCardStill} ${isDragging ? styles.entryCardDragging : ''}`}
+      draggable={canWork}
+      onDragStart={canWork ? onDragStart : undefined}
+      onDragEnd={canWork ? onDragEnd : undefined}
       onClick={onClick}
     >
-      <div className={styles.entryTitle}>{entry.title || 'Untitled submission'}</div>
-      {entry.submitter_name && <div className={styles.entryMeta}>{entry.submitter_name}</div>}
+      <div className={styles.entryTitle}>{entry.title || 'Untitled submission'}{isNew && <span className={styles.newTag}>New</span>}</div>
+      <div className={styles.entryMeta}>{[entry.submitter_name, shortDate(entry.submitted_at)].filter(Boolean).join(' · ')}</div>
       {entry.form_link_label && <div className={styles.entryLinkLabel}>{entry.form_link_label}</div>}
       {(entry.flags ?? []).map((f) => <div key={f} className={styles.entryFlag}>{f}</div>)}
-      {showAssigneeError && <div className={styles.assigneeGateMsg}>Assign someone first</div>}
-      {(entry.assignees ?? []).length > 0 && (
-        <div className={styles.entryAssignees}>
-          {(entry.assignees ?? []).map((a) => (
-            <span key={a.user_id} className={styles.entryAssigneeChip}>{a.name.split(' ')[0]}</span>
-          ))}
+      {(canWork || (entry.assignees ?? []).length > 0) && (
+        <div className={styles.cardFoot}>
+          <AssignButton entry={entry} canWork={canWork} onAssign={onAssign} />
+          {canWork && (
+            <select className={styles.moveSelect} value="" aria-label={`Move ${entry.title || 'this entry'} to another stage`}
+                    onClick={(e) => e.stopPropagation()} onChange={(e) => { if (e.target.value) onMove(e.target.value) }}>
+              <option value="">Move to</option>
+              {stages.filter((s) => s.id !== entry.stage_id).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          )}
         </div>
       )}
-      <div className={styles.entryDate}>{new Date(entry.submitted_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div>
     </div>
   )
 }

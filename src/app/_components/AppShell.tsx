@@ -105,6 +105,7 @@ export default function AppShell({
   clockSettings = null,
   birthdaysToday = [],
   extraPages = [],
+  pageCounts = {},
 }: {
   user: UserRow
   children: React.ReactNode
@@ -115,6 +116,8 @@ export default function AppShell({
   birthdaysToday?: HrBirthday[]
   /** Pages a flag opens up: Pipelines for Recruitment, the SGP pages for a coordinator. */
   extraPages?: string[]
+  /** Page address -> how many things there need someone. Shown beside the page and on its area. */
+  pageCounts?: Record<string, number>
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -305,8 +308,12 @@ export default function AppShell({
       <Link key={page.href} href={page.href} className={`${styles.pageLink} ${on ? styles.pageLinkOn : ''}`}
             aria-current={on ? 'page' : undefined} onClick={closeMenu}>
         {page.label}
+        {pageCounts[page.href] > 0 && <span className={styles.pageCount} title={`${pageCounts[page.href]} new`}>{pageCounts[page.href]}</span>}
       </Link>
     )
+  }
+  function areaCount(area: NavArea) {
+    return pagesOf(area).reduce((n, p) => n + (pageCounts[p.href] ?? 0), 0)
   }
   function pageList(area: NavArea) {
     return area.groups.map((g) => (
@@ -318,21 +325,23 @@ export default function AppShell({
   }
   const openArea = menu?.kind === 'area' ? menu.id : null
 
-  function areaLink(key: string, label: string, icon: string[], href: string, on: boolean) {
+  function areaLink(key: string, label: string, icon: string[], href: string, on: boolean, count = 0) {
     return (
       <Link key={key} href={href} className={`${styles.area} ${on ? styles.areaOn : ''}`}
             aria-current={on ? 'true' : undefined} onClick={closeMenu}>
         <NavIcon paths={icon} size={22} />
         <span>{label}</span>
+        {count > 0 && <span className={styles.areaCount} aria-label={`${count} new`}>{count > 99 ? '99+' : count}</span>}
       </Link>
     )
   }
-  function areaButton(id: string, label: string, icon: string[], on: boolean) {
+  function areaButton(id: string, label: string, icon: string[], on: boolean, count = 0) {
     return (
       <button key={id} type="button" data-nav-trigger className={`${styles.area} ${on ? styles.areaOn : ''}`}
               aria-expanded={openArea === id} onClick={(e) => toggleMenu({ kind: 'area', id }, e)}>
         <NavIcon paths={icon} size={22} />
         <span>{label}</span>
+        {count > 0 && <span className={styles.areaCount} aria-label={`${count} new`}>{count > 99 ? '99+' : count}</span>}
       </button>
     )
   }
@@ -340,8 +349,8 @@ export default function AppShell({
   function areaItem(area: NavArea, asLink: boolean) {
     const on = openArea ? openArea === area.id : currentAreaId === area.id
     return asLink || pagesOf(area).length === 1
-      ? areaLink(area.id, area.label, area.icon, areaHref(area), on)
-      : areaButton(area.id, area.label, area.icon, on)
+      ? areaLink(area.id, area.label, area.icon, areaHref(area), on, areaCount(area))
+      : areaButton(area.id, area.label, area.icon, on, areaCount(area))
   }
 
   const mainAreas = areas.filter((a) => a.id !== 'admin')

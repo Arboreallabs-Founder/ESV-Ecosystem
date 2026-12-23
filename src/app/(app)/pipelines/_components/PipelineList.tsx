@@ -3,13 +3,26 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { createPipeline, deletePipeline } from '@/app/actions/pipelines'
+import { createPipeline, deletePipeline, setPipelinePinned } from '@/app/actions/pipelines'
+import { alertError } from '@/lib/client-errors'
 import type { Pipeline } from '@/lib/types'
 import styles from '../pipelines.module.css'
 
-export default function PipelineList({ pipelines: initial, canManage }: { pipelines: Pipeline[]; canManage: boolean }) {
+export default function PipelineList({ pipelines: initial, canManage, newCounts = {}, pinnedIds = [] }: { pipelines: Pipeline[]; canManage: boolean; newCounts?: Record<string, number>; pinnedIds?: string[] }) {
   const router = useRouter()
   const [pipelines, setPipelines] = useState(initial)
+  const [pins, setPins] = useState(() => new Set(pinnedIds))
+  const [, startPinTransition] = useTransition()
+  // Pinned first; otherwise the usual order.
+  const ordered = [...pipelines].sort((a, b) => Number(pins.has(b.id)) - Number(pins.has(a.id)))
+  function togglePin(id: string) {
+    const pin = !pins.has(id)
+    const set = (on: boolean) => setPins((prev) => { const n = new Set(prev); if (on) n.add(id); else n.delete(id); return n })
+    set(pin)
+    startPinTransition(async () => {
+      try { await setPipelinePinned(id, pin) } catch (err) { set(!pin); alertError(err) }
+    })
+  }
   const [showAdd, setShowAdd] = useState(false)
   const [name, setName] = useState('')
   const [desc, setDesc] = useState('')
@@ -78,7 +91,7 @@ export default function PipelineList({ pipelines: initial, canManage }: { pipeli
         </div>
       ) : (
         <div className={styles.grid}>
-          {pipelines.map((p) => (
+          {ordered.map((p) => (
             <div key={p.id} className={styles.cardWrapper}>
               <Link href={`/pipelines/${p.id}`} className={styles.card}>
                 <div className={styles.cardName}>{p.name}</div>
@@ -86,6 +99,7 @@ export default function PipelineList({ pipelines: initial, canManage }: { pipeli
                 <div className={styles.cardMeta}>
                   <span className={styles.metaItem}>{p.stages.length} stage{p.stages.length !== 1 ? 's' : ''}</span>
                   <span className={styles.metaItem}>{p.entry_count} entr{p.entry_count !== 1 ? 'ies' : 'y'}</span>
+                  {newCounts[p.id] > 0 && <span className={styles.metaNew}>{newCounts[p.id]} new</span>}
                 </div>
                 <div className={styles.stageRow}>
                   {p.stages.slice(0, 5).map((s) => (
@@ -96,6 +110,12 @@ export default function PipelineList({ pipelines: initial, canManage }: { pipeli
                   {p.stages.length > 5 && <span className={styles.stageMore}>+{p.stages.length - 5}</span>}
                 </div>
               </Link>
+              <button type="button" className={`${styles.pinBtn} ${canManage ? styles.pinBtnShifted : ''} ${pins.has(p.id) ? styles.pinBtnOn : ''}`} aria-pressed={pins.has(p.id)}
+                      onClick={() => togglePin(p.id)} title={pins.has(p.id) ? 'Unpin' : 'Pin to the top of your list'} aria-label={`${pins.has(p.id) ? 'Unpin' : 'Pin'} ${p.name}`}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill={pins.has(p.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M9 3h6l-1 7 4 4H6l4-4-1-7Z" /><path d="M12 14v7" />
+                </svg>
+              </button>
               {canManage && (
                 <button className={styles.cardDeleteBtn} onClick={(e) => openDelete(e, p)} title="Delete pipeline">
                   ✕

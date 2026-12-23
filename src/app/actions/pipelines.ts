@@ -3,18 +3,23 @@
 import { UserFacingError, dbFailure } from '@/lib/action-errors'
 import { revalidatePath } from 'next/cache'
 import { requireRole, requireAuth } from '@/lib/guards'
+import { notify } from '@/lib/notifications'
 import type { StageQuestionFieldType } from '@/lib/types'
 
 const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
 
-async function requireInternal() {
-  const { supabase } = await requireRole(['founder', 'admin', 'associate'])
-  return supabase
-}
-
 async function requireAdmin() {
   const { supabase, userId, orgId } = await requireRole(['founder', 'admin'])
   return { supabase, userId, orgId }
+}
+
+/** Keeps a pipeline at the top of the caller's own list. */
+export async function setPipelinePinned(pipelineId: string, pinned: boolean) {
+  const { supabase, userId } = await requireAuth()
+  const { error } = pinned
+    ? await supabase.from('pipeline_pins').insert({ user_id: userId, pipeline_id: pipelineId })
+    : await supabase.from('pipeline_pins').delete().eq('user_id', userId).eq('pipeline_id', pipelineId)
+  if (error && error.code !== '23505') throw dbFailure(pinned ? 'pin that pipeline' : 'unpin that pipeline', error)
 }
 
 export async function createPipeline(name: string, description: string) {
@@ -80,30 +85,53 @@ export async function deleteStage(stageId: string) {
   // No revalidatePath — router.refresh() in component
 }
 
-async function assertAssignedIfAssociate(supabase: Awaited<ReturnType<typeof requireAuth>>['supabase'], entryId: string, userId: string) {
-  const { data: userRow } = await supabase.from('users').select('role').eq('id', userId).single()
-  // hr and general reach a pipeline's entries only where recruitment lets them (20261130000000).
-  if (!['associate', 'hr', 'general'].includes(userRow?.role ?? '')) return
-  const { data } = await supabase
-    .from('pipeline_entry_assignees')
-    .select('user_id')
-    .eq('entry_id', entryId)
-    .eq('user_id', userId)
-    .maybeSingle()
-  if (!data) throw new UserFacingError('You can only move entries assigned to you.')
+/** Everyone internal works the pipelines: assigns people and moves entries. Outside contractors only
+    look. Which pipelines HR reaches is up to RLS (the recruitment ones). */
+async function requirePipelineWorker() {
+  const ctx = await requireRole(['founder', 'admin', 'associate', 'general', 'hr', 'super_admin'])
+  if (ctx.isExternal) throw new UserFacingError('Only the internal team can change pipeline entries.')
+  return ctx
+}
+type WorkerCtx = Awaited<ReturnType<typeof requirePipelineWorker>>
+
+/** Puts the entry in a stage and records the move. RLS answers a refused update with no rows and no
+    error, so the rows are what says whether it happened. */
+async function placeEntry({ supabase, userId }: WorkerCtx, entryId: string, stageId: string | null, patch: Record<string, unknown> = {}) {
+  const [{ data: current }, { data: stage }] = await Promise.all([
+    supabase.from('pipeline_entries').select('stage_id, pipeline_id, active_deals(id)').eq('id', entryId).maybeSingle(),
+    stageId
+      ? supabase.from('pipeline_stages').select('stage_type, pipeline_id').eq('id', stageId).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ])
+  if (!current) throw new UserFacingError('That entry could not be found.')
+  if (stageId && stage?.pipeline_id !== current.pipeline_id) throw new UserFacingError('That stage is not on this pipeline.')
+  const hasDeal = !!one(current.active_deals as Array<{ id: string }> | { id: string } | null)
+  if (stage?.stage_type === 'accepted' && !hasDeal) {
+    throw new UserFacingError('Accepting creates an Active Deal, so a founder, admin or associate has to do it.')
+  }
+  const { data: moved, error } = await supabase.from('pipeline_entries').update({ stage_id: stageId, ...patch }).eq('id', entryId).select('id')
+  if (error) throw dbFailure('move the entry', error)
+  if (!moved?.length) throw new UserFacingError('That entry could not be moved. You may not have permission.')
+  const { error: histErr } = await supabase.from('pipeline_entry_stage_history').insert({
+    entry_id: entryId, from_stage_id: current.stage_id ?? null, to_stage_id: stageId, moved_by: userId,
+  })
+  if (histErr) console.error('[pipelines] stage history write failed:', histErr.message)
+}
+
+async function notifyAssigned({ supabase, userId, orgId }: Pick<WorkerCtx, 'supabase' | 'userId' | 'orgId'>, entryId: string, userIds: string[]) {
+  if (userIds.every((id) => id === userId)) return
+  const { data: entry } = await supabase.from('pipeline_entries').select('title, pipeline_id, pipeline:pipelines(name)').eq('id', entryId).maybeSingle()
+  if (!entry) return
+  await notify(supabase, {
+    orgId, userIds, actorId: userId, kind: 'task_assigned',
+    title: `You were assigned ${entry.title || 'a pipeline entry'}`,
+    body: one(entry.pipeline as { name: string } | { name: string }[] | null)?.name ?? null,
+    link: `/pipelines/${entry.pipeline_id}?entry=${entryId}`,
+  })
 }
 
 export async function moveEntry(entryId: string, stageId: string | null) {
-  const { supabase, userId } = await requireAuth()
-  await assertAssignedIfAssociate(supabase, entryId, userId)
-  const { data: current } = await supabase.from('pipeline_entries').select('stage_id').eq('id', entryId).single()
-  await supabase.from('pipeline_entries').update({ stage_id: stageId }).eq('id', entryId)
-  await supabase.from('pipeline_entry_stage_history').insert({
-    entry_id: entryId,
-    from_stage_id: current?.stage_id ?? null,
-    to_stage_id: stageId,
-    moved_by: userId,
-  })
+  await placeEntry(await requirePipelineWorker(), entryId, stageId)
 }
 
 export async function getEntryStageHistory(entryId: string) {
@@ -127,32 +155,36 @@ export async function deleteEntry(entryId: string) {
   if (error) throw dbFailure('save that', error)
 }
 
-/** Founders/admins assign anyone; an associate may add or remove only themselves (2026-10-29),
-    which is also what lets them move the entry, since moves need you to be on it. */
-async function requireAssigneeChange(targetUserId: string) {
-  const ctx = await requireRole(['founder', 'admin', 'associate'])
-  if (ctx.role === 'associate' && targetUserId !== ctx.userId) {
-    throw new UserFacingError('Associates can assign or unassign only themselves.')
-  }
-  return ctx
-}
-
 export async function addAssignee(entryId: string, userId: string) {
-  const { supabase } = await requireAssigneeChange(userId)
-  const { error } = await supabase.from('pipeline_entry_assignees').insert({ entry_id: entryId, user_id: userId })
-  if (error && error.code !== '23505') throw dbFailure('assign that', error)
+  const ctx = await requirePipelineWorker()
+  const { data: person } = await ctx.supabase.from('users').select('role').eq('id', userId).maybeSingle()
+  if (!person || person.role === 'franchise_partner') throw new UserFacingError('Only someone on the internal team can be assigned.')
+  const { error } = await ctx.supabase.from('pipeline_entry_assignees').insert({ entry_id: entryId, user_id: userId })
+  if (error?.code === '23505') return
+  if (error) throw dbFailure('assign that', error)
+  await notifyAssigned(ctx, entryId, [userId])
 }
 
 export async function removeAssignee(entryId: string, userId: string) {
-  const { supabase } = await requireAssigneeChange(userId)
+  const { supabase } = await requirePipelineWorker()
   const { error } = await supabase.from('pipeline_entry_assignees').delete().eq('entry_id', entryId).eq('user_id', userId)
   if (error) throw dbFailure('unassign that', error)
 }
 
 export async function rejectEntry(entryId: string, stageId: string, reason: string) {
-  const { supabase, userId } = await requireAuth()
-  await assertAssignedIfAssociate(supabase, entryId, userId)
-  await supabase.from('pipeline_entries').update({ stage_id: stageId, rejection_reason: reason.trim() || null }).eq('id', entryId)
+  await placeEntry(await requirePipelineWorker(), entryId, stageId, { rejection_reason: reason.trim() || null })
+}
+
+/** The wording drafted when an entry is rejected. Blank goes back to the default. */
+export async function saveRejectionEmail(pipelineId: string, subject: string, body: string) {
+  const { supabase } = await requireAdmin()
+  if (subject.trim().length > 200) throw new UserFacingError('The subject must be at most 200 characters.')
+  if (body.trim().length > 4000) throw new UserFacingError('The message must be at most 4000 characters.')
+  const { data, error } = await supabase.from('pipelines')
+    .update({ rejection_email_subject: subject.trim() || null, rejection_email_body: body.trim() || null })
+    .eq('id', pipelineId).select('id')
+  if (error) throw dbFailure('save the rejection email', error)
+  if (!data?.length) throw new UserFacingError('That pipeline could not be updated.')
 }
 
 // ── Stage questions (custom stages) ──────────────────────────────────────────
@@ -296,17 +328,9 @@ export async function moveEntryWithStageAnswers(
   stageId: string,
   answers: Array<{ questionId: string; value: string }>,
 ) {
-  const { supabase, userId, orgId } = await requireAuth()
-  await assertAssignedIfAssociate(supabase, entryId, userId)
-  const { data: current } = await supabase.from('pipeline_entries').select('stage_id').eq('id', entryId).single()
-  await supabase.from('pipeline_entries').update({ stage_id: stageId }).eq('id', entryId)
-  await supabase.from('pipeline_entry_stage_history').insert({
-    entry_id: entryId,
-    from_stage_id: current?.stage_id ?? null,
-    to_stage_id: stageId,
-    moved_by: userId,
-  })
-  await upsertStageAnswers(supabase, entryId, orgId, answers)
+  const ctx = await requirePipelineWorker()
+  await placeEntry(ctx, entryId, stageId)
+  await upsertStageAnswers(ctx.supabase, entryId, ctx.orgId, answers)
 }
 
 // Edit answers later (admins) without moving.
@@ -392,13 +416,13 @@ export type CreateEntryInput = {
   company_id?: string | null
   submitter_name?: string | null
   submitter_email?: string | null
-  /** Who's on it. Defaults to the caller. Associates may only put themselves. */
+  /** Who's on it. Defaults to the caller. */
   assignee_ids?: string[]
 }
 
 /** Create a pipeline entry by hand (until now entries only came from form submissions). */
 export async function createEntry(input: CreateEntryInput): Promise<string> {
-  const { supabase, userId, role } = await requireRole(['founder', 'admin', 'associate'])
+  const { supabase, userId, orgId } = await requireRole(['founder', 'admin', 'associate'])
   const title = input.title?.trim()
   if (!title) throw new UserFacingError('A title is required.')
   if (title.length > 200) throw new UserFacingError('The title must be at most 200 characters.')
@@ -422,9 +446,6 @@ export async function createEntry(input: CreateEntryInput): Promise<string> {
   if (stage.stage_type === 'rejected') throw new UserFacingError('An entry cannot be created straight into Rejected.')
 
   const assignees = Array.from(new Set(input.assignee_ids?.length ? input.assignee_ids : [userId]))
-  if (role === 'associate' && assignees.some((id) => id !== userId)) {
-    throw new UserFacingError('Associates can assign only themselves.')
-  }
 
   if (input.company_id) {
     const { data: company } = await supabase.from('companies').select('id').eq('id', input.company_id).maybeSingle()
@@ -451,6 +472,7 @@ export async function createEntry(input: CreateEntryInput): Promise<string> {
   if (assignees.length) {
     const { error: aErr } = await supabase.from('pipeline_entry_assignees').insert(assignees.map((u) => ({ entry_id: entryId, user_id: u })))
     if (aErr) throw dbFailure('assign the entry', aErr)
+    await notifyAssigned({ supabase, userId, orgId }, entryId, assignees)
   }
   const { error: mErr } = await supabase.from('pipeline_entries').update({ stage_id: stage.id }).eq('id', entryId)
   if (mErr) throw dbFailure('place the entry in its stage', mErr)
@@ -463,7 +485,7 @@ export async function createEntry(input: CreateEntryInput): Promise<string> {
 /**
  * Move an entry to a stage with the board's rules enforced server-side:
  *  - the stage must be in the entry's pipeline
- *  - associates may move only entries they're assigned to; nobody may move an unassigned entry
+ *  - nobody may move an unassigned entry
  *  - Rejected needs a reason
  *  - Accepted is refused (it creates an Active Deal and needs deal categories — the board does it),
  *    except moving an already-accepted entry back, which the board also allows without the flow
@@ -495,7 +517,6 @@ export async function moveEntryChecked(
   const s = stage as unknown as StageRow & { questions: Array<{ id: string; label: string; field_type: string; required: boolean }> }
   if (e.stage_id === s.id) throw new UserFacingError(`The entry is already in ${s.name}.`)
 
-  await assertAssignedIfAssociate(supabase, entryId, userId)
   if ((e.assignees ?? []).length === 0) throw new UserFacingError('Assign someone to this entry before moving it.')
 
   const hasDeal = Array.isArray(e.active_deals) ? e.active_deals.length > 0 : !!e.active_deals

@@ -50,6 +50,11 @@ board (`/pipelines/[id]`) — mandatory Lead/Accepted/Rejected stages plus custo
 typed question fields per custom stage, multi-assignee, rejection-reason capture, drag-and-drop.
 Accepting an entry creates an **Active Deal**.
 
+Everyone internal assigns and moves from the card itself ("+ Assign", "Move to"); an unassigned entry
+asks who is taking it, then moves. New entries (first stage, nobody assigned) are counted in the menu,
+on each pipeline and on the board. Rejecting drafts an email from the pipeline's template and opens it
+in the sender's Gmail; the app itself sends no email. Pipelines can be pinned to the top per person.
+
 Each entry shows the pipeline as a step-by-step bar (every stage in order, Rejected off to the side)
 with a **Move to next stage** button, alongside the board's drag-and-drop. Stages stay freely
 addable and removable, and each one (Lead, Accepted and Rejected included, via their ⚙) can carry

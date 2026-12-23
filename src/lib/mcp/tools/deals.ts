@@ -138,9 +138,8 @@ export function registerDealTools(server: McpServer) {
     owner_ids?: string[]; state: DealState; total_raise?: number; external_raised?: number; min_ticket?: number
     valuation?: number; valuation_basis?: 'pre' | 'post'; notes?: string
   }) => {
-    const { supabase, userId, role } = await requireRole(['founder', 'admin', 'associate'])
+    const { supabase, userId } = await requireRole(['founder', 'admin', 'associate'])
     const owners = Array.from(new Set(args.owner_ids?.length ? args.owner_ids : [userId]))
-    if (role === 'associate' && owners.some((o) => o !== userId)) return refuse('Associates can assign only themselves.')
     if (args.total_raise != null && args.external_raised != null && args.external_raised > args.total_raise) {
       return refuse('external_raised is larger than total_raise.')
     }

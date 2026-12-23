@@ -221,16 +221,7 @@ export async function acceptDeal(
     fieldValues: Record<string, string> // fieldId → value
   }>,
 ) {
-  const { supabase, userId, role } = await requireInternal()
-  if (role === 'associate') {
-    const { data } = await supabase
-      .from('pipeline_entry_assignees')
-      .select('user_id')
-      .eq('entry_id', entryId)
-      .eq('user_id', userId)
-      .maybeSingle()
-    if (!data) throw new UserFacingError('Associates can only accept entries assigned to them.')
-  }
+  const { supabase, userId } = await requireInternal()
 
   // Move entry to accepted stage
   await supabase.from('pipeline_entries').update({ stage_id: stageId }).eq('id', entryId)

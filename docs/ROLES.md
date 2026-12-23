@@ -220,8 +220,10 @@ Approvals below. This is not a user-facing escalations capability.
 
 ### Pipelines & Forms (intake)
 - **Build / edit / delete forms and pipelines, manage stages**: Founder / Admin only.
-- **View the pipeline Kanban board, move entries, manage assignees**: Internal roles. Associates can
-  update entries **assigned to them**.
+- **View the pipeline Kanban board, move entries, manage assignees**: everyone internal, on any entry
+  they can see, assigned to them or not. HR reaches only the recruitment pipelines. Outside contractors
+  (`is_external`) only look. Accepting stays with founder/admin/associate, as it creates an Active Deal.
+- **Word the rejection email**: Founder / Admin, per pipeline. **Pin a pipeline**: anyone, for themselves.
 - **Generate personalised submission links** (`/f/[token]`): all authenticated roles, incl. partners.
 - **Assignees** on a deal/entry: any internal user can be assigned; **partners can never be assigned**.
 - **Partners** have no pipeline board; they see **My Submissions** — the entries that came in through
@@ -232,7 +234,7 @@ Approvals below. This is not a user-facing escalations capability.
 - **Define**: Founder / Admin attach question fields (label + type: text/numeric/percentage/url +
   required) to **custom** stages when creating/editing a stage. Lead/Accepted/Rejected never carry
   questions (Accepted keeps its categories modal, Rejected its reason modal).
-- **Answer**: when **anyone who can move an entry** (founder/admin, or an associate assigned to it)
+- **Answer**: when **anyone who can move an entry** (everyone internal, except outside contractors)
   moves it **into** a stage with questions, they must answer the required ones before the move commits.
 - **Edit later**: Founder / Admin can edit a stage's recorded answers from the entry detail card;
   associates only set them at move-time.
@@ -245,8 +247,8 @@ Approvals below. This is not a user-facing escalations capability.
   - **Partners** see every deal in the org but, within a deal, only the investors **they referred**,
     with totals (Total Investment / Total Earnings) calculated from those referrals only. The entire
     deal detail panel is **read-only** for partners. Deals they sourced via their link are tagged "via [their name]".
-- **Accept a deal** (move a pipeline entry to Accepted, creating the active deal): Internal.
-  Associates may only accept entries **assigned to them**.
+- **Accept a deal** (move a pipeline entry to Accepted, creating the active deal): Founder / Admin /
+  Associate.
 - **Manage deal investors** (add/remove, set investing Yes/No, amounts) and **fees** (add/edit/
   toggle/delete): Internal only.
 
@@ -564,7 +566,8 @@ text either way.
 - **Task comments follow edit rights.** Associate/general/hr can comment on any task they can edit:
   assigned to them, created by them or handed out by them (previously only assigned to them, so the
   person who handed a task out got 42501 commenting on it). General Leads over general users' tasks.
-- **Associates assign themselves on pipelines.** "+ Assign me" / "Unassign me" on an entry; the
+- **Associates assign themselves on pipelines.** *(Superseded 2026-12-23: everyone internal assigns
+  anyone and moves any entry.)* "+ Assign me" / "Unassign me" on an entry; the
   server refuses an associate adding or removing anyone else. Being assigned is what lets them move it.
 - **Referrers see progress.** Anyone whose link brought an entry in, on any pipeline, sees it on
   Refer to ESV with the pipeline's stages as a step bar (`get_my_referral_progress()`; stage names

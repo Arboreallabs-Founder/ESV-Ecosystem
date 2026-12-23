@@ -349,3 +349,28 @@
 /* Floating panels sit over the dark scrim — near-opaque so the scrim cannot wash
    the content out to grey. Still frosted (see the backdrop-filter above). */
 .modal { background: var(--glass-panel); }
+
+.metaNew {
+  margin-left: auto;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Pinning keeps a pipeline at the top of your own list. */
+.cardWrapper > .card .cardName { padding-right: 4rem; }
+.pinBtn {
+  position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
+  width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: var(--radius-sm); background: none; color: var(--color-muted); cursor: pointer;
+  opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+.pinBtnShifted { right: 2.625rem; }
+.cardWrapper:hover .pinBtn, .pinBtn:focus-visible, .pinBtnOn { opacity: 1; }
+.pinBtn:hover { background: rgba(var(--color-primary-rgb), 0.1); color: var(--color-primary); }
+.pinBtnOn { color: var(--color-primary); }
+/* No hover on a touch screen, so it is always there. */
+@media (hover: none) { .pinBtn { opacity: 1; } }

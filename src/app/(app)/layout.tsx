@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getUser, isRecruitment } from '@/lib/user'
 import { fetchUnreadNotificationCount } from '@/lib/notifications'
 import { isSgpApprover, isSgpCoordinator } from '@/lib/partner-companies'
+import { fetchNewEntryCounts } from '@/lib/pipelines'
 import { fetchClockSettings, fetchTodaysBirthdays } from '@/lib/hr-clock'
 import AppShell from '@/app/_components/AppShell'
 
@@ -29,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   //
   // The bell asks for a count and nothing else: every role has notifications (an escalation can be
   // addressed to a partner), and the list itself is only fetched once somebody opens the panel.
-  const [unreadCount, clockSettings, birthdaysToday, extraPages] = await Promise.all([
+  const [unreadCount, clockSettings, birthdaysToday, extraPages, newEntries] = await Promise.all([
     fetchUnreadNotificationCount(),
     canSeeHrClock ? fetchClockSettings() : Promise.resolve(null),
     canSeeHrClock ? fetchTodaysBirthdays() : Promise.resolve([]),
@@ -37,6 +38,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     user.role === 'hr' ? isRecruitment(user.id).then((on) => (on ? ['/pipelines'] : []))
       // The SGP pages turn away anyone without the flag, so only those with it are shown them.
       : ['associate', 'general'].includes(user.role ?? '') ? sgpPages(user.id) : Promise.resolve([]),
+    // The number beside Pipelines: entries nobody has picked up.
+    user.role === 'franchise_partner' ? Promise.resolve({}) : fetchNewEntryCounts(),
   ])
 
   return (
@@ -48,6 +51,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       clockSettings={clockSettings}
       birthdaysToday={birthdaysToday}
       extraPages={extraPages}
+      pageCounts={{ '/pipelines': Object.values(newEntries as Record<string, number>).reduce((a, b) => a + b, 0) }}
     >
       {children}
     </AppShell>

@@ -2,6 +2,21 @@ import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { Pipeline, PipelineEntry } from './types'
 
+/** Pipeline id -> entries still at the first stage with nobody assigned. Empty if it cannot be read. */
+export const fetchNewEntryCounts = cache(async (): Promise<Record<string, number>> => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('new_pipeline_entry_counts')
+  if (error) return {}
+  return Object.fromEntries(((data ?? []) as Array<{ pipeline_id: string; new_count: number }>).map((r) => [r.pipeline_id, Number(r.new_count)]))
+})
+
+/** The pipelines this person has pinned. */
+export const fetchPinnedPipelineIds = cache(async (): Promise<string[]> => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from('pipeline_pins').select('pipeline_id')
+  return error ? [] : (data ?? []).map((r) => r.pipeline_id as string)
+})
+
 export const fetchPipelines = cache(async (): Promise<Pipeline[]> => {
   const supabase = await createClient()
   const [{ data: pipelines }, { data: stages }, { data: counts }] = await Promise.all([
@@ -50,7 +65,7 @@ export const fetchPipelineEntries = cache(async (pipelineId: string): Promise<Pi
     form: e.form ?? null,
     link_creator: e.form_link?.creator ?? null,
     form_link_label: e.form_link?.label ?? null,
-    assignees: (e.assignees ?? []).map((a: any) => ({ user_id: a.user_id, name: a.user?.name ?? 'Unknown' })),
+    assignees: (e.assignees ?? []).map((a: any) => ({ user_id: a.user_id, name: a.user?.name ?? 'Unknown', photo_url: a.user?.photo_url ?? null })),
     has_active_deal: (e.active_deals?.length ?? 0) > 0,
   }))
 })

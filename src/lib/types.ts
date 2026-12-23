@@ -906,6 +906,9 @@ export type Pipeline = {
   created_at: string
   stages: PipelineStage[]
   entry_count: number
+  /** The email drafted on rejection; null uses the default (src/lib/rejection-email.ts). */
+  rejection_email_subject?: string | null
+  rejection_email_body?: string | null
 }
 
 export type StageQuestionFieldType = 'text' | 'numeric' | 'percentage' | 'url' | 'boolean'

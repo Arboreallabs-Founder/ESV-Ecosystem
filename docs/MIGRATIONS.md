@@ -1290,3 +1290,12 @@ own; founders, admins and SGP Coordinators (`sgp_can_coordinate()`) read, raise 
 handle the organisation's. The text cannot be edited once raised. A trigger notifies the coordinators,
 since partners cannot write notifications. Also lets a coordinator file a `partner_investor_referrals`
 row for a partner, which converting a lead to an investor does. The app tolerates this not having run.
+
+### 20261223090931_pipelines_everyone_works.sql
+General users (not `is_external`) and Recruitment (its own pipelines) can assign people and move
+entries: `works_pipeline()`, `works_entry()`, `assignable_colleague()` and the "Staff ..." policies.
+Founders, admins and associates already could; the app was what limited associates.
+`new_pipeline_entry_counts()` counts entries at a lead stage with nobody assigned, as the caller.
+`pipelines.rejection_email_subject/_body` hold a pipeline's own wording (NULL = the default in
+`src/lib/rejection-email.ts`). `pipeline_pins` is each person's own pinned pipelines. The app
+tolerates the counts and pins not being there yet.

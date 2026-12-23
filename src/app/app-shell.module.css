@@ -610,3 +610,20 @@
 }
 
 @keyframes sheetIn { from { transform: translateY(100%); } }
+
+/* How many things on a page need someone: beside its name, and on its area. */
+.pageCount,
+.areaCount {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.pageCount { float: right; }
+.area { position: relative; }
+.areaCount { position: absolute; top: 4px; left: calc(50% + 5px); }
