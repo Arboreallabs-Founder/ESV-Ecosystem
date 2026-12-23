@@ -4,16 +4,16 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { alertError } from '@/lib/client-errors'
 import { addPartnerLedgerEntry, deletePartnerLedgerEntry } from '@/app/actions/partners'
-import {
-  LEDGER_ENTRY_TYPES, LEDGER_ENTRY_LABELS, LEDGER_ENTRY_HINTS, LEDGER_ENTRY_DIRECTION,
-} from '@/lib/types'
+import { buildLedgerStatement } from '@/lib/partner-ledger'
+import { LEDGER_ENTRY_TYPES, LEDGER_ENTRY_LABELS, LEDGER_ENTRY_HINTS } from '@/lib/types'
 import type {
   PartnerLedgerEntry, PartnerLedgerEntryType, PartnerLedgerSummary,
 } from '@/lib/types'
 import styles from '../earnings.module.css'
 
 /**
- * A partner's account with us: the buy-in, what has been paid against it, and what we have paid out.
+ * A partner's account with us, as a debit/credit statement with a running balance. How each line posts
+ * is in src/lib/partner-ledger.ts.
  *
  * One component for both sides, like the earnings view — the partner reads it on /earnings, an
  * admin reads and writes it on /admin/partners/[id]. A second copy would be a second answer to
@@ -56,13 +56,16 @@ export default function PartnerLedger({
   const they = voice === 'first' ? 'Your' : 'Their'
   // Earned, less what has already been settled by a payout or an adjustment.
   const owedToPartner = earned - summary.earnings_settled
+  const statement = buildLedgerStatement(entries)
+  // Only a line that moves cash can carry tax: the partnership fee has no GST, and a set-off pays nothing.
+  const taxed = entryType === 'payout' || entryType === 'payment'
 
   function submit() {
     const parsed = Number(amount.replace(/[,\s₹]/g, ''))
     start(async () => {
       try {
-        const gstParsed = gst.trim() === '' ? null : Number(gst.replace(/[,\s₹]/g, ''))
-        const tdsParsed = tds.trim() === '' ? null : Number(tds.replace(/[,\s₹]/g, ''))
+        const gstParsed = !taxed || gst.trim() === '' ? null : Number(gst.replace(/[,\s₹]/g, ''))
+        const tdsParsed = !taxed || tds.trim() === '' ? null : Number(tds.replace(/[,\s₹]/g, ''))
         await addPartnerLedgerEntry({
           partnerId,
           entryType,
@@ -100,12 +103,12 @@ export default function PartnerLedger({
 
       <div className={styles.ledgerBalances}>
         <Balance
-          label="Buy-in outstanding"
+          label="Partnership fee outstanding"
           value={summary.buy_in_outstanding}
           hint={summary.buy_in_outstanding < 0 ? 'Overpaid — this is owed back.' : undefined}
           accent
         />
-        <Balance label="Buy-in charged" value={summary.buy_in_total} />
+        <Balance label="Partnership fee" value={summary.buy_in_total} />
         <Balance label="Paid against it" value={summary.paid_total + summary.adjusted_total} />
         <Balance
           label="Earnings still owed"
@@ -139,6 +142,7 @@ export default function PartnerLedger({
             <input id="le-amount" className={styles.ledgerInput} inputMode="numeric"
                    value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 500000" />
           </div>
+          {taxed && (<>
           <div className={styles.ledgerField}>
             <label className={styles.ledgerLabel} htmlFor="le-gst">
               GST (optional)
@@ -175,6 +179,7 @@ export default function PartnerLedger({
             <input id="le-tds" className={styles.ledgerInput} inputMode="numeric"
                    value={tds} onChange={(e) => setTds(e.target.value)} placeholder="e.g. 22500" />
           </div>
+          </>)}
           <div className={styles.ledgerField}>
             <label className={styles.ledgerLabel} htmlFor="le-date">Date</label>
             <input id="le-date" type="date" className={styles.ledgerInput}
@@ -207,61 +212,83 @@ export default function PartnerLedger({
       {entries.length === 0 ? (
         <div className={styles.empty}>
           Nothing on {voice === 'first' ? 'your' : 'this'} account yet.
-          {canEdit && ' Start with the buy-in.'}
+          {canEdit && ' Start with the partnership fee.'}
         </div>
       ) : (
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <div className={styles.ledgerWrap}>
+          <table className={`${styles.table} ${styles.ledgerTable}`}>
+            <caption className={styles.ledgerCaption}>
+              <strong>{partnerName}</strong> · account in ESV&apos;s books · {formatDate(statement.rows[0].entry.entry_date)}
+              {' to '}{formatDate(statement.rows[statement.rows.length - 1].entry.entry_date)}
+            </caption>
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Entry</th>
-                <th>Reference</th>
-                <th className={styles.ledgerNum}>Amount</th>
-                {canEdit && <th />}
+                <th scope="col">Date</th>
+                <th scope="col">Particulars</th>
+                <th scope="col">Voucher</th>
+                <th scope="col">Reference</th>
+                <th scope="col" className={styles.ledgerNum}>Debit (₹)</th>
+                <th scope="col" className={styles.ledgerNum}>Credit (₹)</th>
+                <th scope="col" className={styles.ledgerNum}>Balance (₹)</th>
+                {canEdit && <th scope="col"><span className={styles.srOnly}>Delete</span></th>}
               </tr>
             </thead>
             <tbody>
-              {entries.map((e) => (
-                <tr key={e.id}>
-                  <td className={styles.muted}>{formatDate(e.entry_date)}</td>
+              {statement.rows.map((r) => (
+                <tr key={r.key} className={r.first ? styles.ledgerFirst : undefined}>
+                  <td className={styles.ledgerDate}>{r.first ? formatDate(r.entry.entry_date) : ''}</td>
                   <td>
-                    <span className={styles.dealName}>{LEDGER_ENTRY_LABELS[e.entry_type]}</span>
-                    {e.deal?.title && <span className={styles.ledgerDeal}> · {e.deal.title}</span>}
-                    {e.note && <div className={styles.ledgerNote}>{e.note}</div>}
+                    <span className={r.first ? styles.dealName : undefined}>{r.particulars}</span>
+                    {r.first && r.entry.note && <div className={styles.ledgerNote}>{r.entry.note}</div>}
                   </td>
-                  <td className={styles.muted}>{e.reference || '—'}</td>
-                  <td className={styles.ledgerNum}>
-                    <span className={LEDGER_ENTRY_DIRECTION[e.entry_type] === 'owes' ? styles.ledgerOwes : styles.ledgerSettles}>
-                      {LEDGER_ENTRY_DIRECTION[e.entry_type] === 'owes' ? '+' : '−'}{inr(e.amount)}
-                    </span>
-                    {((e.gst_amount ?? 0) > 0 || (e.tds_amount ?? 0) > 0) && (
-                      <div className={styles.ledgerGstLine}>
-                        {(e.gst_amount ?? 0) > 0 && <>+ {inr(e.gst_amount!)} GST </>}
-                        {(e.tds_amount ?? 0) > 0 && <>− {inr(e.tds_amount!)} TDS </>}
-                        · {inr(e.amount + (e.gst_amount ?? 0) - (e.tds_amount ?? 0))} moved
-                      </div>
-                    )}
-                  </td>
+                  <td className={styles.muted}>{r.voucher}</td>
+                  <td className={styles.muted}>{r.reference ?? ''}</td>
+                  <td className={styles.ledgerNum}>{r.debit ? money(r.debit) : ''}</td>
+                  <td className={styles.ledgerNum}>{r.credit ? money(r.credit) : ''}</td>
+                  <td className={styles.ledgerNum}>{balance(r.balance)}</td>
                   {canEdit && (
                     <td>
-                      <button type="button" className={styles.ledgerDelete} disabled={pending}
-                              onClick={() => remove(e)} title="Delete this entry">×</button>
+                      {r.first && (
+                        <button type="button" className={styles.ledgerDelete} disabled={pending}
+                                onClick={() => remove(r.entry)} title="Delete this entry"
+                                aria-label={`Delete ${LEDGER_ENTRY_LABELS[r.entry.entry_type].toLowerCase()} of ${inr(r.entry.amount)}`}>×</button>
+                      )}
                     </td>
                   )}
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr>
+                <td /><td colSpan={3}>Total</td>
+                <td className={styles.ledgerNum}>{money(statement.totalDebit)}</td>
+                <td className={styles.ledgerNum}>{money(statement.totalCredit)}</td>
+                <td />{canEdit && <td />}
+              </tr>
+              {/* Carried down on the lighter side, so the two columns agree. */}
+              <tr>
+                <td /><td colSpan={3}>Closing balance c/d</td>
+                <td className={styles.ledgerNum}>{statement.closing < 0 ? money(-statement.closing) : ''}</td>
+                <td className={styles.ledgerNum}>{statement.closing > 0 ? money(statement.closing) : ''}</td>
+                <td className={styles.ledgerNum}>{balance(statement.closing)}</td>
+                {canEdit && <td />}
+              </tr>
+              <tr className={styles.ledgerTally}>
+                <td /><td colSpan={3} />
+                <td className={styles.ledgerNum}>{money(statement.tally)}</td>
+                <td className={styles.ledgerNum}>{money(statement.tally)}</td>
+                <td />{canEdit && <td />}
+              </tr>
+            </tfoot>
           </table>
         </div>
       )}
 
       <p className={styles.ledgerFoot}>
-        {voice === 'first' ? 'Adjusted from earnings' : `Adjusted from ${partnerName}'s earnings`} means
-        earnings held back and put towards the buy-in rather than paid out — it reduces the buy-in and
-        settles the same amount of what is owed. GST sits on top of a line and TDS comes off it; both
-        move cash only and never change what is owed or what has been settled, because the tax is
-        remitted rather than earned.
+        Debit is what {voice === 'first' ? 'you owe' : `${partnerName} owes`} ESV and what ESV has paid out.
+        Credit is fees earned and money received. A Dr balance is owed to ESV; a Cr balance is owed
+        to {voice === 'first' ? 'you' : partnerName}. Fees are entered when they are paid or set off, so
+        any not yet settled appear only under &ldquo;Earnings still owed&rdquo;.
       </p>
     </section>
   )
@@ -279,7 +306,17 @@ function Balance({ label, value, hint, accent }: {
   )
 }
 
-/** Negative amounts keep their sign — an overpaid buy-in is money owed back, not a zero. */
+/** Statement figures: to the paisa, without the symbol the column heading already carries. */
+function money(n: number): string {
+  return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+function balance(n: number): string {
+  if (n === 0) return 'Nil'
+  return `${money(Math.abs(n))} ${n > 0 ? 'Dr' : 'Cr'}`
+}
+
+/** Negative amounts keep their sign — an overpaid partnership fee is money owed back, not a zero. */
 function inr(n: number): string {
   return n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 }

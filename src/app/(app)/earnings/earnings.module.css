@@ -212,12 +212,33 @@
 }
 
 /* ── The lines ─────────────────────────────────────────────────────────────── */
-.ledgerNum { text-align: right; white-space: nowrap; }
-/* A line that raises what the partner owes reads warm; one that works it off reads settled. */
-.ledgerOwes { color: var(--color-accent); font-weight: 700; }
-.ledgerSettles { color: var(--color-success); font-weight: 700; }
-
-.ledgerDeal { font-size: 0.75rem; color: var(--color-muted); }
+/* Scrolls sideways on a phone: a debit column that has wrapped is no longer a column. */
+.ledgerWrap {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+}
+.ledgerTable { min-width: 56rem; }
+.ledgerTable td { padding: 0.45rem 1rem; border-bottom: none; vertical-align: top; }
+.ledgerTable .ledgerFirst td { border-top: 1px solid var(--color-border); padding-top: 0.75rem; }
+.ledgerTable tbody tr:first-child td { border-top: none; }
+.ledgerCaption {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.ledgerCaption strong { color: var(--color-text); }
+.ledgerDate { white-space: nowrap; color: var(--color-muted); }
+.ledgerTable .ledgerNum { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledgerTable tfoot td { font-weight: 600; color: var(--color-text); }
+.ledgerTable tfoot tr:first-child td { border-top: 1.5px solid var(--color-border); padding-top: 0.75rem; }
+.ledgerTable .ledgerTally td {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 3px double var(--color-border);
+  font-weight: 700;
+}
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ledgerNote { font-size: 0.75rem; color: var(--color-muted); margin-top: 0.15rem; line-height: 1.45; }
 
 .ledgerDelete {
@@ -239,17 +260,6 @@
   color: var(--color-muted);
   line-height: 1.55;
   max-width: 80ch;
-}
-
-/* ── GST on a ledger line ──────────────────────────────────────────────────── */
-/* Quiet, and under the amount rather than beside it: the base is the figure that counts and the
-   tax is context for the bank statement. */
-.ledgerGstLine {
-  font-size: 0.7rem;
-  color: var(--color-muted);
-  font-weight: 400;
-  margin-top: 0.15rem;
-  white-space: nowrap;
 }
 
 .ledgerGstFill {

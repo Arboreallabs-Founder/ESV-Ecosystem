@@ -184,8 +184,17 @@ export default function PartnerEarnings({
               accepted_at: r.accepted_at,
               split_pct: r.split_pct,
               share_amount: r.share_amount,
+              is_agreed: r.agreed_amount != null,
             }))}
             tree={tree}
+            voice="third"
+          />
+          <PartnerLedger
+            partnerId={partnerId}
+            partnerName={partnerName}
+            entries={ledgerEntries}
+            summary={ledgerSummary}
+            earned={totalShare}
             voice="third"
           />
         </>

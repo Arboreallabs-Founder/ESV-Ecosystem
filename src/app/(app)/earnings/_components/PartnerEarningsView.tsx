@@ -69,7 +69,7 @@ export default function PartnerEarningsView({
                   <tr key={d.active_deal_id}>
                     <td><span className={styles.dealName}>{d.deal_title || 'Untitled'}</span></td>
                     <td className={styles.muted}>{formatDate(d.accepted_at)}</td>
-                    <td className={styles.muted}>{d.split_pct}%</td>
+                    <td className={styles.muted}>{d.is_agreed ? 'Agreed fee' : `${d.split_pct}%`}</td>
                     <td><span className={styles.amount}>{formatINR(d.share_amount)}</span></td>
                   </tr>
                 ))}

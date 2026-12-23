@@ -223,6 +223,7 @@ export async function getMyEarnings(): Promise<MyDealEarning[]> {
     accepted_at: string
     split_pct: number | string | null
     share_amount: number | string | null
+    agreed_amount?: number | string | null
     is_excluded: boolean | null
   }
   return ((data ?? []) as MyRow[])
@@ -233,6 +234,7 @@ export async function getMyEarnings(): Promise<MyDealEarning[]> {
       accepted_at: r.accepted_at,
       split_pct: num(r.split_pct),
       share_amount: num(r.share_amount),
+      is_agreed: r.agreed_amount != null,
     }))
 }
 
@@ -421,8 +423,8 @@ export async function getMyLedger(): Promise<{
  *
  * Founder/admin only: every one of these is a statement about money that has or has not moved.
  * A receipt is required on a payout — "we paid him" with nothing to reconcile against a bank
- * statement is the gap this table was built to close — and optional elsewhere, since a buy-in being
- * charged has no receipt and a partner's own payment may arrive before its reference does.
+ * statement is the gap this table was built to close — and optional elsewhere, since a partnership
+ * fee being charged has no receipt and a partner's own payment may arrive before its reference does.
  */
 export async function addPartnerLedgerEntry(input: {
   partnerId: string
@@ -453,15 +455,23 @@ export async function addPartnerLedgerEntry(input: {
     throw new UserFacingError('A payout needs a receipt or UTR number — without one it cannot be reconciled against the bank.')
   }
 
+  // The partnership fee carries no GST and a set-off moves no cash, so neither has tax to record.
+  const taxed = input.entryType === 'payout' || input.entryType === 'payment'
+  const gst = taxed ? input.gstAmount ?? null : null
+  const tds = taxed ? input.tdsAmount ?? null : null
+  if (tds != null && tds > input.amount + (gst ?? 0)) {
+    throw new UserFacingError('TDS cannot be more than the amount it is deducted from.')
+  }
+
   const { error } = await supabase.from('partner_ledger_entries').insert({
     org_id: orgId,
     partner_id: input.partnerId,
     entry_type: input.entryType,
     amount: input.amount,
     // Stored beside the base, never folded into it: amount is what settles, GST is only cash.
-    gst_amount: input.gstAmount ?? null,
+    gst_amount: gst,
     // Only sent when given, so the form keeps working before the TDS migration has run.
-    ...(input.tdsAmount != null ? { tds_amount: input.tdsAmount } : {}),
+    ...(tds != null ? { tds_amount: tds } : {}),
     entry_date: input.entryDate,
     reference: input.reference?.trim() || null,
     active_deal_id: input.activeDealId || null,

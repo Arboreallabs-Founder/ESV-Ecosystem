@@ -737,7 +737,8 @@ export const LEDGER_ENTRY_TYPES = ['buy_in', 'payment', 'adjustment', 'payout'] 
 export type PartnerLedgerEntryType = typeof LEDGER_ENTRY_TYPES[number]
 
 export const LEDGER_ENTRY_LABELS: Record<PartnerLedgerEntryType, string> = {
-  buy_in: 'Buy-in charged',
+  // Stored as buy_in; called the partnership fee everywhere it is shown.
+  buy_in: 'Partnership fee',
   payment: 'Payment received',
   adjustment: 'Adjusted from earnings',
   payout: 'Paid out',
@@ -746,17 +747,9 @@ export const LEDGER_ENTRY_LABELS: Record<PartnerLedgerEntryType, string> = {
 /** One line, in the partner's own words. Shown under each row so nobody has to learn the four. */
 export const LEDGER_ENTRY_HINTS: Record<PartnerLedgerEntryType, string> = {
   buy_in: 'What the partner owes us.',
-  payment: 'Cash from the partner, against their buy-in.',
-  adjustment: 'Earnings held back and put towards the buy-in instead of being paid out.',
+  payment: 'Cash from the partner, against their partnership fee.',
+  adjustment: 'Earnings held back and put towards the partnership fee instead of being paid out.',
   payout: 'Cash from us to the partner, settling earnings.',
-}
-
-/** Whether a line adds to what the partner owes, or works it off. */
-export const LEDGER_ENTRY_DIRECTION: Record<PartnerLedgerEntryType, 'owes' | 'settles'> = {
-  buy_in: 'owes',
-  payment: 'settles',
-  adjustment: 'settles',
-  payout: 'settles',
 }
 
 export type PartnerLedgerEntry = {
@@ -785,7 +778,7 @@ export type PartnerLedgerSummary = {
   paid_total: number
   adjusted_total: number
   payout_total: number
-  /** Buy-in charged, less payments and adjustments. Negative means they have overpaid. */
+  /** Partnership fee charged, less payments and adjustments. Negative means they have overpaid. */
   buy_in_outstanding: number
   /** Payouts plus adjustments: an adjustment settles earnings just as a payout does. */
   earnings_settled: number
@@ -836,6 +829,8 @@ export type MyDealEarning = {
   accepted_at: string
   split_pct: number
   share_amount: number
+  /** A fixed fee was agreed, so split_pct does not explain share_amount and is not shown. */
+  is_agreed?: boolean
 }
 
 export type UserRole = 'founder' | 'admin' | 'associate' | 'franchise_partner' | 'super_admin' | 'general' | 'hr'

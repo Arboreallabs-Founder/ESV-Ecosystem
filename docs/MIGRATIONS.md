@@ -1087,6 +1087,9 @@ functions, same reasoning as the minimum ticket (20261021000000): it is in the d
 quoting a stale one is worse than them knowing it. Backfills FWDA Tranche 2 at ₹103 Cr pre.
 
 ### 20261029000000_partner_ledger.sql
+> Since 23 Dec 2026 the app calls the buy-in the **partnership fee** (no GST); `buy_in` stays as the
+> stored name. The lines are shown as a debit/credit statement: `src/lib/partner-ledger.ts`.
+
 **A partner's account: the buy-in, what they paid against it, and what we paid them.** An SGP buys
 in, and that buy-in is settled two ways — they pay it, or we hold back earnings and put those
 against it. Neither existed anywhere, so "what do we owe Robin" and "what does Robin still owe us"

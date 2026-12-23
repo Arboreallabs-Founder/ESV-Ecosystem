@@ -16,12 +16,13 @@
 --   4. Excludes every OTHER deal he would otherwise appear on (through a referred
 --      investor or a link), so his total is the workbook's 6,12,923. Each can be
 --      put back with "Include" on /admin/partners/<id>.
---   5. Writes the ledger: six invoices paid (fee + GST − TDS), the 10,00,000 SGP
---      fee as his buy-in, and the 63,200 Electriq set-off against it.
+--   5. Writes the ledger: six invoices paid (fee + GST − TDS), the 10,00,000
+--      partnership fee (no GST, dated 6 Nov 2025; confirmed 23 Dec 2026), and the
+--      63,200 Electriq set-off against it.
 --
 -- Result on his page
 --   Earned 6,12,923 · settled 5,49,723 paid + 63,200 adjusted = 6,12,923 · owed 0
---   Buy-in 10,00,000 − 63,200 adjusted = 9,36,800 outstanding
+--   Partnership fee 10,00,000 − 63,200 adjusted = 9,36,800 outstanding
 --   Cash paid out 5,49,723 + 98,950.14 GST − 54,972.30 TDS = 5,93,700.84
 --   (bank shows 5,93,700; the 0.84 is Kyoora's rounding, noted on that line)
 --
@@ -48,8 +49,9 @@ BEGIN
     RAISE EXCEPTION 'Run migration 20261209000000_partner_agreed_fee_and_tds.sql first.';
   END IF;
 
-  SELECT id INTO v_user FROM public.users
-   WHERE org_id = v_org AND role IN ('founder','admin') ORDER BY created_at LIMIT 1;
+  -- Keep the lines credited to whoever entered the ones being replaced.
+  SELECT created_by INTO v_user FROM public.partner_ledger_entries
+   WHERE partner_id = v_robin AND created_by IS NOT NULL ORDER BY created_at LIMIT 1;
 
   -- ── Find the three deals ──
   SELECT COUNT(*), string_agg(pe.title, ' | ') INTO v_n, v_names
@@ -122,32 +124,34 @@ BEGIN
 
   -- ── 5. Ledger ──
   -- Invoices paid. amount = fee, gst_amount = CGST + SGST, tds_amount = 10% TDS.
-  -- Date is the payment date; the note carries the invoice.
+  -- Date is the payment date; the note carries the invoice. Robin can read the notes. The four FWDA
+  -- payments were untagged in the source ledger and mapped to FWDA by elimination.
   INSERT INTO public.partner_ledger_entries
          (org_id, partner_id, entry_type, amount, gst_amount, tds_amount, entry_date,
           reference, active_deal_id, note, created_by)
   VALUES
     (v_org, v_robin, 'payout',  75000, 13500,   7500,  '2026-01-28', 'HSBC vch 297', v_fwda,
-     'Iraka India invoice AM2025-26/002, 23 Jan 2026. Untagged in ledger; mapped to FWDA by elimination.', v_user),
+     'Iraka India invoice AM2025-26/002, 23 Jan 2026', v_user),
     (v_org, v_robin, 'payout',  90000, 16200,   9000,  '2026-01-28', 'HSBC vch 296', v_fwda,
-     'Iraka India invoice AM2025-26/003, 23 Jan 2026. Untagged in ledger; mapped to FWDA by elimination.', v_user),
+     'Iraka India invoice AM2025-26/003, 23 Jan 2026', v_user),
     (v_org, v_robin, 'payout', 225000, 40500,  22500,  '2026-03-12', 'HSBC vch 379', v_fwda,
-     'Kautilya Consultancy invoice AM2025-26/001, 2 Mar 2026. Untagged in ledger; mapped to FWDA by elimination.', v_user),
+     'Kautilya Consultancy invoice AM2025-26/001, 2 Mar 2026', v_user),
     (v_org, v_robin, 'payout',  90000, 16200,   9000,  '2026-04-10', 'HDFC vch 18',  v_fwda,
-     'Kautilya Consultancy invoice AM2025-26/002, 27 Mar 2026. Untagged in ledger; mapped to FWDA by elimination.', v_user),
+     'Kautilya Consultancy invoice AM2025-26/002, 27 Mar 2026', v_user),
     (v_org, v_robin, 'payout',   9723, 1750.14,  972.30, '2026-06-19', 'HDFC vch 66', v_kyoora,
-     'Kautilya Consultancy invoice AM2026-27/001, 19 Jun 2026. Net payable ₹10,500.84; ₹10,500 paid (₹0.84 rounding).', v_user),
+     'Kautilya Consultancy invoice AM2026-27/001, 19 Jun 2026 (₹10,500 paid after rounding)', v_user),
     (v_org, v_robin, 'payout',  60000, 10800,   6000,  '2026-10-05', 'HDFC vch 171', v_electriq,
-     'Kautilya Consultancy invoice AM2026-27/002, 10 Sep 2026.', v_user);
+     'Kautilya Consultancy invoice AM2026-27/002, 10 Sep 2026', v_user);
 
-  -- SGP fee and the Electriq set-off.
+  -- Partnership fee and the Electriq set-off (1,23,200 due less 60,000 invoiced, at fee value; replaces
+  -- the earlier 60,000 set-off). 'buy_in' is the stored name for the partnership fee.
   INSERT INTO public.partner_ledger_entries
          (org_id, partner_id, entry_type, amount, entry_date, reference, active_deal_id, note, created_by)
   VALUES
-    (v_org, v_robin, 'buy_in', 1000000, '2026-12-09', NULL, NULL,
-     'SGP fee as stated. Whether it is before or after GST was not specified.', v_user),
+    (v_org, v_robin, 'buy_in', 1000000, '2025-11-06', NULL, NULL,
+     'No GST', v_user),
     (v_org, v_robin, 'adjustment', 63200, '2026-12-09', NULL, v_electriq,
-     'Robin''s Electriq fees not yet invoiced (₹1,23,200 due − ₹60,000 invoiced), set off against the SGP fee at fee value, as instructed 9 Dec 2026. Replaces the earlier ₹60,000 set-off; not counted twice. If both sides invoice with GST, his invoice is ₹63,200 + ₹11,376 GST less ₹6,320 TDS = ₹68,256.', v_user);
+     'Balance of ElectriQ fees', v_user);
 
   RAISE NOTICE 'Robin reconciled: FWDA %, Electriq %, Kyoora %', v_fwda, v_electriq, v_kyoora;
 END $$;
