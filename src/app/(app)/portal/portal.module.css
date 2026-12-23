@@ -1,5 +1,4 @@
-/* ── Partner portal ──────────────────────────────────────────────────── */
-
+/* My Links */
 .header {
   display: flex;
   align-items: flex-end;
@@ -28,69 +27,6 @@
   letter-spacing: 0.01em;
 }
 
-/* ── Sections ─────────────────────────────────────────────────── */
-.section {
-  margin-bottom: 2rem;
-}
-
-.sectionTitle {
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-  margin-bottom: 0.875rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.sectionCount {
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: 100px;
-  padding: 0 0.375rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-muted);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.generateCard {
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem 1.375rem;
-  box-shadow: var(--shadow-card);
-}
-
-.generateHint {
-  font-size: 0.8125rem;
-  color: var(--color-muted);
-  margin-bottom: 0.875rem;
-  line-height: 1.5;
-}
-
-.generateRow {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.generatedSuccess {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  margin: 0.875rem 0 0.25rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
 .linkOpenBtn {
   padding: 0.3125rem 0.625rem;
   border-radius: 6px;
@@ -105,37 +41,8 @@
   transition: background 0.12s, color 0.12s;
   flex-shrink: 0;
 }
+
 .linkOpenBtn:hover { background: var(--color-bg); color: var(--color-text); }
-
-.linkRowActions {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-.select {
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  flex: 1;
-  min-width: 160px;
-}
-
-.input {
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  color: var(--color-text);
-  font-size: 0.875rem;
-  flex: 1;
-  min-width: 140px;
-}
-.input::placeholder { color: var(--color-muted); }
 
 .generateBtn {
   padding: 0.5rem 1rem;
@@ -149,113 +56,9 @@
   white-space: nowrap;
   transition: opacity 0.12s;
 }
+
 .generateBtn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.generatedBox {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-  background: rgba(var(--color-hover-rgb),0.06);
-  border: 1px solid rgba(var(--color-hover-rgb),0.2);
-  border-radius: var(--radius-sm);
-  padding: 0.625rem 0.875rem;
-}
-
-.generatedUrl {
-  font-size: 0.8125rem;
-  font-family: monospace;
-  color: var(--color-primary);
-  word-break: break-all;
-  flex: 1;
-}
-
-.emptyNote {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-}
-
-/* ── Link list ─────────────────────────────────────────────────── */
-.linkList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.linkRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--color-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-}
-
-.linkRowLeft {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.linkRowTitle {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-text);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  flex-wrap: wrap;
-}
-
-.linkRowLabel {
-  background: rgba(var(--color-hover-rgb),0.08);
-  color: var(--color-primary);
-  border-radius: 4px;
-  padding: 0.0625rem 0.375rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-}
-
-.linkRowPipeline {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-  font-weight: 400;
-}
-
-.linkRowMeta {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-}
-
-.linkRowUrl {
-  margin-top: 0.125rem;
-}
-
-.linkUrlText {
-  font-size: 0.75rem;
-  color: var(--color-muted);
-  font-family: monospace;
-}
-
-.copyBtnSm {
-  padding: 0.3125rem 0.625rem;
-  border-radius: 6px;
-  border: 1px solid var(--color-border);
-  background: var(--color-card);
-  color: var(--color-primary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.12s;
-  flex-shrink: 0;
-}
-.copyBtnSm:hover { background: rgba(var(--color-hover-rgb),0.06); }
-
-/* ── Setup notice ─────────────────────────────────────────────── */
 .setupNotice {
   background: var(--color-card);
   border: 1.5px solid var(--color-border);
@@ -268,250 +71,20 @@
   box-shadow: var(--shadow-card);
 }
 
-/* ── Investor referral ─────────────────────────────────────────── */
-.confirmBox {
-  padding: 0.875rem 1.125rem;
-  background: rgba(var(--color-hover-rgb), 0.07);
-  border: 1.5px solid rgba(var(--color-hover-rgb), 0.3);
-  border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
-  color: var(--color-text);
-  line-height: 1.5;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 400;
-  padding: 1rem;
-  backdrop-filter: blur(8px);
-  animation: var(--anim-scrim-in);
-}
-
-.referModal {
-  background: var(--color-card);
-  border-radius: var(--radius-lg);
-  padding: 2rem 2.25rem;
-  width: 100%;
-  max-width: 680px;
-  max-height: 92vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-elevated);
-  border: 1px solid var(--color-border);
-  animation: referPopIn 0.18s ease;
-}
-
-@keyframes referPopIn {
-  from { transform: scale(0.96) translateY(8px); opacity: 0; }
-  to { transform: scale(1) translateY(0); opacity: 1; }
-}
-
-.referModalTitle {
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
-  font-weight: 400;
-  color: var(--color-text);
-  margin-bottom: 1.75rem;
-}
-
-.referRow {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 0;
-}
-.referRow > .referField { flex: 1; }
-
-.referField {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 1rem;
-}
-
-.referLabel {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.referInput {
-  padding: 0.625rem 0.9375rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: 0.9375rem;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-  transition: border-color 0.15s;
-  font-family: inherit;
-}
-.referInput:focus { border-color: var(--color-primary); }
-
-.referSelect {
-  padding: 0.625rem 0.9375rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-size: 0.9375rem;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-  cursor: pointer;
-  font-family: inherit;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A39B95' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  padding-right: 2.25rem;
-  transition: border-color 0.15s;
-}
-.referSelect:focus { border-color: var(--color-primary); }
-
-.referContactsSection {
-  margin-top: 0.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
-  margin-bottom: 0.5rem;
-}
-
-.referContactsTitle {
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-muted);
-  margin-bottom: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.referAddContactBtn {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  background: none;
-  border: 1.5px dashed var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-  cursor: pointer;
-  padding: 0.25rem 0.75rem;
-  transition: border-color 0.15s, color 0.15s;
-}
-.referAddContactBtn:hover { border-color: var(--color-primary); color: var(--color-primary); }
-
-.referContactRow {
-  display: grid;
-  grid-template-columns: 2fr 1.5fr 1fr 1.5fr auto;
-  gap: 0.5rem;
-  align-items: center;
-  margin-bottom: 0.625rem;
-}
-
-.referRemoveBtn {
-  background: none;
-  border: none;
-  color: var(--color-muted);
-  cursor: pointer;
-  font-size: 1.125rem;
-  line-height: 1;
-  padding: 0.375rem;
-  transition: color 0.12s;
-}
-.referRemoveBtn:hover { color: #dc2626; }
-
-.referModalActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.625rem;
-  margin-top: 1.75rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.cancelBtn {
-  padding: 0.5625rem 1.125rem;
-  background: none;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-.cancelBtn:hover { border-color: var(--color-text); color: var(--color-text); }
-
-/* ─── Frosted glass ────────────────────────────────────────────────────
-   Backgrounds already come through as translucent from --color-card in globals.css;
-   these rules add the blur + light edge that turn translucency into frosted glass.
-   Appended rather than edited inline so the treatment is easy to see and revert. */
-.generateCard, .linkRow, .setupNotice, .referModal {
+.setupNotice {
   backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
   border-color: var(--glass-border);
 }
 
-/* Floating panels sit over the dark scrim — near-opaque so the scrim cannot wash
-   the content out to grey. Still frosted (see the backdrop-filter above). */
-.referModal { background: var(--glass-panel); }
-
-/* Referral modal: the pieces the rewritten form needs that the old one did not have. */
-.referIntro {
-  margin: 0.35rem 0 1rem;
-  font-size: 0.8125rem;
-  line-height: 1.6;
-  color: var(--color-muted);
-  max-width: 60ch;
+.linkCard {
+  background: var(--color-card); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card); padding: 1.25rem 1.375rem;
 }
-
-.referError {
-  margin-top: 0.875rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--radius-sm);
-  background: rgba(192, 57, 43, 0.09);
-  color: var(--color-destructive);
-  font-size: 0.8125rem;
-  line-height: 1.5;
+.linkCardTitle { margin-bottom: 0.75rem; font-size: 0.9375rem; font-weight: 600; color: var(--color-text); }
+.linkCardRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; }
+.linkUrl {
+  flex: 1 1 260px; min-width: 0; padding: 0.625rem 0.8125rem; border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-bg); color: var(--color-text);
+  font-size: 0.8125rem; overflow-wrap: anywhere;
 }
-
-.referActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
-}
-
-.referPrimary {
-  padding: 0.55rem 1.1rem;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-primary);
-  color: #fff;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.referPrimary:disabled { opacity: 0.5; cursor: not-allowed; }
-
-.referGhost {
-  padding: 0.55rem 1rem;
-  border: 1.5px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--color-muted);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.referGhost:hover { color: var(--color-text); }

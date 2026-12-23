@@ -12,7 +12,6 @@ import type { SgpIntakeAction, SupportingLink, UserRow } from '@/lib/types'
 import Avatar from '@/app/_components/Avatar'
 import { formatDateTimeIst } from '@/lib/format-datetime'
 import styles from '../sgp-desk.module.css'
-import { WikiButton } from '@/app/_components/WikiPanel'
 
 /**
  * Partner-sourced companies awaiting triage.
@@ -106,18 +105,11 @@ export default function SgpDeskClient({
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h1 className={styles.pageTitle}>SGP Desk</h1>
-            <WikiButton sectionKey="sgpDesk" />
-          </div>
-          <p className={styles.pageSub}>
-            Companies sourced by partners. Decide what happens next and hand it to someone — the
-            assignee gets it as a task, and the card moves to match.
-          </p>
-        </div>
-      </header>
+      <h2 className={styles.queueTitle}>Companies from partners</h2>
+      <p className={styles.queueSub}>
+        Decide what happens next and hand it to someone. The assignee gets it as a task, and the card
+        moves to match.
+      </p>
 
       <div className={styles.tabs}>
         {([

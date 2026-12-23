@@ -48,11 +48,11 @@ export default function InvestorDetail({ investor, userRole, onClose, onDeleted 
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const canManage = ['founder', 'admin'].includes(userRole)
-  // Partners may edit their own referrals (they only ever see their own via RLS) but not delete.
+  // Partners read only: the full profile and the contact actions both turn them away.
   // Associates can edit investor details too, same as founder/admin — just never delete.
   // HR owns relationship management, so it edits (and imports) like an associate — but, like
   // associates, never deletes. See docs/ROLES.md "Investors & Partners - HR access".
-  const canEdit = canManage || ['associate', 'hr', 'franchise_partner'].includes(userRole)
+  const canEdit = canManage || ['associate', 'hr'].includes(userRole)
   const isInternal = ['founder', 'admin', 'associate', 'hr'].includes(userRole)
   const showContacts = needsPoc(investor.service_type)
   const typeColor = SERVICE_TYPE_COLOR[investor.service_type]
@@ -98,7 +98,7 @@ export default function InvestorDetail({ investor, userRole, onClose, onDeleted 
                 style={{ textDecoration: 'none' }}>
                 Edit / full profile
               </Link>
-            ) : (
+            ) : userRole !== 'franchise_partner' && (
               <Link href={`/investors/${investor.id}`} className={styles.detailActionBtn}
                 style={{ textDecoration: 'none' }}>
                 Full profile
@@ -271,7 +271,7 @@ export default function InvestorDetail({ investor, userRole, onClose, onDeleted 
             <div className={styles.detailSection}>
               <div className={styles.detailSectionTitle} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span>Contacts ({contacts.length})</span>
-                {(canManage || !canManage) && (
+                {isInternal && (
                   <button className={styles.addContactBtn}
                     onClick={() => setContactModal({ mode: 'create' })}>
                     + Add Contact

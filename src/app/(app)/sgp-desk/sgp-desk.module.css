@@ -25,6 +25,9 @@
   max-width: 62ch;
 }
 
+.queueTitle { margin: 0; font-size: 1.0625rem; font-weight: 600; color: var(--color-text); }
+.queueSub { margin: 0.25rem 0 0.875rem; max-width: 62ch; font-size: 0.8125rem; line-height: 1.5; color: var(--color-muted); }
+
 .tabs {
   display: inline-flex;
   gap: 3px;
@@ -571,6 +574,7 @@
    The Desk now works on pipeline entries, so the card carries the live stage and the partner who
    sourced it rather than a status column kept in step by hand. */
 .partnerTag {
+  margin-right: 0.4rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 100px;
   background: var(--color-primary-light);

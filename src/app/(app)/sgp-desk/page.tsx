@@ -8,6 +8,7 @@ import {
 import SgpDeskClient, { type QueueEntry } from './_components/SgpDeskClient'
 import InvestorReferralQueue from './_components/InvestorReferralQueue'
 import AttributionQueue from './_components/AttributionQueue'
+import { WikiButton } from '@/app/_components/WikiPanel'
 import styles from './sgp-desk.module.css'
 
 /**
@@ -24,7 +25,7 @@ import styles from './sgp-desk.module.css'
 export default async function SgpDeskPage() {
   const user = await getUser()
   if (!user) redirect('/login')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
 
   const isLead = ['founder', 'admin'].includes(user.role ?? '')
   const coordinator = isLead ? true : await isSgpCoordinator(user.id)
@@ -49,6 +50,13 @@ export default async function SgpDeskPage() {
 
   return (
     <>
+      <header className={styles.header}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <h1 className={styles.pageTitle}>SGP Desk</h1>
+          <WikiButton sectionKey="sgpDesk" />
+        </div>
+        <p className={styles.pageSub}>Credits to approve, investors partners have referred, and companies they have brought in.</p>
+      </header>
       {pipeline && (
         <div className={styles.pipelineBar}>
           <div>

@@ -28,11 +28,7 @@ export default async function MyEarningsPage() {
       <div className={styles.stack}>
       {/* The body lives in a component an admin can render too, so "what does this partner see"
           has one answer rather than two that drift. */}
-      <PartnerEarningsView partnerName={user.name || 'You'} deals={deals} tree={tree} />
-
-      {/* The account sits below the earnings it settles against: what was earned is the question
-          the ledger answers the other half of. */}
-      {ledger && (
+      <PartnerEarningsView partnerName={user.name || 'You'} deals={deals} tree={tree} account={ledger && (
         <PartnerLedger
           partnerId={ledger.partnerId}
           partnerName={user.name || 'You'}
@@ -40,7 +36,7 @@ export default async function MyEarningsPage() {
           summary={ledger.summary}
           earned={earned}
         />
-      )}
+      )} />
       </div>
     </div>
   )

@@ -21,7 +21,7 @@ export default async function AttendancePage({
 }) {
   const user = await getUser()
   if (!user) redirect('/login')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
 
   const { month, tab } = await searchParams
   const months = recentMonths(12)

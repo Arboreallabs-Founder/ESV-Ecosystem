@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { alertError, describeError } from '@/lib/client-errors'
+import { useState, useTransition, type ReactNode } from 'react'
+import { describeError } from '@/lib/client-errors'
 import { useRouter } from 'next/navigation'
-import { getOrCreateMyReferralLink, submitCompanyToPipeline } from '@/app/actions/partner-companies'
+import Link from 'next/link'
+import { submitCompanyToPipeline } from '@/app/actions/partner-companies'
 import {
-  SGP_INTAKE_ACTION_LABELS, ATTRIBUTION_SOURCE_LABELS, ATTRIBUTION_STATUS_LABELS,
+  ATTRIBUTION_SOURCE_LABELS, ATTRIBUTION_STATUS_LABELS,
   ATTRIBUTION_STATUS_COLORS, claimSubjectName,
 } from '@/lib/types'
 import type { PartnerAttributionClaim, PartnerReferredCompany, UserRow } from '@/lib/types'
@@ -25,33 +26,20 @@ function stageClass(t: string | undefined) {
 
 
 export default function MyCompaniesClient({
-  submissions, coordinators, stages, pipelineReady, formReady, myLinkToken, referred, awaiting,
+  submissions, coordinators, stages, referred, awaiting, projects,
 }: {
-  formReady: boolean
-  myLinkToken: string | null
   submissions: PartnerSubmission[]
   stages: Array<{ id: string; name: string; stage_type: string; color: string | null }>
-  pipelineReady: boolean
   coordinators: UserRow[]
   /** Companies already in our database that an admin or coordinator credited to this partner. */
   referred: PartnerReferredCompany[]
   /** Their claims still working through the two sign-offs. */
   awaiting: PartnerAttributionClaim[]
+  /** Paid engagements credited to them, already rendered. */
+  projects?: ReactNode
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
-  const [token, setToken] = useState(myLinkToken)
-  const [copied, setCopied] = useState(false)
-  const [linkPending, startLink] = useTransition()
-  const origin = typeof window !== 'undefined' ? window.location.origin : ''
-
-  async function copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch { /* clipboard blocked — the link is on screen either way */ }
-  }
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
@@ -94,8 +82,8 @@ export default function MyCompaniesClient({
             <WikiButton sectionKey="myCompanies" />
           </div>
           <p className={styles.pageSub}>
-            Companies you&apos;ve brought in. Add one with your notes and it goes to the SGP
-            Coordinator, who decides what happens next.
+            Companies you&apos;ve brought in. Add one yourself, or let them fill it in with the link
+            in <Link href="/portal" className={styles.inlineLink}>My Links</Link>.
           </p>
         </div>
         <button className={styles.primaryBtn} onClick={() => { setOpen((v) => !v); setError(null) }}>
@@ -179,40 +167,6 @@ export default function MyCompaniesClient({
         </form>
       )}
 
-      {/* The partner's own link. One per partner, always on the partner form, so a referral that
-          arrives this way lands in the same queue as one they type in themselves — and is
-          attributed to them without anyone having to remember to do it. */}
-      {formReady && (
-        <div className={styles.linkBlock}>
-          <div>
-            <div className={styles.linkTitle}>Your referral link</div>
-            <div className={styles.linkSub}>
-              Send this to a company and they can submit themselves. It arrives here credited to
-              you, exactly like one you add above.
-            </div>
-          </div>
-          {token ? (
-            <div className={styles.linkRow}>
-              <code className={styles.linkBox}>{`${origin}/f/${token}`}</code>
-              <button className={styles.linkBtn} onClick={() => copy(`${origin}/f/${token}`)}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-          ) : (
-            <button
-              className={styles.linkBtn}
-              disabled={linkPending}
-              onClick={() => startLink(async () => {
-                try { setToken((await getOrCreateMyReferralLink()).token) }
-                catch (err) { alertError(err) }
-              })}
-            >
-              {linkPending ? 'Creating…' : 'Get my link'}
-            </button>
-          )}
-        </div>
-      )}
-
       {submissions.length === 0 ? (
         <div className={styles.empty}>
           You haven&apos;t added a company yet. Anything you add here is attributed to you and
@@ -270,6 +224,8 @@ export default function MyCompaniesClient({
           ))}
         </div>
       )}
+
+      {projects}
 
       {/* What we are still deciding.
           Being credited now takes two sign-offs, which means a real gap between telling us about

@@ -147,6 +147,14 @@ who joins after gets theirs on first visit. `/admin/referrals` (founder/admin on
 link and how many companies it's brought in. See `docs/MIGRATIONS.md` §`20261007000000` /
 §`20261008000000` for why this stays a separate system from Deal Desk.
 
+### General leads (`/general-leads`)
+One text box for a partner to send anything in, and a queue in the **SGP** area for founders, admins
+and SGP Coordinators. Each lead is a ticket: open, converted or closed with a reply the partner sees.
+Converting makes a company (partner pipeline, then the SGP Desk), an investor referral (also the
+Desk), a project or a task, carrying the partner's words. Companies and investors deliberately do not
+go straight into the database: the duplicate check and two-signature attribution still apply. A
+coordinator can log a lead for a partner. New leads notify the coordinators.
+
 ### SGP Desk & partner companies (`/sgp-desk`, `/my-companies`)
 The partner-sourced sibling of Deal Desk. A partner logs a company they've found with their own
 comments (`/my-companies` — only the name is required, since the point is to capture a lead while

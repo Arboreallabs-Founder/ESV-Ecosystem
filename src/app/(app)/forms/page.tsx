@@ -19,7 +19,7 @@ export default async function FormsPage({
   const { tab: tabParam, scope } = await searchParams
   const user = await getUser()
   if (!user) redirect('/login')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
 
   // Building/linking forms is open to associates too; deleting a form or an issued link stays admin-only.
   const canBuild = ['founder', 'admin', 'associate'].includes(user.role ?? '')

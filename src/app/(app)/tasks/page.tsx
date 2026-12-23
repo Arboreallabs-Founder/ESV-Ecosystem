@@ -15,7 +15,7 @@ export default async function TasksPage() {
     fetchDeskDealOptions(),
   ])
   if (!user) redirect('/login')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
 
   return (
     <TaskBoard

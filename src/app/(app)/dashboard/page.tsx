@@ -97,7 +97,7 @@ export default async function DashboardPage() {
   ])
   if (!user) redirect('/login')
   if (user.role === 'associate') redirect('/pipelines')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
   if (user.role === 'general' || user.role === 'hr') redirect('/tasks')
 
   const hour = new Date().getHours()

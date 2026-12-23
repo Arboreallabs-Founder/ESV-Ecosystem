@@ -69,7 +69,7 @@ export async function proxy(request: NextRequest) {
 
     const destination =
       userRow.role === 'super_admin'         ? '/super-admin/orgs'
-      : userRow.role === 'franchise_partner' ? '/portal'
+      : userRow.role === 'franchise_partner' ? '/my-companies'
       : userRow.role === 'associate'         ? '/pipelines'
       : '/dashboard'
     return NextResponse.redirect(new URL(destination, request.url))

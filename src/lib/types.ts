@@ -2189,3 +2189,34 @@ export type FundraiseList = {
   created_at: string
   entries: FundraiseEntry[]
 }
+
+// ── General leads (20261223075532) ───────────────────────────────────────────
+export type GeneralLeadStatus = 'open' | 'converted' | 'closed'
+export const GENERAL_LEAD_KINDS = ['company', 'investor', 'project', 'task'] as const
+export type GeneralLeadKind = typeof GENERAL_LEAD_KINDS[number]
+
+export const GENERAL_LEAD_KIND_META: Record<GeneralLeadKind, { label: string; hint: string; nameLabel: string }> = {
+  company: { label: 'Company', hint: 'Goes to the SGP Desk, sourced by this partner.', nameLabel: 'Company name' },
+  investor: { label: 'Investor', hint: 'Goes to the SGP Desk to check against funds we hold.', nameLabel: 'Investor or fund name' },
+  project: { label: 'Project', hint: 'Starts a paid engagement at Lead.', nameLabel: 'Company name' },
+  task: { label: 'Task', hint: 'For anything else. Give it to someone.', nameLabel: 'What needs doing' },
+}
+
+/** What the partner is told. How we filed it is ours to know. */
+export const GENERAL_LEAD_PARTNER_STATUS: Record<GeneralLeadStatus, string> = {
+  open: 'With our team', converted: 'Taken forward', closed: 'Closed',
+}
+
+export type GeneralLead = {
+  id: string
+  partner_id: string
+  body: string
+  status: GeneralLeadStatus
+  converted_to: GeneralLeadKind | null
+  converted_name: string | null
+  converted_link: string | null
+  reply: string | null
+  handled_at: string | null
+  created_at: string
+  handler?: { name: string | null } | null
+}

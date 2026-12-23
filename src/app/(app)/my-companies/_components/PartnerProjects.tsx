@@ -2,15 +2,15 @@ import PhaseBar from '@/app/_components/PhaseBar'
 import Avatar from '@/app/_components/Avatar'
 import { STAGE_META, trackFor, type ProjectStage } from '@/lib/project-model'
 import type { PartnerProject } from '@/lib/projects'
-import styles from '../portal.module.css'
+import styles from '../my-companies.module.css'
 
 /** Prefunding projects a founder/admin credited to this partner (20261014000000): where each one
     is and how each deliverable is going. Read-only, and nothing internal (no prices or notes). */
 export default function PartnerProjects({ projects }: { projects: PartnerProject[] }) {
   if (projects.length === 0) return null
   return (
-    <div className={styles.section}>
-      <div className={styles.sectionTitle}>Projects you brought in <span className={styles.sectionCount}>{projects.length}</span></div>
+    <section className={styles.referredBlock}>
+      <h2 className={styles.referredTitle} style={{ marginBottom: '0.875rem' }}>Projects you brought in</h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))', gap: '0.75rem' }}>
         {projects.map((p) => (
           <div key={p.id} style={{
@@ -39,6 +39,6 @@ export default function PartnerProjects({ projects }: { projects: PartnerProject
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }

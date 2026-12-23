@@ -7,7 +7,7 @@ import TaskKpiView from './_components/TaskKpiView'
 export default async function TaskKpiPage() {
   const user = await getUser()
   if (!user) redirect('/login')
-  if (user.role === 'franchise_partner') redirect('/portal')
+  if (user.role === 'franchise_partner') redirect('/my-companies')
 
   const isAdmin = ['founder', 'admin'].includes(user.role)
 

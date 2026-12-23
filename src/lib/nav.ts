@@ -59,7 +59,6 @@ export const NAV_AREAS: NavArea[] = [
         pages: [
           { href: '/pipelines', label: 'Pipelines', roles: ['founder', 'admin', 'associate', 'general'] },
           { href: '/deal-desk', label: 'Deal Desk', roles: DEAL_TEAM },
-          { href: '/sgp-desk', label: 'SGP Desk', roles: DEAL_TEAM },
           // "and share" stays: it is the only thing in the nav that says an associate can issue
           // their own link.
           { href: '/forms', label: 'Forms and share', roles: DEAL_TEAM, was: ['Forms & Share'] },
@@ -96,12 +95,24 @@ export const NAV_AREAS: NavArea[] = [
     }],
   },
   {
+    id: 'sgp',
+    label: 'SGP',
+    icon: ['m11 17 2 2a1.4 1.4 0 0 0 2-2', 'm14 14 2.5 2.5a1.4 1.4 0 0 0 2-2l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1.4 1.4 0 0 1-2-2l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.2L21 5M21 4v11h-2M3 4v11h2l5.5 5a1.4 1.4 0 0 0 2-2M3 5h7'],
+    groups: [{
+      pages: [
+        // Associates and general users flagged as SGP Coordinator get these two as extras (layout.tsx).
+        { href: '/general-leads', label: 'General leads', roles: LEADS, was: ['Tickets'] },
+        { href: '/sgp-desk', label: 'SGP Desk', roles: LEADS, was: ['Attribution', 'Investor referrals', 'Partner companies'] },
+        { href: '/admin/partners', label: 'Partners', roles: ['founder', 'admin', 'hr'], was: ['SGP earnings', 'Partner ledger'] },
+      ],
+    }],
+  },
+  {
     id: 'network',
     label: 'Network',
     icon: ['M12 7.5A2.25 2.25 0 1 0 12 3a2.25 2.25 0 0 0 0 4.5ZM5.5 20a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5ZM18.5 20a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z', 'm11 7.3-4.4 8.4M13 7.3l4.4 8.4M7.75 17.75h8.5'],
     groups: [{
       pages: [
-        { href: '/admin/partners', label: 'Partners', roles: ['founder', 'admin', 'hr'] },
         { href: '/referrals', label: 'Refer to ESV', roles: INTERNAL },
         { href: '/admin/referrals', label: 'Referral links', roles: LEADS },
       ],
@@ -147,16 +158,20 @@ export const PARTNER_PAGES: NavPage[] = [
     icon: ['M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21'],
   },
   {
+    href: '/general-leads', label: 'General Leads', roles: ['franchise_partner'],
+    icon: ['M21 11.5a8.4 8.4 0 0 1-8.5 8.3 8.7 8.7 0 0 1-3.8-.9L3 21l1.9-5.6a8.1 8.1 0 0 1-.9-3.9 8.4 8.4 0 0 1 8.5-8.3 8.4 8.4 0 0 1 8.5 8.3ZM12.5 8.2v6.6M9.2 11.5h6.6'],
+  },
+  {
     href: '/active-deals', label: 'Active Deals', roles: ['franchise_partner'],
     icon: ['M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
   },
   {
-    href: '/investors', label: 'Investors', roles: ['franchise_partner'],
-    icon: ['M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941'],
-  },
-  {
     href: '/earnings', label: 'My Earnings', roles: ['franchise_partner'],
     icon: ['M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
+  },
+  {
+    href: '/investors', label: 'Investors', roles: ['franchise_partner'],
+    icon: ['M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941'],
   },
   {
     href: '/portal', label: 'My Links', roles: ['franchise_partner'],

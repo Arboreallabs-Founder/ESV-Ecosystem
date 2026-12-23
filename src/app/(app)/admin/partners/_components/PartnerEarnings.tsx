@@ -190,14 +190,14 @@ export default function PartnerEarnings({
             }))}
             tree={tree}
             voice="third"
-          />
-          <PartnerLedger
+            account={<PartnerLedger
             partnerId={partnerId}
             partnerName={partnerName}
             entries={ledgerEntries}
             summary={ledgerSummary}
             earned={totalShare}
             voice="third"
+          />}
           />
         </div>
       ) : (

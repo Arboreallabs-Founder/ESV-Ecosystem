@@ -104,7 +104,7 @@ function LoginContent() {
       return
     }
 
-    router.push(next ?? (publicUser.role === 'franchise_partner' ? '/portal' : '/dashboard'))
+    router.push(next ?? (publicUser.role === 'franchise_partner' ? '/my-companies' : '/dashboard'))
   }
 
   return (

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import PartnerReferralTree from '../../admin/partners/_components/PartnerReferralTree'
 import type { MyDealEarning, PartnerReferralTreeNode } from '@/lib/types'
 import Stat from './Stat'
@@ -23,11 +24,14 @@ export default function PartnerEarningsView({
   tree,
   /** First person for the partner's own page, third person for an admin looking at theirs. */
   voice = 'first',
+  account,
 }: {
   partnerName: string
   deals: MyDealEarning[]
   tree: PartnerReferralTreeNode[]
   voice?: 'first' | 'third'
+  /** The ledger, passed in because each side loads and edits it differently. */
+  account?: ReactNode
 }) {
   const total = deals.reduce((s, d) => s + d.share_amount, 0)
   const they = voice === 'first' ? 'Your' : 'Their'
@@ -35,13 +39,6 @@ export default function PartnerEarningsView({
 
   return (
     <>
-      <section className={styles.section}>
-        <div className={styles.sectionHead}><h2 className={styles.sectionTitle}>{they} referral tree</h2></div>
-        {/* No investor links: a partner cannot open a fund record, so the preview must not
-            either — a link that works for the admin and 404s for the partner is not a preview. */}
-        <PartnerReferralTree partnerName={partnerName} rows={tree} />
-      </section>
-
       <section className={styles.section}>
       <div className={styles.sectionHead}><h2 className={styles.sectionTitle}>{they} earnings</h2></div>
       {deals.length === 0 ? (
@@ -80,6 +77,16 @@ export default function PartnerEarningsView({
           </div>
         </>
       )}
+      </section>
+
+      {/* What was earned, then what has been paid against it, then where it comes from. */}
+      {account}
+
+      <section className={styles.section}>
+        <div className={styles.sectionHead}><h2 className={styles.sectionTitle}>{they} referral tree</h2></div>
+        {/* No investor links: a partner cannot open a fund record, so the preview must not
+            either — a link that works for the admin and 404s for the partner is not a preview. */}
+        <PartnerReferralTree partnerName={partnerName} rows={tree} />
       </section>
     </>
   )

@@ -104,7 +104,7 @@ export default function AppShell({
   unreadCount = 0,
   clockSettings = null,
   birthdaysToday = [],
-  seesPipelines = false,
+  extraPages = [],
 }: {
   user: UserRow
   children: React.ReactNode
@@ -113,8 +113,8 @@ export default function AppShell({
   unreadCount?: number
   clockSettings?: HrClockSettings | null
   birthdaysToday?: HrBirthday[]
-  /** An HR user flagged for Recruitment: Pipelines shows them the recruitment ones. */
-  seesPipelines?: boolean
+  /** Pages a flag opens up: Pipelines for Recruitment, the SGP pages for a coordinator. */
+  extraPages?: string[]
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -130,7 +130,7 @@ export default function AppShell({
 
   // ── Where we are ──────────────────────────────────────────────────────
   const isPartner = role === 'franchise_partner'
-  const areas = areasFor(role, seesPipelines ? ['/pipelines'] : [])
+  const areas = areasFor(role, extraPages)
   const listed = isPartner
     ? PARTNER_PAGES.map((page) => ({ page, area: '' }))
     : areas.flatMap((a) => pagesOf(a).map((page) => ({ page, area: a.label })))

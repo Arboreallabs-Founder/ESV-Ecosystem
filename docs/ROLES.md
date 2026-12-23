@@ -134,6 +134,8 @@ Legend: ✅ full · 🟡 limited/conditional · 👁 read-only · ❌ none
 | Tasks — create/assign | ✅ non-partners | ✅ non-partners | 🟡 self/associates/general/hr | 🟡 self/associates/general/hr | 🟡 self/associates/general/hr | ❌ | ❌ |
 | Tasks — push (new date) | 🟡 own | 🟡 own | 🟡 own | 🟡 own | 🟡 own | ❌ | ❌ |
 | Tasks — KPI view | ✅ everyone | ✅ everyone | 🟡 own | 🟡 own | 🟡 own | ❌ | ❌ |
+| General leads — raise | 🟡 for a partner | 🟡 for a partner | 🟡 if SGP Coordinator | 🟡 if SGP Coordinator | ❌ | ✅ | ❌ |
+| General leads — see all, convert, close | ✅ | ✅ | 🟡 if SGP Coordinator | 🟡 if SGP Coordinator (not to a company) | ❌ | 👁 own | ❌ |
 | Escalations — view | ✅ all | ✅ all | 🟡 own raised | ❌ | ❌ | 🟡 sent to them | ❌ |
 | Escalations — raise | ❌ | ✅ | ✅ | ❌ | ❌⁵ | ❌ | ❌ |
 | Escalations — set status | ✅ | ✅ | 🟡 own raised | ❌ | ❌⁵ | 🟡 received | ❌ |

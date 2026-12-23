@@ -303,10 +303,10 @@ export const WIKI: Record<string, WikiSection> = {
 
   portal: {
     audience: 'partner',
-    title: 'SGP Portal',
-    summary: 'The view for external SGPs. Submit deals and track their progress.',
+    title: 'My Links',
+    summary: 'Your referral link. Send it to a founder and they fill in the form themselves, credited to you.',
     items: [
-      { heading: 'Submitting a Deal', body: 'Go to My Companies. Add a company yourself, or send your referral link and let the founder submit. Both land in the same queue in front of an SGP Coordinator.' },
+      { heading: 'One link, yours', body: 'It does not change, so you can put it anywhere. A company that uses it shows up in My Companies.' },
       { heading: 'Tracking Referrals', body: 'Each card shows the stage it is on, and the run of stages so the name means something on its own. It updates when the ESV team moves the card — there is no separate status to chase.' },
       { heading: 'Setup Notice', body: 'If you see "Account not set up", your portal account hasn\'t been linked to a partner record yet. Contact Earlyseed Ventures to resolve this.' },
       { heading: 'Confidentiality', body: 'You only see your own referred deals, not the broader ESV pipeline. All data is governed by your franchise agreement.' },
@@ -375,6 +375,19 @@ export const WIKI: Record<string, WikiSection> = {
     ],
   },
 
+  generalLeads: {
+    audience: 'all',
+    title: 'General leads',
+    summary: 'One box for anything that does not fit elsewhere yet. A partner says what they have; Earlyseed Ventures decides what it becomes.',
+    items: [
+      { audience: 'partner', heading: 'Sending a lead', body: 'Write a line or two and press Send lead. A company, an investor, someone who needs a pitch deck: you do not have to work out which. A name and a way to reach them helps most.' },
+      { audience: 'partner', heading: 'What happens next', body: 'Each lead shows where it is: With our team, Taken forward, or Closed. A closed lead always carries our reply.' },
+      { audience: 'internal', heading: 'Converting one', body: 'Company and Investor go to the SGP Desk with the partner attached, so the duplicate check and the two sign-offs still happen. Project starts an engagement at Lead; a founder or admin converting it credits the partner. Task is for everything else. The partner\'s words go with it each time.' },
+      { audience: 'internal', heading: 'Closing one', body: 'Say why. The partner sees the reply.' },
+      { audience: 'internal', heading: 'Who sees them', body: 'Founders, admins and SGP Coordinators. A new lead notifies the coordinators. "+ Add for a partner" logs one that came by phone or WhatsApp.' },
+    ],
+  },
+
   attribution: {
     title: 'Partner attribution',
     summary: 'The two signatures before a partner is credited with a company or an investor. Everything with a fee attached to it sits in one place on the SGP Desk, which is what makes it reviewable in one sitting on a Monday.',
@@ -396,8 +409,8 @@ export const WIKI: Record<string, WikiSection> = {
     title: 'My Companies',
     summary: 'For partners: the companies you have brought in, and where each one has got to.',
     items: [
-      { heading: 'Two ways in', body: 'Add a company yourself, or send your referral link and let them submit. Both arrive in the same queue, both credited to you.' },
-      { heading: 'Your referral link', body: 'One link, yours, always on the partner form. Anyone who submits through it is attributed to you automatically — there is nothing to remember.' },
+      { heading: 'Two ways in', body: 'Add a company yourself, or send the link in My Links and let them submit. Both arrive in the same queue, both credited to you.' },
+      { heading: 'Your referral link', body: 'It is on the My Links page. Anyone who submits through it is attributed to you automatically — there is nothing to remember.' },
       { heading: 'Following it', body: 'Each card shows the stage it is on and the run of stages, so "First level call" means something without having seen the board.',
         snippet: 'Acme Corp                              First level call\n  Lead   [First level call]   Prefunding   Founder discussion' },
       { heading: 'Only the name is required', body: 'The point is to capture a lead while it is in front of you, not to make you complete a form first. Your comments are passed through verbatim to whoever picks it up.' },
@@ -647,7 +660,7 @@ export const WIKI_GROUPS: Array<{ title: string; keys: string[] }> = [
   { title: 'Deals', keys: ['dealDesk', 'activeDeals', 'dealDetail', 'dealDocuments', 'pipeline', 'pipelines'] },
   { title: 'Companies & investors', keys: ['companies', 'investors', 'investorProfile', 'investorLists', 'fundraiseStatus', 'gettingToAContact', 'mandateHealth', 'angelReachout'] },
   { title: 'Your work', keys: ['tasks', 'automaticTasks', 'myTodos', 'recurringTasks', 'taskKpis', 'escalations', 'analytics'] },
-  { title: 'Partners (SGP)', keys: ['partners', 'sgpDesk', 'attribution', 'myCompanies', 'portal', 'earnings', 'partnerDeals', 'partnerInvestors', 'partnerDocuments'] },
+  { title: 'Partners (SGP)', keys: ['generalLeads', 'partners', 'sgpDesk', 'attribution', 'myCompanies', 'portal', 'earnings', 'partnerDeals', 'partnerInvestors', 'partnerDocuments'] },
   { title: 'Intake forms', keys: ['forms', 'formBuilder'] },
   { title: 'People & HR', keys: ['hr', 'attendance', 'attendanceHr', 'documents'] },
   { title: 'Company-wide', keys: ['bulletin', 'admin'] },

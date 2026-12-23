@@ -1283,3 +1283,10 @@ public pages use (`/apply`, `/f`, `/fr`, `/il`, `/pr`, `/verify`), the three RLS
 ### 20261223060358_deal_book_ma.sql
 Records `deal_book_ma`, which had been created directly in the live database and was in no migration.
 Changes nothing there. No code reads it yet.
+
+### 20261223075532_general_leads.sql
+`general_leads`: what a partner typed, its status, and what it became. Partners read and raise their
+own; founders, admins and SGP Coordinators (`sgp_can_coordinate()`) read, raise for a partner, and
+handle the organisation's. The text cannot be edited once raised. A trigger notifies the coordinators,
+since partners cannot write notifications. Also lets a coordinator file a `partner_investor_referrals`
+row for a partner, which converting a lead to an investor does. The app tolerates this not having run.

@@ -22,6 +22,12 @@ describe('nav', () => {
     expect(hrefs('hr')).not.toContain('/pipelines')
     expect(hrefs('hr', ['/pipelines'])).toContain('/pipelines')
   })
+  it('keeps everything about partners in the SGP area', () => {
+    expect(pagesOf(NAV_AREAS.find((a) => a.id === 'sgp')!).map((p) => p.href)).toEqual(['/general-leads', '/sgp-desk', '/admin/partners'])
+    expect(hrefs('associate')).not.toContain('/sgp-desk')
+    expect(hrefs('associate', ['/general-leads', '/sgp-desk'])).toContain('/general-leads')
+    expect(areasFor('hr').find((a) => a.id === 'sgp')!.groups.flatMap((g) => g.pages).map((p) => p.href)).toEqual(['/admin/partners'])
+  })
   it('matches the longest path, and only whole segments', () => {
     const pages = NAV_AREAS.flatMap(pagesOf)
     expect(pageFor('/tasks/kpi', pages)?.href).toBe('/tasks/kpi')
