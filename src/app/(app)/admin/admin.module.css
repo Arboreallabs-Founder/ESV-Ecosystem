@@ -358,6 +358,9 @@
   gap: 0.375rem;
 }
 
+.sitePhoto { display: flex; margin-top: 1rem; }
+.sitePhoto .cancelBtn { color: var(--color-text); }
+
 .photoHint {
   font-size: 0.75rem;
   color: var(--color-muted);

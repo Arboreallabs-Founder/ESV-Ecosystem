@@ -21,6 +21,10 @@ is a separate project: `EarlySDE-Hades/ESV-Website`, plain HTML built by Python 
 | Founder, admin | everything | yes |
 | HR | events, open roles, team stories | no |
 
+## Team photos
+**Admin → Users**, on a person's photo: "Use website photo" copies theirs from the website's
+`assets/team` folder, matched on name. When no name matches, there is a list to pick from.
+
 ## Setup
 Set these in Vercel (Ecosystem project) and redeploy:
 

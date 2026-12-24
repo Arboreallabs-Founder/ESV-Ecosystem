@@ -78,6 +78,16 @@ export async function readTeam(): Promise<{ slug: string; name: string }[]> {
   } catch { return [] }
 }
 
+export type WebsitePhoto = { slug: string; name: string; url: string }
+/** Everyone with a photo on the site's Team page, whether or not they have a page of their own. */
+export async function readTeamPhotos(): Promise<WebsitePhoto[]> {
+  const files = await api<{ name: string; type: string }[]>(`/contents/assets/team?ref=${BRANCH}`)
+  return files.filter((f) => f.type === 'file' && /^[a-z0-9-]+\.webp$/.test(f.name)).map((f) => {
+    const slug = f.name.slice(0, -5)
+    return { slug, name: slug.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), url: `${WEBSITE_URL}/assets/team/${f.name}` }
+  })
+}
+
 export type CommitFile = { path: string; content: string | Buffer }
 /** One commit on top of `parent`. Fails, changing nothing, if somebody else has pushed since. */
 export async function commitFiles(parent: string, message: string, files: CommitFile[]): Promise<string> {

@@ -4,6 +4,8 @@ import { UserFacingError, dbFailure } from '@/lib/action-errors'
 import { revalidatePath } from 'next/cache'
 import { requireRole } from '@/lib/guards'
 import { mirrorImage, isAlreadyCached } from '@/lib/image-cache'
+import { hasWebsite } from '@/lib/website/data'
+import { readTeamPhotos, type WebsitePhoto } from '@/lib/website/github'
 
 async function requireAdminOrFounder() {
   const { supabase, userId, orgId } = await requireRole(['founder', 'admin'])
@@ -148,6 +150,13 @@ export async function revokeUser(email: string, userId: string | null) {
 }
 
 // ── Avatars ─────────────────────────────────────────────────────────────────
+
+/** Team photos on the public website, to pick from. Empty when there is no website or it can't be reached. */
+export async function fetchWebsitePhotos(): Promise<WebsitePhoto[]> {
+  await requireAdminOrFounder()
+  if (!(await hasWebsite())) return []
+  return readTeamPhotos().catch(() => [])
+}
 
 /**
  * Set (or clear) a user's avatar from a pasted image URL.

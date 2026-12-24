@@ -3,10 +3,12 @@
 import { describeError } from '@/lib/client-errors'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { addApprovedUser, updateApprovedUser, revokeUser, setUserPhotoFromUrl } from '@/app/actions/admin'
+import { addApprovedUser, updateApprovedUser, revokeUser, setUserPhotoFromUrl, fetchWebsitePhotos } from '@/app/actions/admin'
 import { setSgpCoordinator, setGeneralLead, setInvestorRelations, setRecruitment } from '@/app/actions/partner-companies'
 import { setSgpApprover } from '@/app/actions/partner-attribution'
 import type { ApprovedUser } from '@/lib/types'
+import type { WebsitePhoto } from '@/lib/website/github'
+import { slugify } from '@/lib/website/content'
 import { personInitials } from '@/app/_components/Avatar'
 import styles from '../../admin.module.css'
 
@@ -91,6 +93,8 @@ export default function UsersTable({
   const [photoUrl, setPhotoUrl] = useState('')
   const [photoError, setPhotoError] = useState('')
   const [photoSaving, setPhotoSaving] = useState(false)
+  const [sitePhotos, setSitePhotos] = useState<WebsitePhoto[]>([])
+  const sitePhoto = photoTarget ? sitePhotos.find((p) => p.slug === slugify(photoTarget.name ?? '')) : undefined
   const [revokeTarget, setRevokeTarget] = useState<ApprovedUser | null>(null)
   const [revoking, setRevoking] = useState(false)
   const [revokeError, setRevokeError] = useState('')
@@ -99,15 +103,16 @@ export default function UsersTable({
     setPhotoTarget(u)
     setPhotoUrl(u.photo_url ?? '')
     setPhotoError('')
+    if (!sitePhotos.length) fetchWebsitePhotos().then(setSitePhotos, () => {})
   }
 
-  function savePhoto() {
+  function savePhoto(url: string) {
     if (!photoTarget?.userId) return
     setPhotoError('')
     setPhotoSaving(true)
     startTransition(async () => {
       try {
-        await setUserPhotoFromUrl(photoTarget.userId!, photoUrl.trim() || null)
+        await setUserPhotoFromUrl(photoTarget.userId!, url.trim() || null)
         setPhotoTarget(null)
         router.refresh()
       } catch (err) {
@@ -586,13 +591,32 @@ export default function UsersTable({
               </div>
             </div>
 
+            <div className={styles.sitePhoto}>
+              {sitePhoto ? (
+                <button type="button" className={styles.cancelBtn} disabled={photoSaving}
+                  onClick={() => { setPhotoUrl(sitePhoto.url); savePhoto(sitePhoto.url) }}>
+                  Use website photo
+                </button>
+              ) : sitePhotos.length > 0 && (
+                <label className={styles.photoField}>
+                  <span className={styles.label}>Or pick one from the website</span>
+                  <select className={styles.input} disabled={photoSaving}
+                    value={sitePhotos.some((p) => p.url === photoUrl) ? photoUrl : ''}
+                    onChange={(e) => { if (e.target.value) setPhotoUrl(e.target.value) }}>
+                    <option value="">Choose a person</option>
+                    {sitePhotos.map((p) => <option key={p.slug} value={p.url}>{p.name}</option>)}
+                  </select>
+                </label>
+              )}
+            </div>
+
             {photoError && <div className={styles.errorText}>{photoError}</div>}
 
             <div className={styles.modalActions}>
               <button className={styles.cancelBtn} onClick={() => setPhotoTarget(null)} disabled={photoSaving}>
                 Cancel
               </button>
-              <button className={styles.submitBtn} onClick={savePhoto} disabled={photoSaving}>
+              <button className={styles.submitBtn} onClick={() => savePhoto(photoUrl)} disabled={photoSaving}>
                 {photoSaving ? 'Saving…' : 'Save photo'}
               </button>
             </div>
