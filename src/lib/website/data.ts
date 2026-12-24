@@ -13,7 +13,7 @@ export type WebsitePublish = {
   published_at: string; publisher: { name: string | null } | null
 }
 
-/** Is there a website for this person's organisation, and may they edit it? False until 20261223120000 has run. */
+/** Is there a website for this person's organisation, and may they edit it? False until 20261223131322 has run. */
 export const hasWebsite = cache(async (): Promise<boolean> => {
   const user = await getUser()
   if (!user?.org_id || !['founder', 'admin', 'hr'].includes(user.role ?? '')) return false

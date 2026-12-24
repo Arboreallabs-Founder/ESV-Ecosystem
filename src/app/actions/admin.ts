@@ -61,6 +61,10 @@ export async function addApprovedUser(
     )
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
+      // They tried Google before being approved, so the login exists and has no password to set.
+      if (/already been registered/i.test(body.error ?? '')) {
+        throw new UserFacingError('They are approved, but the password was not set because they already have a login. Ask them to use Continue with Google.')
+      }
       throw new UserFacingError(body.error ?? 'Failed to create user account')
     }
   }
